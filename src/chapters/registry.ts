@@ -1,0 +1,33 @@
+import { ciCd } from './ci-cd'
+import { containers } from './containers'
+import { dast } from './dast'
+import { dependencies } from './dependencies'
+import { environments } from './environments'
+import { iac } from './iac'
+import { readPipelineFile } from './read-pipeline-file'
+import { sast } from './sast'
+import { secrets } from './secrets'
+import { threatModel } from './threat-model'
+import type { ChapterDef } from './types'
+import { whenItBreaks } from './when-it-breaks'
+import { whatIsAPipeline } from './what-is-a-pipeline'
+import { whereSecurityFits } from './where-security-fits'
+import { whyAutomate } from './why-automate'
+
+/** Built chapters, by id. Register a chapter here and set `available: true` in network.ts. */
+export const chapters: Record<string, ChapterDef> = {
+  [whyAutomate.id]: whyAutomate,
+  [whatIsAPipeline.id]: whatIsAPipeline,
+  [ciCd.id]: ciCd,
+  [readPipelineFile.id]: readPipelineFile,
+  [whenItBreaks.id]: whenItBreaks,
+  [environments.id]: environments,
+  [whereSecurityFits.id]: whereSecurityFits,
+  [threatModel.id]: threatModel,
+  [secrets.id]: secrets,
+  [sast.id]: sast,
+  [dependencies.id]: dependencies,
+  [containers.id]: containers,
+  [iac.id]: iac,
+  [dast.id]: dast,
+}

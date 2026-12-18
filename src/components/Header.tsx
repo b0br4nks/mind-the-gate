@@ -1,14 +1,16 @@
 import { t, type Lang } from '../i18n/strings'
 import { navigate, type Route } from '../lib/router'
 import type { Theme } from '../lib/theme'
+import { Icon } from './ui/Icon'
 
 interface Props {
   route: Route
   theme: Theme
   onToggleTheme: () => void
+  onOpenMenu: () => void
 }
 
-export function Header({ route, theme, onToggleTheme }: Props) {
+export function Header({ route, theme, onToggleTheme, onOpenMenu }: Props) {
   const setLang = (lang: Lang) => {
     // Keep the current chapter and step when switching language.
     navigate({ ...route, lang })
@@ -16,6 +18,9 @@ export function Header({ route, theme, onToggleTheme }: Props) {
 
   return (
     <header className="header">
+      <button className="icon-button menu-button" onClick={onOpenMenu} aria-label={t('openMenu', route.lang)}>
+        <Icon name="menu" />
+      </button>
       <a className="brand" href={`#/${route.lang}`}>
         <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
           <rect width="32" height="32" rx="8" fill="var(--text)" />
@@ -30,7 +35,7 @@ export function Header({ route, theme, onToggleTheme }: Props) {
           <circle cx="13" cy="10" r="3.2" fill="var(--bg)" stroke="var(--line-1)" strokeWidth="2" />
           <circle cx="19" cy="18" r="3.2" fill="var(--bg)" stroke="var(--line-1)" strokeWidth="2" />
         </svg>
-        <span>{route.lang === 'fr' ? 'Prochain arrêt : Prod' : 'Next Stop: Prod'}</span>
+        <span>{t('brand', route.lang)}</span>
       </a>
       <div className="header-spacer" />
       <div className="toggle-group" role="group" aria-label={t('language', route.lang)}>

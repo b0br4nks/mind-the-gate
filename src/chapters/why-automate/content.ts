@@ -77,8 +77,8 @@ export const deploySteps: DeployStep[] = [
     key: 'copy',
     name: { fr: 'Copier', en: 'Copy' },
     risk: {
-      fr: 'Copier sur 7 serveurs sur 8. C’est exactement ce qui est arrivé à Knight Capital.',
-      en: 'Copying to 7 servers out of 8. That is exactly what happened at Knight Capital.',
+      fr: 'Copier sur 7 serveurs sur 8, comme chez Knight Capital.',
+      en: 'Copying to 7 servers out of 8, as happened at Knight Capital.',
     },
     manualMinutes: 2,
     pipelineSeconds: 15,
@@ -110,12 +110,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Vendredi', en: 'Friday' },
     title: { fr: 'Vendredi, 18 h : on met en production', en: 'Friday, 6 pm: time to ship' },
     text: {
-      fr: "Votre correctif est prêt. Il faut maintenant l'installer sur le serveur de production, celui que voient les clients. Deux façons de faire : à la main, comme on l'a longtemps fait, ou avec un pipeline. Les deux voies partent de la même version.",
-      en: 'Your fix is ready. Now it has to go onto the production server, the one customers see. Two ways to do it: by hand, the way it was done for years, or with a pipeline. Both tracks start from the same version.',
+      fr: 'Votre correctif est prêt et il faut l’installer sur le serveur de production, celui que voient les clients. Vous pouvez le faire à la main, comme on l’a longtemps fait, ou avec un pipeline. Les deux voies partent de la même version.',
+      en: 'Your fix is ready and has to go onto the production server, the one customers see. You can do it by hand, the way it was done for years, or with a pipeline. Both tracks start from the same version.',
     },
     keyIdea: {
-      fr: 'Déployer, c’est répéter les mêmes gestes à chaque version. À force de répéter, un humain finit par se tromper.',
-      en: 'Deploying means repeating the same gestures for every release. Repeat them often enough and a human ends up making a mistake.',
+      fr: 'À chaque version, il faut refaire les mêmes gestes, et un humain finit par se tromper.',
+      en: 'Every release takes the same gestures, and a human ends up making a mistake.',
     },
     kind: 'concept',
   },
@@ -123,8 +123,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'À la main', en: 'By hand' },
     title: { fr: 'Déployer à la main', en: 'Deploying by hand' },
     text: {
-      fr: 'Un humain se connecte au serveur et enchaîne six gestes, dans le bon ordre. Ça marche. Ça prend une douzaine de minutes, et toute son attention.',
-      en: 'A human logs into the server and goes through six gestures, in the right order. It works. It takes about twelve minutes, and their full attention.',
+      fr: 'Un humain se connecte au serveur et enchaîne six gestes, dans le bon ordre. Cela fonctionne, mais il y passe une douzaine de minutes et doit rester concentré.',
+      en: 'A human logs into the server and goes through six gestures, in the right order. It works, but it takes about twelve minutes and they have to stay focused.',
     },
     keyIdea: {
       fr: 'Chaque étape manuelle peut être oubliée, inversée ou mal tapée.',
@@ -136,8 +136,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Un oubli', en: 'A slip' },
     title: { fr: 'Un oubli suffit', en: 'One slip is enough' },
     text: {
-      fr: "Même déploiement, un soir de fatigue : le dernier geste, le redémarrage, est oublié. Les nouveaux fichiers sont là, mais le site continue de tourner sur l'ancienne version. Personne ne s'en rend compte tout de suite.",
-      en: 'Same deploy, on a tired evening: the last gesture, the restart, is skipped. The new files are there, but the site keeps running the old version. Nobody notices right away.',
+      fr: 'Pendant le même déploiement, un soir de fatigue, le redémarrage est oublié. Les nouveaux fichiers sont là, mais le site continue de tourner sur l’ancienne version et personne ne s’en rend compte tout de suite.',
+      en: 'During the same deploy, on a tired evening, the restart is forgotten. The new files are there, but the site keeps running the old version and nobody notices right away.',
     },
     keyIdea: {
       fr: 'Une erreur qui ne casse rien tout de suite est dangereuse, car personne ne la remarque.',
@@ -149,12 +149,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Pipeline', en: 'Pipeline' },
     title: { fr: 'La même chose, en pipeline', en: 'The same thing, as a pipeline' },
     text: {
-      fr: 'Le pipeline fait exactement les mêmes gestes, décrits une fois pour toutes. Il ne saute rien, ne se trompe pas de serveur et ne se fatigue pas.',
-      en: 'The pipeline makes exactly the same gestures, described once and for all. It skips nothing, never picks the wrong server and never gets tired.',
+      fr: 'Le pipeline fait exactement les mêmes gestes, écrits à l’avance dans une recette. Il n’oublie donc aucune étape, même un vendredi soir.',
+      en: 'The pipeline makes exactly the same gestures, written in advance in a recipe. It therefore does not forget any step, even on a Friday evening.',
     },
     keyIdea: {
-      fr: 'Le premier gain de l’automatisation est la régularité : les mêmes étapes à chaque fois. La vitesse vient en plus.',
-      en: 'The first gain from automation is consistency: the same steps every time. Speed comes on top.',
+      fr: 'Le pipeline refait les mêmes étapes à chaque fois, ce qui évite les oublis. Il est aussi plus rapide.',
+      en: 'The pipeline repeats the same steps every time, which prevents omissions. It is also faster.',
     },
     kind: 'concept',
   },
@@ -166,17 +166,17 @@ export const steps: ChapterStep[] = [
       en: 'Pick the number of servers, then deploy. By hand, everything has to be redone for each server. The pipeline updates them in parallel. Compare the timers and the errors.',
     },
     keyIdea: {
-      fr: 'Plus il y a de serveurs et de déploiements, plus l’écart se creuse.',
-      en: 'The more servers and deploys you have, the wider the gap.',
+      fr: 'L’écart augmente avec le nombre de serveurs et de déploiements.',
+      en: 'The gap grows with the number of servers and deploys.',
     },
     kind: 'practice',
   },
   {
     short: { fr: 'Knight', en: 'Knight' },
-    title: { fr: 'Une vraie histoire : Knight Capital', en: 'A true story: Knight Capital' },
+    title: { fr: 'L’incident de Knight Capital', en: 'The Knight Capital incident' },
     text: {
-      fr: "Le 1er août 2012, Knight Capital installe à la main une nouvelle version de son logiciel sur ses 8 serveurs de trading. Un technicien oublie de la copier sur l'un d'eux, et personne ne relit le déploiement. Le serveur oublié fait tourner un vieux programme : en 45 minutes, 4 millions d'ordres sont exécutés par erreur. Perte : plus de 460 millions de dollars.",
-      en: 'On August 1, 2012, Knight Capital installs a new version of its software by hand on its 8 trading servers. A technician fails to copy it to one of them, and nobody reviews the deploy. The forgotten server runs an old program: in 45 minutes, 4 million orders are executed by mistake. Loss: more than 460 million dollars.',
+      fr: 'Le 1er août 2012, Knight Capital a installé à la main une nouvelle version de son logiciel sur ses 8 serveurs de trading. Un technicien a oublié de la copier sur l’un d’eux, et personne n’a relu le déploiement. Ce serveur a fait tourner un vieux programme, qui a exécuté 4 millions d’ordres par erreur en 45 minutes. L’entreprise a perdu plus de 460 millions de dollars.',
+      en: 'On August 1, 2012, Knight Capital installed a new version of its software by hand on its 8 trading servers. A technician forgot to copy it to one of them, and nobody reviewed the deploy. That server ran an old program, which executed 4 million orders by mistake in 45 minutes. The company lost more than 460 million dollars.',
     },
     keyIdea: {
       fr: 'Un déploiement identique sur chaque serveur, vérifié par la machine, aurait évité cet oubli.',
@@ -208,8 +208,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : pourquoi automatiser ?', en: 'Challenge: why automate?' },
     text: {
-      fr: 'Trois tickets d’incident après des déploiements faits à la main. Pour chacun, cliquez sur la ligne « À la main » la station où l’humain s’est trompé. Le pipeline rejoue ensuite le même déploiement.',
-      en: 'Three incident tickets after deploys done by hand. For each one, click the station on the "By hand" track where the human slipped. The pipeline then replays the same deploy.',
+      fr: 'Vous recevez trois tickets d’incident après des déploiements faits à la main. Pour chacun, cliquez sur la ligne « À la main » la station où l’humain s’est trompé. Le pipeline rejoue ensuite le même déploiement.',
+      en: 'You receive three incident tickets after deploys done by hand. For each one, click the station on the "By hand" track where the human slipped. The pipeline then replays the same deploy.',
     },
     keyIdea: {
       fr: 'Chaque incident vient d’un geste manuel précis. Le pipeline fait ce geste de la même façon à chaque fois.',
@@ -289,8 +289,8 @@ export const tickets: Ticket[] = [
     servers: 1,
     stale: [0],
     explain: {
-      fr: 'L’humain s’est connecté au mauvais serveur. Dans un pipeline, la cible est écrite une fois pour toutes et ne dépend pas de qui déploie ce soir-là.',
-      en: 'The human logged into the wrong server. In a pipeline, the target is written down once and does not depend on who deploys that evening.',
+      fr: 'L’humain s’est connecté au mauvais serveur. Dans un pipeline, la cible est écrite à l’avance et ne dépend pas de qui déploie ce soir-là.',
+      en: 'The human logged into the wrong server. In a pipeline, the target is written in advance and does not depend on who deploys that evening.',
     },
   },
 ]
@@ -311,14 +311,14 @@ export const text = {
   how: { fr: 'Comment', en: 'How' },
   howText: { fr: 'à la main, ou avec un pipeline', en: 'by hand, or with a pipeline' },
   twoWays: {
-    fr: 'Les deux voies livrent exactement le même changement. Seule la façon de faire diffère.',
-    en: 'Both tracks ship exactly the same change. Only the way of doing it differs.',
+    fr: 'Les deux voies livrent le même changement, avec deux façons de faire.',
+    en: 'Both tracks ship the same change, in two different ways.',
   },
   checklist: { fr: 'La checklist de l’humain', en: 'The human’s checklist' },
   recipe: { fr: 'La recette du pipeline', en: 'The pipeline’s recipe' },
   recipeNote: {
-    fr: 'Écrite une fois, rejouée à l’identique à chaque déploiement.',
-    en: 'Written once, replayed identically on every deploy.',
+    fr: 'La recette est écrite une fois, puis rejouée à l’identique à chaque déploiement.',
+    en: 'The recipe is written once, then replayed identically on every deploy.',
   },
   time: { fr: 'Temps', en: 'Time' },
   mistakes: { fr: 'Erreurs', en: 'Mistakes' },
@@ -327,8 +327,8 @@ export const text = {
   siteNew: { fr: 'nouvelle version en ligne', en: 'new version live' },
   siteOld: { fr: 'toujours l’ancienne version', en: 'still the old version' },
   slipNote: {
-    fr: 'Tout a l’air terminé. Il faudra qu’un client se plaigne pour que quelqu’un regarde.',
-    en: 'Everything looks finished. It will take a customer complaint for someone to look.',
+    fr: 'Tout a l’air terminé, et l’équipe ne verra le problème que si un client se plaint.',
+    en: 'Everything looks finished, and the team will only see the problem if a customer complains.',
   },
   serversUpToDate: { fr: 'Serveurs à jour', en: 'Servers up to date' },
   raceHint: {
@@ -357,8 +357,8 @@ export const text = {
   whatHumanDoes: { fr: 'Ce que fait l’humain', en: 'What the human does' },
   inPipeline: { fr: 'Dans un pipeline', en: 'In a pipeline' },
   inPipelineText: {
-    fr: 'Le même geste, décrit une fois pour toutes. Il est refait à chaque déploiement, sur chaque serveur, dans le même ordre.',
-    en: 'The same gesture, described once and for all. It is redone on every deploy, on every server, in the same order.',
+    fr: 'Le pipeline refait ce geste à chaque déploiement, sur chaque serveur, dans le même ordre.',
+    en: 'The pipeline repeats this gesture on every deploy, on every server, in the same order.',
   },
   ticket: { fr: 'Ticket', en: 'Ticket' },
   pickHint: {
@@ -372,8 +372,8 @@ export const text = {
   nextTicket: { fr: 'Ticket suivant', en: 'Next ticket' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Trois incidents, trois gestes manuels différents. Le pipeline les a tous rejoués sans erreur.',
-    en: 'Three incidents, three different manual gestures. The pipeline replayed all of them without a mistake.',
+    fr: 'Chaque incident venait d’un geste manuel différent, et le pipeline les a tous rejoués sans erreur.',
+    en: 'Each incident came from a different manual gesture, and the pipeline replayed them all without a mistake.',
   },
   inspectHint: {
     fr: 'Cliquez une station du schéma pour voir le risque de chaque geste.',

@@ -30,8 +30,8 @@ export interface RecipeLine {
 
 const blank: RecipeLine = { text: { fr: '', en: '' } }
 const freshMachine: Localized = {
-  fr: 'La machine qui fait le travail. Elle part de zéro à chaque fois, puis elle est effacée : rien ne traîne d’une fois sur l’autre.',
-  en: 'The machine that does the work. It starts from scratch every time, then it is wiped: nothing lingers from one run to the next.',
+  fr: 'La machine qui fait le travail. Elle part de zéro à chaque fois, puis elle est effacée, donc il ne reste rien d’une fois sur l’autre.',
+  en: 'The machine that does the work. It starts from scratch every time, then it is wiped, so nothing is left over from one run to the next.',
 }
 const jobStart: Localized = {
   fr: 'Début d’une tâche. Tout ce qui est en retrait dessous lui appartient. Chaque tâche tourne sur sa propre machine.',
@@ -207,12 +207,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'La recette', en: 'The recipe' },
     title: { fr: 'Une recette écrite, rangée avec le code', en: 'A written recipe, kept with the code' },
     text: {
-      fr: 'Un pipeline ne se règle pas dans un écran : il est décrit dans une recette écrite, rangée avec le code du produit. Le pipeline la relit à chaque changement. Survolez une ligne pour qu’elle s’explique.',
-      en: 'A pipeline is not set up in a screen: it is described in a written recipe, kept with the product’s code. The pipeline reads it again on every change. Hover a line to get it explained.',
+      fr: 'Un pipeline est décrit dans une recette écrite, rangée avec le code du produit, et il la relit à chaque changement. Survolez une ligne pour voir ce qu’elle veut dire.',
+      en: 'A pipeline is described in a written recipe, kept with the product’s code, and it reads that recipe again on every change. Hover a line to see what it means.',
     },
     keyIdea: {
-      fr: 'La recette se garde avec le code : chaque modification est datée, signée et relue comme le reste. On sait toujours qui a changé quoi.',
-      en: 'The recipe is kept with the code: every change to it is dated, signed and reviewed like the rest. You always know who changed what.',
+      fr: 'Comme la recette est gardée avec le code, chaque modification est relue, et on sait qui l’a faite et quand.',
+      en: 'Because the recipe is kept with the code, every change to it is reviewed, and you know who made it and when.',
     },
     kind: 'concept',
   },
@@ -233,8 +233,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Tâches', en: 'Jobs' },
     title: { fr: 'Tâches et étapes', en: 'Jobs and steps' },
     text: {
-      fr: 'Une tâche est une machine neuve qui suit une liste d’étapes, dans l’ordre. Ce sont les gestes qu’un humain ferait à la main, écrits une fois pour toutes.',
-      en: 'A job is a fresh machine that follows a list of steps, in order. They are the gestures a human would make by hand, written down once and for all.',
+      fr: 'Une tâche est une machine neuve qui suit une liste d’étapes, dans l’ordre. Ces étapes remplacent les gestes qu’un humain ferait à la main.',
+      en: 'A job is a fresh machine that follows a list of steps, in order. These steps replace the gestures a human would make by hand.',
     },
     keyIdea: {
       fr: 'Chaque tâche a sa propre machine. Si une étape échoue, la tâche s’arrête là.',
@@ -259,8 +259,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : trouvez la ligne', en: 'Challenge: find the line' },
     text: {
-      fr: 'Trois questions. Pour chacune, cliquez la bonne ligne dans la recette.',
-      en: 'Three questions. For each one, click the right line in the recipe.',
+      fr: 'Répondez à trois questions en cliquant la bonne ligne dans la recette.',
+      en: 'Answer three questions by clicking the right line in the recipe.',
     },
     kind: 'challenge',
   },
@@ -290,8 +290,8 @@ export const lineQuestions: LineQuestion[] = [
       en: 'Which line limits the pipeline to the main version?',
     },
     explain: {
-      fr: 'C’est le filtre du déclencheur. Sans lui, chaque version de travail lancerait le pipeline.',
-      en: 'That is the trigger’s filter. Without it, every work-in-progress version would start the pipeline.',
+      fr: 'Cette ligne filtre le déclencheur. Sans elle, chaque version de travail lancerait le pipeline.',
+      en: 'This line filters the trigger. Without it, every work-in-progress version would start the pipeline.',
     },
     hint: { fr: 'Indice : regardez tout en haut, dans le déclencheur.', en: 'Hint: look at the very top, in the trigger.' },
   },
@@ -312,7 +312,7 @@ export const lineQuestions: LineQuestion[] = [
       en: 'Which line stops the delivery from starting before the tests are done?',
     },
     explain: {
-      fr: 'C’est elle qui fixe l’ordre. Sans elle, la livraison partirait en même temps que la construction.',
+      fr: 'Cette ligne fixe l’ordre. Sans elle, la livraison partirait en même temps que la construction.',
       en: 'That line sets the order. Without it, the delivery would start at the same time as the build.',
     },
     hint: {
@@ -325,8 +325,8 @@ export const lineQuestions: LineQuestion[] = [
 export const text = {
   recipeName: { fr: 'Recette du pipeline', en: 'Pipeline recipe' },
   hover: {
-    fr: 'Survolez ou cliquez une ligne de la recette pour qu’elle s’explique.',
-    en: 'Hover or click a line of the recipe to get it explained.',
+    fr: 'Survolez ou cliquez une ligne de la recette pour voir ce qu’elle veut dire.',
+    en: 'Hover or click a line of the recipe to see what it means.',
   },
   blank: {
     fr: 'Ligne vide : elle sépare les blocs pour la lecture.',

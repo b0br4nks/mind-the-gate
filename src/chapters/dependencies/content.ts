@@ -169,17 +169,17 @@ export const steps: ChapterStep[] = [
       en: 'An online shop is not entirely written by its team. It relies on ready-made components, called dependencies: one for payments, one for invoices… Each one uses others in turn. Click a component to see who brought it in.',
     },
     keyIdea: {
-      fr: 'L’équipe a choisi 4 composants, 11 partent en production. Les 7 autres sont arrivés avec les premiers, sans que personne les choisisse.',
-      en: 'The team chose 4 components, 11 go to production. The other 7 came along with the first ones, without anyone choosing them.',
+      fr: 'L’équipe a choisi 4 composants, mais 11 partent en production : les 7 autres sont arrivés avec les premiers, sans que personne les choisisse.',
+      en: 'The team chose 4 components, but 11 go to production: the other 7 came along with the first ones, without anyone choosing them.',
     },
     kind: 'concept',
   },
   {
     short: { fr: 'La faille', en: 'The flaw' },
-    title: { fr: 'Une faille tombe au fond de l’arbre', en: 'A flaw lands deep in the tree' },
+    title: { fr: 'Une faille dans un composant indirect', en: 'A flaw in an indirect component' },
     text: {
-      fr: 'Une faille critique est publiée sur Journal, un petit composant qui note ce qui se passe sur le serveur. Personne chez vous ne l’a choisi, et pourtant il tourne dans la boutique, par deux chemins. Les noms de ce chapitre sont des exemples.',
-      en: 'A critical flaw is published for Logging, a small component that records what happens on the server. Nobody on your side chose it, yet it runs in the shop, through two paths. The names in this chapter are examples.',
+      fr: 'Une faille critique est publiée sur Journal, un petit composant qui note ce qui se passe sur le serveur. Personne chez vous ne l’a choisi, mais il est arrivé dans la boutique par deux chemins. Les noms de ce chapitre sont des exemples.',
+      en: 'A critical flaw is published for Logging, a small component that records what happens on the server. Nobody on your side chose it, but it came into the shop through two paths. The names in this chapter are examples.',
     },
     keyIdea: {
       fr: 'En décembre 2021, la faille Log4Shell touchait log4j, un composant de ce type présent dans un très grand nombre d’applications, souvent sans que les équipes le sachent. Leur premier travail a été de savoir où il se trouvait.',
@@ -199,8 +199,8 @@ export const steps: ChapterStep[] = [
       en: 'On every change, the pipeline goes through every component on board and compares it with the public list of known flaws. This check is called SCA, for software composition analysis. Watch it go through the tree.',
     },
     keyIdea: {
-      fr: 'Le contrôle ne relit pas le travail de l’équipe : il lit la liste des composants et la compare aux failles déjà publiées. Il ne trouve donc que ce qui est connu.',
-      en: 'The check does not review the team’s work: it reads the list of components and compares it with flaws already published. So it only finds what is known.',
+      fr: 'Le contrôle compare la liste des composants aux failles déjà publiées. Il ne trouve donc que les failles connues, et il ne relit pas le code de l’équipe.',
+      en: 'The check compares the list of components with flaws already published. It therefore only finds known flaws, and it does not review the team’s own code.',
     },
     kind: 'concept',
   },
@@ -225,8 +225,8 @@ export const steps: ChapterStep[] = [
       en: 'Three alerts come in. For each one, click in the tree the components chosen by the team that bring in the flawed component: that is where you will look for an update.',
     },
     keyIdea: {
-      fr: 'L’équipe ne met à jour que ce qu’elle a choisi : il faut remonter de la faille jusqu’aux composants du premier niveau.',
-      en: 'The team only updates what it chose: you have to trace back from the flaw to the first-level components.',
+      fr: 'L’équipe ne met à jour que ce qu’elle a choisi, il faut donc remonter de la faille jusqu’aux composants du premier niveau.',
+      en: 'The team only updates what it chose, so you have to trace back from the flaw to the first-level components.',
     },
     kind: 'challenge',
   },
@@ -265,8 +265,8 @@ export const alerts: Alert[] = [
       en: 'Flaw in Data reader: a crafted file crashes the server.',
     },
     done: {
-      fr: 'Deux chemins, tous deux via Réseau : Serveur web et Paiement. Il faudra une mise à jour de chacun, ou imposer la version corrigée.',
-      en: 'Two paths, both through Networking: Web server and Payments. Each needs an update, or the fixed version has to be enforced.',
+      fr: 'Il arrive par Serveur web et par Paiement, qui passent tous les deux par Réseau. Il faudra une mise à jour de chacun, ou imposer la version corrigée.',
+      en: 'It comes in through Web server and Payments, which both go through Networking. Each needs an update, or the fixed version has to be enforced.',
     },
   },
   {
@@ -277,8 +277,8 @@ export const alerts: Alert[] = [
       en: 'Flaw in Unzipping: a crafted archive writes files where it should not.',
     },
     done: {
-      fr: 'Trois niveaux plus bas, un seul chemin : Factures PDF, via Polices.',
-      en: 'Three levels down, a single path: PDF invoices, through Fonts.',
+      fr: 'Il se trouve trois niveaux plus bas et n’arrive que par Factures PDF, via Polices.',
+      en: 'It sits three levels down and only comes in through PDF invoices, via Fonts.',
     },
   },
   {
@@ -334,16 +334,16 @@ export const text = {
     en: 'The report gives the fixed version and the two paths Logging comes through: PDF invoices and Payments.',
   },
   scanLimit: {
-    fr: 'Ce qu’il ne voit pas : une faille que personne n’a encore découverte ou publiée.',
-    en: 'What it does not see: a flaw nobody has found or published yet.',
+    fr: 'Le contrôle ne voit pas les failles que personne n’a encore découvertes ou publiées.',
+    en: 'The check does not see flaws that nobody has found or published yet.',
   },
   react: { fr: 'Choisissez une réaction.', en: 'Choose a reaction.' },
   reactTitle: { fr: 'Réaction de l’équipe', en: 'The team’s reaction' },
   wait: { fr: 'Attendre les éditeurs', en: 'Wait for the makers' },
   force: { fr: 'Imposer la version corrigée', en: 'Enforce the fixed version' },
   waitOutcome: {
-    fr: 'Les éditeurs n’ont encore rien publié. Pendant ce temps, la faille reste exploitable en production, et le contrôle reste rouge.',
-    en: 'The makers have not released anything yet. Meanwhile the flaw stays exploitable in production, and the check stays red.',
+    fr: 'Les éditeurs n’ont encore rien publié. En attendant, la faille reste exploitable en production et le contrôle reste rouge.',
+    en: 'The makers have not released anything yet. In the meantime, the flaw stays exploitable in production and the check stays red.',
   },
   forceOutcome: {
     fr: 'L’équipe impose la version 1.3.2 de Journal partout, avec une note pour retirer ce forçage quand les éditeurs auront suivi. Le contrôle repasse au vert.',
@@ -366,8 +366,8 @@ export const text = {
   nextAlert: { fr: 'Alerte suivante', en: 'Next alert' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Trois alertes remontées jusqu’aux composants choisis par l’équipe.',
-    en: 'Three alerts traced back to the components chosen by the team.',
+    fr: 'Vous avez remonté les trois alertes jusqu’aux composants choisis par l’équipe.',
+    en: 'You traced all three alerts back to the components chosen by the team.',
   },
   inspectHint: { fr: 'Cliquez un composant dans l’arbre.', en: 'Click a component in the tree.' },
   chosenByTeam: { fr: 'Choisi par l’équipe.', en: 'Chosen by the team.' },
@@ -375,8 +375,8 @@ export const text = {
   realName: { fr: 'Nom technique', en: 'Technical name' },
   whyTitle: { fr: 'Pourquoi c’est important', en: 'Why it matters' },
   whyText: {
-    fr: 'Une application est faite en grande partie de composants écrits par d’autres. Une faille dans l’un d’eux est une faille dans votre produit, même si personne chez vous ne l’a choisi.',
-    en: 'An application is largely made of components written by others. A flaw in one of them is a flaw in your product, even if nobody on your side chose it.',
+    fr: 'Une application est faite en grande partie de composants écrits par d’autres. Si l’un d’eux a une faille, votre produit l’a aussi, même si personne chez vous n’a choisi ce composant.',
+    en: 'An application is largely made of components written by others. If one of them has a flaw, your product has it too, even if nobody on your side chose that component.',
   },
   askTitle: { fr: 'Questions à poser à l’équipe', en: 'Questions to ask the team' },
   ask: [

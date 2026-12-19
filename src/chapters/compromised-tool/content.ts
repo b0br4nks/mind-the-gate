@@ -16,8 +16,8 @@ export const steps: ChapterStep[] = [
       en: 'A pipeline uses tools written by strangers: formatting a report, sending a message, preparing a machine. Here, "test-report" is called on every run, at the Tests station.',
     },
     keyIdea: {
-      fr: 'L’outil est téléchargé à chaque passage et travaille avec les clés du pipeline à portée de main. Lui faire confiance revient à faire confiance à ses auteurs, et à leurs mots de passe.',
-      en: 'The tool is downloaded on every run and works with the pipeline’s keys within reach. Trusting it means trusting its authors, and their passwords.',
+      fr: 'L’outil est téléchargé à chaque passage et travaille avec les clés du pipeline à portée de main. L’équipe dépend donc de ses auteurs et de la façon dont ils protègent leur compte.',
+      en: 'The tool is downloaded on every run and works with the pipeline’s keys within reach. The team therefore depends on its authors and on how well they protect their account.',
     },
     kind: 'concept',
   },
@@ -42,12 +42,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'L’empreinte', en: 'The fingerprint' },
     title: { fr: 'Désigner l’outil sans se tromper', en: 'Naming the tool without doubt' },
     text: {
-      fr: 'L’attaque est en place. Il existe trois façons d’écrire quel outil on veut. Essayez chacune et regardez quelle version le pipeline reçoit.',
-      en: 'The attack is in place. There are three ways to write which tool you want. Try each one and watch which version the pipeline receives.',
+      fr: 'La version piégée est en place. La recette peut désigner un outil de trois façons : essayez chacune et regardez quelle version le pipeline reçoit.',
+      en: 'The trapped version is in place. The recipe can name a tool in three ways: try each one and watch which version the pipeline receives.',
     },
     keyIdea: {
-      fr: 'Une empreinte est calculée à partir du contenu de l’outil. Si un seul caractère change, l’empreinte change aussi : personne ne peut la coller sur autre chose.',
-      en: 'A fingerprint is computed from the tool’s content. If a single character changes, the fingerprint changes too: nobody can stick it on something else.',
+      fr: 'Une empreinte est calculée à partir du contenu de l’outil. Si un seul caractère change, l’empreinte change aussi, donc un attaquant ne peut pas la réutiliser pour une version piégée.',
+      en: 'A fingerprint is computed from the tool’s content. If a single character changes, the fingerprint changes too, so an attacker cannot reuse it for a trapped version.',
     },
     kind: 'practice',
   },
@@ -59,8 +59,8 @@ export const steps: ChapterStep[] = [
       en: 'A frozen fingerprint no longer follows new versions, even when they fix a flaw. A robot can propose them, a person accepts them. Choose when they accept.',
     },
     keyIdea: {
-      fr: 'Une version piégée est souvent découverte en quelques heures ou quelques jours. Attendre un peu laisse les autres la découvrir. Une correction de sécurité urgente, elle, se vérifie et s’installe tout de suite.',
-      en: 'A trapped version is often discovered within hours or days. Waiting a little lets others discover it. An urgent security fix, on the other hand, gets checked and installed right away.',
+      fr: 'Une version piégée est souvent découverte en quelques heures ou quelques jours, donc attendre un peu évite de l’installer. Une correction de sécurité urgente doit en revanche être vérifiée et installée tout de suite.',
+      en: 'A trapped version is often discovered within hours or days, so waiting a little avoids installing it. An urgent security fix, however, has to be checked and installed right away.',
     },
     kind: 'practice',
   },
@@ -68,12 +68,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : qui doit changer ses clés ?', en: 'Challenge: who has to change their keys?' },
     text: {
-      fr: 'L’alerte vient de tomber. Votre entreprise a cinq projets. Cliquez ceux dont les clés ont pu être volées, et seulement ceux-là.',
-      en: 'The alert has just come in. Your company has five projects. Click the ones whose keys may have been stolen, and only those.',
+      fr: 'Une alerte vient d’arriver et votre entreprise a cinq projets. Cliquez uniquement ceux dont les clés ont pu être volées.',
+      en: 'An alert has just come in and your company has five projects. Click only the ones whose keys may have been stolen.',
     },
     keyIdea: {
-      fr: 'Trois questions suffisent : le projet utilise-t-il cet outil, comment le désigne-t-il, et a-t-il tourné pendant l’attaque ?',
-      en: 'Three questions are enough: does the project use this tool, how does it name it, and did it run during the attack?',
+      fr: 'Pour faire le tri, demandez-vous si le projet utilise cet outil, comment il le désigne et s’il a tourné pendant l’attaque.',
+      en: 'To sort them, ask whether the project uses this tool, how it names it, and whether it ran during the attack.',
     },
     kind: 'challenge',
   },
@@ -120,7 +120,7 @@ export const borrowStory: StoryLine[] = [
 ]
 
 export const labelStory: StoryLine[] = [
-  { at: 0, tone: 'ok', text: { fr: 'Rien n’a changé dans votre projet : même code, même recette.', en: 'Nothing has changed in your project: same code, same recipe.' } },
+  { at: 0, tone: 'ok', text: { fr: 'Votre projet n’a pas changé, ni son code ni sa recette.', en: 'Your project has not changed, neither its code nor its recipe.' } },
   { at: 3, tone: 'fail', text: { fr: 'Le pipeline demande « v2 » et reçoit la version piégée.', en: 'The pipeline asks for "v2" and receives the trapped version.' } },
   { at: 3, tone: 'fail', text: { fr: 'L’outil copie les clés et les livre à l’attaquant.', en: 'The tool copies the keys and hands them to the attacker.' } },
   { at: 5, tone: 'ok', text: { fr: 'Le rapport s’affiche normalement, tout est vert.', en: 'The report shows up as usual, everything is green.' } },
@@ -153,8 +153,8 @@ export const refs: Record<Ref, { name: Localized; flag: string; target: string; 
     flag: '7c1e…',
     target: 'march',
     text: {
-      fr: 'L’empreinte 7c1e… ne peut désigner que la version de mars. L’attaquant peut déplacer toutes les étiquettes, le pipeline reçoit toujours le même outil.',
-      en: 'Fingerprint 7c1e… can only mean the March version. The attacker can move every label, the pipeline still receives the same tool.',
+      fr: 'L’empreinte 7c1e… ne peut désigner que la version de mars. Même si l’attaquant déplace toutes les étiquettes, le pipeline reçoit toujours le même outil.',
+      en: 'Fingerprint 7c1e… can only mean the March version. Even if the attacker moves every label, the pipeline still receives the same tool.',
     },
   },
 }
@@ -278,8 +278,8 @@ export const roles: Record<string, { name: Localized; body: Localized }> = {
 export const notes: DetailNotes = {
   hint: { fr: 'Cliquez une station pour voir son rôle.', en: 'Click a station to see its role.' },
   why: {
-    fr: 'Une seule attaque sur un outil populaire atteint des milliers d’entreprises d’un coup, sans toucher à leur code. La victime ne voit rien : son pipeline reste vert.',
-    en: 'A single attack on a popular tool reaches thousands of companies at once, without touching their code. The victim sees nothing: their pipeline stays green.',
+    fr: 'Une seule attaque sur un outil populaire atteint des milliers d’entreprises à la fois, sans toucher à leur code. Leur pipeline reste vert, donc elles ne remarquent rien.',
+    en: 'A single attack on a popular tool reaches thousands of companies at once, without touching their code. Their pipeline stays green, so they do not notice anything.',
   },
   ask: [
     { fr: 'Combien d’outils externes nos pipelines utilisent-ils ?', en: 'How many outside tools do our pipelines use?' },

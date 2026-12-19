@@ -13,8 +13,8 @@ export const steps: ChapterStep[] = [
       en: 'A robot works for the shop. To get in, it shows a badge, like an employee. That badge opens the whole line, even the places the robot never visits.',
     },
     keyIdea: {
-      fr: 'Celui qui vole un badge peut aller partout où ce badge ouvre.',
-      en: 'Whoever steals a badge can go everywhere that badge opens.',
+      fr: 'Un voleur peut aller partout où le badge volé ouvre.',
+      en: 'A thief can go everywhere the stolen badge opens.',
     },
     kind: 'concept',
   },
@@ -22,18 +22,18 @@ export const steps: ChapterStep[] = [
     short: { fr: 'La limite', en: 'The limit' },
     title: { fr: 'Limiter le badge', en: 'Limiting the badge' },
     text: {
-      fr: 'Un portique marque la fin du trajet autorisé. Le robot et le voleur ont le même badge : le portique les arrête tous les deux au même endroit.',
-      en: 'A gate marks the end of the allowed ride. The robot and the thief have the same badge: the gate stops both of them at the same spot.',
+      fr: 'Un portique marque la fin du trajet autorisé. Le robot et le voleur ont le même badge, donc le portique les arrête au même endroit.',
+      en: 'A gate marks the end of the allowed ride. The robot and the thief have the same badge, so the gate stops them at the same spot.',
     },
     keyIdea: {
-      fr: 'Un bon badge va jusqu’au travail du robot, et pas plus loin.',
-      en: 'A good badge goes as far as the robot’s work, and no further.',
+      fr: 'Le badge doit ouvrir seulement ce dont le robot a besoin pour travailler.',
+      en: 'The badge should only open what the robot needs for its work.',
     },
     kind: 'practice',
   },
   {
     short: { fr: 'Défi', en: 'Challenge' },
-    title: { fr: 'Défi : trois robots, trois badges', en: 'Challenge: three robots, three badges' },
+    title: { fr: 'Défi : les badges de trois robots', en: 'Challenge: the badges of three robots' },
     text: {
       fr: 'Posez un portique pour chaque robot, selon son travail. À la fin, le voleur essaie les trois badges.',
       en: 'Place a gate for each robot, according to its work. At the end, the thief tries the three badges.',
@@ -106,24 +106,24 @@ export const robots: Robot[] = [
 export const badge = {
   name: { fr: 'Le badge', en: 'The badge' },
   body: {
-    fr: 'Une longue suite de caractères que le robot présente pour entrer. Qui la copie peut entrer à sa place, depuis n’importe où.',
-    en: 'A long string of characters the robot shows to get in. Whoever copies it can enter in its place, from anywhere.',
+    fr: 'Une longue suite de caractères que le robot présente pour entrer. Une personne qui la copie peut entrer à sa place, depuis n’importe où.',
+    en: 'A long string of characters the robot shows to get in. Anyone who copies it can enter in its place, from anywhere.',
   },
 } as const
 
 export const truth = {
   title: { fr: 'Dans la réalité', en: 'In real life' },
   body: {
-    fr: 'Les droits ne se suivent pas sur une ligne : on les accorde un par un, dans une liste. Le principe est le même, on garde seulement ceux dont le robot se sert.',
-    en: 'Rights do not follow each other on a line: they are granted one by one, in a list. The principle is the same, keep only the ones the robot uses.',
+    fr: 'En réalité, les droits sont accordés un par un, dans une liste. Le principe reste le même, on garde seulement ceux dont le robot se sert.',
+    en: 'In reality, rights are granted one by one, in a list. The principle is the same, keep only the ones the robot uses.',
   },
 } as const
 
 export const expiry = {
   title: { fr: 'Un badge doit aussi se périmer', en: 'A badge should also expire' },
   body: {
-    fr: 'En avril 2022, des badges volés chez deux prestataires, Heroku et Travis CI, ont servi à copier les projets privés de dizaines d’organisations. Un badge créé pour un seul passage du pipeline ne sert plus à rien une heure plus tard. Un badge sans date de fin ouvre encore des années après le vol.',
-    en: 'In April 2022, badges stolen from two service providers, Heroku and Travis CI, were used to copy the private projects of dozens of organizations. A badge made for a single pipeline run is useless an hour later. A badge with no end date still opens doors years after the theft.',
+    fr: 'En avril 2022, des badges volés chez deux prestataires, Heroku et Travis CI, ont servi à copier les projets privés de dizaines d’organisations. Un badge créé pour un seul passage du pipeline ne sert plus à rien une heure plus tard, alors qu’un badge sans date de fin peut encore servir des années après le vol.',
+    en: 'In April 2022, badges stolen from two service providers, Heroku and Travis CI, were used to copy the private projects of dozens of organizations. A badge made for a single pipeline run is useless an hour later, while a badge with no end date can still be used years after the theft.',
   },
   link: { fr: 'GitHub, 15 avril 2022', en: 'GitHub, 15 April 2022' },
   url: 'https://github.blog/news-insights/company-news/security-alert-stolen-oauth-user-tokens/',
@@ -132,8 +132,8 @@ export const expiry = {
 export const notes: DetailNotes = {
   hint: badge.body,
   why: {
-    fr: 'Aucune défense n’arrête toutes les attaques. Un badge limité réduit les dégâts : la différence entre un incident d’une journée et un vol de clients.',
-    en: 'No defense stops every attack. A limited badge reduces the damage: the difference between a one-day incident and stolen customer data.',
+    fr: 'Aucune défense n’arrête toutes les attaques, mais un badge limité réduit les dégâts. Un voleur pourra par exemple lire du code sans pouvoir ouvrir le fichier clients.',
+    en: 'No defense stops every attack, but a limited badge reduces the damage. A thief may for example read some code without being able to open the customer file.',
   },
   ask: [
     { fr: 'Que peut faire notre pipeline s’il est piégé demain ?', en: 'What can our pipeline do if it gets trapped tomorrow?' },
@@ -159,7 +159,7 @@ export const text = {
   workDone: { fr: 'travail fait', en: 'work done' },
 
   stealTitle: { fr: 'Ce robot va seulement chercher le code.', en: 'This robot only fetches the code.' },
-  stealAsk: { fr: 'Pourtant, son badge ouvre toute la ligne. Et si on le vole ?', en: 'Yet its badge opens the whole line. What if someone steals it?' },
+  stealAsk: { fr: 'Son badge ouvre pourtant toute la ligne. Regardez ce qui se passe si quelqu’un le vole.', en: 'Its badge still opens the whole line. Watch what happens if someone steals it.' },
   steal: { fr: 'Voler le badge', en: 'Steal the badge' },
   thiefTitle: { fr: 'Le voleur entre avec le badge du robot.', en: 'The thief gets in with the robot’s badge.' },
   thiefRides: { fr: 'Regardez jusqu’où il va.', en: 'Watch how far they go.' },

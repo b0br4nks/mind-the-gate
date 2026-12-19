@@ -6,8 +6,8 @@ import { WhyAutomateStage } from './Stage'
 export const whyAutomate: ChapterDef = {
   id: '1-1',
   summary: {
-    fr: 'Le même déploiement, à la main puis en pipeline : chronos, erreurs, et un incident à 460 millions de dollars.',
-    en: 'The same deploy, by hand then as a pipeline: timers, errors, and a 460 million dollar incident.',
+    fr: 'Comparez le même déploiement à la main et en pipeline, et découvrez un incident qui a coûté 460 millions de dollars.',
+    en: 'Compare the same deploy by hand and as a pipeline, and learn about an incident that cost 460 million dollars.',
   },
   minutes: 7,
   steps,

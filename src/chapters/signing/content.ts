@@ -26,8 +26,8 @@ export const steps: ChapterStep[] = [
       en: 'As on a medicine box, the seal says who closed the package, and whether it was opened since. A gate checks it before production.',
     },
     keyIdea: {
-      fr: 'Sans le bon sceau, on n’installe pas.',
-      en: 'Without the right seal, do not install.',
+      fr: 'On installe un paquet seulement s’il porte le bon sceau.',
+      en: 'Only install a package that carries the right seal.',
     },
     kind: 'practice',
   },
@@ -121,8 +121,8 @@ export const deliveries: Delivery[] = [
 export const seal = {
   name: { fr: 'Le sceau', en: 'The seal' },
   body: {
-    fr: 'Un calcul fait à partir du contenu du paquet et d’une clé que seul l’atelier possède. Si un seul caractère change, le sceau ne correspond plus. Le contrôle est fait par un outil, pas à l’œil.',
-    en: 'A calculation made from the content of the package and a key only the workshop holds. If a single character changes, the seal no longer matches. The check is done by a tool, not by eye.',
+    fr: 'Un calcul fait à partir du contenu du paquet et d’une clé que seul l’atelier possède. Si un seul caractère change, le sceau ne correspond plus. Un outil fait ce contrôle automatiquement.',
+    en: 'A calculation made from the content of the package and a key only the workshop holds. If a single character changes, the seal no longer matches. A tool does this check automatically.',
   },
 } as const
 
@@ -131,8 +131,8 @@ export const sections = [
   {
     title: { fr: 'La limite du sceau : SolarWinds', en: 'The limit of the seal: SolarWinds' },
     body: {
-      fr: 'En 2020, des attaquants sont entrés dans l’atelier même de SolarWinds. Les paquets piégés portaient donc le vrai sceau de l’entreprise, et moins de 18 000 clients les ont installés, selon elle. Un sceau prouve d’où vient le paquet, pas que son contenu est sain.',
-      en: 'In 2020, attackers got into SolarWinds’ own workshop. The trapped packages therefore carried the company’s real seal, and fewer than 18,000 customers installed them, by its own count. A seal proves where the package comes from, not that its content is healthy.',
+      fr: 'En 2020, des attaquants sont entrés dans l’atelier même de SolarWinds. Les paquets piégés portaient donc le vrai sceau de l’entreprise, et moins de 18 000 clients les ont installés, selon elle. Le sceau garantit l’origine d’un paquet, mais son contenu peut quand même être piégé.',
+      en: 'In 2020, attackers got into SolarWinds’ own workshop. The trapped packages therefore carried the company’s real seal, and fewer than 18,000 customers installed them, by its own count. The seal guarantees where a package comes from, but its content can still be trapped.',
     },
     link: { fr: 'Mandiant, décembre 2020', en: 'Mandiant, December 2020' },
     url: 'https://cloud.google.com/blog/topics/threat-intelligence/evasive-attacker-leverages-solarwinds-supply-chain-compromises-with-sunburst-backdoor',
@@ -140,8 +140,8 @@ export const sections = [
   {
     title: { fr: 'La fiche d’origine', en: 'The origin record' },
     body: {
-      fr: 'Elle note quelle machine a fait le paquet, à partir de quel projet. Plus elle est difficile à falsifier, plus on peut s’y fier : le référentiel SLSA définit des niveaux, de 0 à 3.',
-      en: 'It notes which machine made the package, from which project. The harder it is to forge, the more it can be trusted: the SLSA framework defines levels, from 0 to 3.',
+      fr: 'Elle note quelle machine a fait le paquet, à partir de quel projet. Elle doit être difficile à falsifier pour qu’on puisse s’y fier, et le référentiel SLSA définit pour cela des niveaux, de 0 à 3.',
+      en: 'It notes which machine made the package, from which project. It has to be hard to forge to be trusted, and the SLSA framework defines levels for this, from 0 to 3.',
     },
     link: { fr: 'SLSA, niveaux de construction', en: 'SLSA, build levels' },
     url: 'https://slsa.dev/spec/v1.0/levels',
@@ -202,7 +202,7 @@ export const text = {
     },
     good: {
       title: { fr: 'Le site marche, par chance.', en: 'The site works, by luck.' },
-      body: { fr: 'C’était une chance sur deux : rien ne distinguait les paquets.', en: 'It was a coin toss: nothing told the packages apart.' },
+      body: { fr: 'Vous aviez une chance sur deux, car rien ne distinguait les paquets.', en: 'You had a one in two chance, because nothing told the packages apart.' },
     },
   },
   ride: {

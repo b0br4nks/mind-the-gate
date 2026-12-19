@@ -6,8 +6,8 @@ import { TyposquattingStage } from './Stage'
 export const typosquatting: ChapterDef = {
   id: '3-1',
   summary: {
-    fr: 'Un composant au nom presque identique au vrai, le programme caché qu’il lance à l’installation, les indices de sa fiche, et les barrières qui rattrapent la faute de frappe.',
-    en: 'A component whose name is almost the real one, the hidden program it starts at install, the clues on its sheet, and the barriers that catch the typo.',
+    fr: 'Voyez comment un composant au nom presque identique au vrai vole des clés dès l’installation, apprenez à lire sa fiche et choisissez les barrières à poser.',
+    en: 'See how a component with almost the same name as the real one steals keys at install time, learn to read its sheet and choose which barriers to set up.',
   },
   minutes: 7,
   steps,

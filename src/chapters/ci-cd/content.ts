@@ -32,8 +32,8 @@ export const stations: CdStation[] = [
     name: { fr: 'Construction', en: 'Build' },
     role: { fr: 'assembler', en: 'assemble' },
     detail: {
-      fr: 'Toujours automatique, quelle que soit la pratique. Une construction faite à la main n’est pas de l’intégration continue.',
-      en: 'Always automatic, whatever the practice. A build done by hand is not continuous integration.',
+      fr: 'L’étape est automatique dans les trois pratiques : l’intégration continue suppose que personne ne construit à la main.',
+      en: 'This step is automatic in all three practices: continuous integration assumes that nobody builds by hand.',
     },
     seconds: 42,
   },
@@ -42,8 +42,8 @@ export const stations: CdStation[] = [
     name: { fr: 'Tests', en: 'Tests' },
     role: { fr: 'vérifier', en: 'verify' },
     detail: {
-      fr: 'Le cœur de l’intégration continue : chaque changement est vérifié dès qu’il arrive. Un échec ici bloque la rame dans les trois pratiques.',
-      en: 'The heart of continuous integration: every change is checked as soon as it lands. A failure here stops the train in all three practices.',
+      fr: 'Chaque changement est vérifié dès qu’il arrive, ce qui est le but de l’intégration continue. En cas d’échec, la rame s’arrête ici dans les trois pratiques.',
+      en: 'Every change is checked as soon as it lands, which is the purpose of continuous integration. If a test fails, the train stops here in all three practices.',
     },
     seconds: 18,
   },
@@ -72,8 +72,8 @@ export const stations: CdStation[] = [
     name: { fr: 'Production', en: 'Production' },
     role: { fr: 'clients', en: 'customers' },
     detail: {
-      fr: 'La dernière station. C’est ici que les trois pratiques diffèrent : qui décide d’y envoyer la version.',
-      en: 'The last stop. This is where the three practices differ: who decides to send the release here.',
+      fr: 'La différence entre les trois pratiques se joue avant cette dernière station : soit une personne décide d’y envoyer la version, soit le pipeline le fait tout seul.',
+      en: 'The three practices differ just before this last stop: either a person decides to send the release here, or the pipeline does it by itself.',
     },
     seconds: 25,
   },
@@ -125,8 +125,8 @@ export const waitLine: Record<Mode, Localized> = {
     en: 'Everything is ready in staging. The release is waiting for a human go.',
   },
   deployment: {
-    fr: 'Aucun humain dans la boucle : les tests ont décidé.',
-    en: 'No human in the loop: the tests decided.',
+    fr: 'La version part en production dès que les tests passent, sans intervention humaine.',
+    en: 'The release goes to production as soon as the tests pass, with no human involved.',
   },
 }
 
@@ -148,8 +148,8 @@ export const steps: ChapterStep[] = [
       en: 'Continuous integration, continuous delivery, continuous deployment: they are often mixed up, and "CD" means either of the last two. What sets them apart is how far the train goes on its own before a human decides.',
     },
     keyIdea: {
-      fr: 'Les trois pratiques diffèrent sur un seul point : la place de la décision humaine.',
-      en: 'The three practices differ on one point only: where the human decision sits.',
+      fr: 'La seule différence entre les trois pratiques est le moment où un humain décide.',
+      en: 'The only difference between the three practices is when a human decides.',
     },
     kind: 'concept',
   },
@@ -161,8 +161,8 @@ export const steps: ChapterStep[] = [
       en: 'Everyone merges their work into the shared version several times a day. On every change, the pipeline builds and tests. Shipping to production stays a separate job, done by hand later.',
     },
     keyIdea: {
-      fr: 'Intégration continue : chaque changement est construit et testé automatiquement. La livraison, elle, reste manuelle.',
-      en: 'Continuous integration: every change is built and tested automatically. Shipping is still manual.',
+      fr: 'En intégration continue, chaque changement est construit et testé automatiquement, mais la livraison reste manuelle.',
+      en: 'With continuous integration, every change is built and tested automatically, but shipping is still manual.',
     },
     kind: 'concept',
   },
@@ -170,12 +170,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Livraison', en: 'Delivery' },
     title: { fr: 'Livraison continue', en: 'Continuous delivery' },
     text: {
-      fr: 'Le pipeline va plus loin : il emballe le paquet et l’installe en préproduction, une copie de la production. La version peut partir à tout moment, il ne manque qu’un clic. Cliquez sur Approuver.',
-      en: 'The pipeline goes further: it packages the release and installs it in staging, a copy of production. The version can ship at any moment, all it needs is a click. Click Approve.',
+      fr: 'Le pipeline emballe aussi le paquet et l’installe en préproduction, une copie de la production. La version est prête à partir, il faut seulement qu’une personne donne son accord. Cliquez sur Approuver.',
+      en: 'The pipeline also packages the release and installs it in staging, a copy of production. The version is ready to ship and only needs a person’s approval. Click Approve.',
     },
     keyIdea: {
-      fr: 'Livraison continue : toujours prêt à livrer, mais un humain choisit le moment.',
-      en: 'Continuous delivery: always ready to ship, but a human picks the moment.',
+      fr: 'En livraison continue, la version est toujours prête à partir et un humain choisit le moment.',
+      en: 'With continuous delivery, the release is always ready to ship and a human picks the moment.',
     },
     kind: 'concept',
   },
@@ -183,12 +183,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Déploiement', en: 'Deployment' },
     title: { fr: 'Déploiement continu', en: 'Continuous deployment' },
     text: {
-      fr: 'Plus de clic : chaque changement qui passe tous les tests part en production tout seul. Il faut des tests solides et un retour arrière rapide, car personne ne regarde avant les clients.',
-      en: 'No more click: every change that passes all the tests goes to production by itself. It takes solid tests and a fast rollback, because nobody looks before customers do.',
+      fr: 'Chaque changement qui passe tous les tests part en production sans que personne ait à cliquer. Il faut donc des tests solides et un retour arrière rapide, car personne ne vérifie la version avant les clients.',
+      en: 'Every change that passes all the tests goes to production without anyone clicking. This takes solid tests and a fast rollback, because nobody checks the release before customers get it.',
     },
     keyIdea: {
-      fr: 'Déploiement continu : les tests sont le seul portique avant les clients.',
-      en: 'Continuous deployment: the tests are the only gate before customers.',
+      fr: 'En déploiement continu, seuls les tests peuvent arrêter une version avant les clients.',
+      en: 'With continuous deployment, only the tests can stop a release before customers get it.',
     },
     kind: 'concept',
   },
@@ -261,16 +261,16 @@ export const teams: Team[] = [
 /** What a placement of the human gate means, shown as feedback on every pick. */
 export const placement: Record<Mode, Localized> = {
   ci: {
-    fr: 'Portique après les tests : emballer et livrer se fait à la main. C’est l’intégration continue.',
-    en: 'Gate after the tests: packaging and shipping are done by hand. That is continuous integration.',
+    fr: 'Cette équipe emballe et livre à la main après les tests : elle fait de l’intégration continue.',
+    en: 'This team packages and ships by hand after the tests, so it practices continuous integration.',
   },
   delivery: {
-    fr: 'Portique avant la production : tout est prêt, un humain donne le feu vert. C’est la livraison continue.',
-    en: 'Gate before production: everything is ready, a human gives the go. That is continuous delivery.',
+    fr: 'Tout est prêt avant la production et un humain donne le feu vert : cette équipe fait de la livraison continue.',
+    en: 'Everything is ready before production and a human gives the go, so this team practices continuous delivery.',
   },
   deployment: {
-    fr: 'Aucun portique humain : chaque changement vert part en production. C’est le déploiement continu.',
-    en: 'No human gate: every green change ships. That is continuous deployment.',
+    fr: 'Chaque changement vert part en production sans accord humain : cette équipe fait du déploiement continu.',
+    en: 'Every green change ships without human approval, so this team practices continuous deployment.',
   },
 }
 
@@ -323,8 +323,8 @@ export const text = {
   click: { fr: 'clic', en: 'click' },
   hand: { fr: 'à la main', en: 'by hand' },
   whyText: {
-    fr: 'La pratique choisie fixe le délai entre une idée et sa mise en ligne, et la part de contrôle humain. Plus la décision humaine arrive tôt, plus on attend. Plus elle arrive tard, plus les tests doivent être solides.',
-    en: 'The chosen practice sets the delay between an idea and its release, and how much a human controls. The earlier the human decision, the longer the wait. The later it comes, the more solid the tests must be.',
+    fr: 'La pratique choisie fixe le délai entre une idée et sa mise en ligne, et la part de contrôle humain. Si un humain doit décider tôt, les changements attendent davantage. S’il décide tard ou pas du tout, il faut des tests plus solides.',
+    en: 'The chosen practice sets the delay between an idea and its release, and how much a human controls. If a human has to decide early, changes wait longer. If they decide late or not at all, the tests have to be more solid.',
   },
 } satisfies Record<string, Localized>
 

@@ -220,12 +220,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'L’envoi', en: 'The save' },
     title: { fr: 'Un mot de passe dans le code', en: 'A password in the code' },
     text: {
-      fr: 'Pour tester vite, un développeur écrit le mot de passe de la base des clients dans un fichier du projet, puis l’enregistre et l’envoie à l’équipe. La ligne du haut, c’est l’historique du projet : chaque station est une version enregistrée. Cliquez-les pour voir leur contenu.',
-      en: 'To test quickly, a developer writes the customer database password in a project file, then saves it and sends it to the team. The line at the top is the project history: each station is a saved version. Click them to see what they contain.',
+      fr: 'Pour tester vite, un développeur écrit le mot de passe de la base des clients dans un fichier du projet, puis l’enregistre et l’envoie à l’équipe. La ligne du haut représente l’historique du projet, où chaque station est une version enregistrée. Cliquez-les pour voir leur contenu.',
+      en: 'To test quickly, a developer writes the customer database password in a project file, then saves it and sends it to the team. The line at the top shows the project history, where each station is a saved version. Click them to see what they contain.',
     },
     keyIdea: {
-      fr: 'Le projet est copié partout : postes des collègues, machine de build, sauvegardes. Un mot de passe envoyé doit être considéré comme connu.',
-      en: 'The project is copied everywhere: colleagues’ laptops, the build machine, backups. A password that was sent has to be treated as known.',
+      fr: 'Le projet est copié sur les postes des collègues, la machine de build et les sauvegardes. Un mot de passe envoyé avec le projet doit donc être changé.',
+      en: 'The project is copied to colleagues’ laptops, the build machine and the backups. A password sent with the project therefore has to be changed.',
     },
     kind: 'concept',
     source: {
@@ -238,7 +238,7 @@ export const steps: ChapterStep[] = [
   },
   {
     short: { fr: 'Retirer', en: 'Remove' },
-    title: { fr: 'Retirer la ligne ne l’efface pas', en: 'Removing the line does not erase it' },
+    title: { fr: 'Le mot de passe reste dans l’historique', en: 'The password stays in the history' },
     text: {
       fr: 'Cliquez « Retirer le mot de passe » : une nouvelle version l’enlève du fichier. Puis cliquez l’ancienne version « Accès base » sur la ligne. Le mot de passe y est toujours, et la version qui le retire l’affiche aussi, barré.',
       en: 'Click "Remove the password": a new version takes it out of the file. Then click the old "DB access" version on the line. The password is still there, and the version that removes it shows it too, crossed out.',
@@ -251,14 +251,14 @@ export const steps: ChapterStep[] = [
   },
   {
     short: { fr: 'Le journal', en: 'The log' },
-    title: { fr: 'Le journal du pipeline aussi', en: 'The pipeline log too' },
+    title: { fr: 'Le journal du pipeline peut aussi le montrer', en: 'The pipeline log can show it too' },
     text: {
       fr: 'Le mot de passe est maintenant rangé dans le coffre du pipeline, qui le cache dans son journal. Pour chercher une panne, quelqu’un l’affiche quand même. Essayez les trois façons et regardez ce que le masquage laisse passer.',
       en: 'The password is now kept in the pipeline vault, which hides it in its log. To track down a problem, someone prints it anyway. Try the three ways and see what masking lets through.',
     },
     keyIdea: {
-      fr: 'Le masquage remplace la valeur exacte du mot de passe, rien d’autre. Transformé, découpé ou glissé dans une adresse, il apparaît en clair.',
-      en: 'Masking replaces the exact value of the password, nothing else. Transformed, split or tucked into an address, it shows in clear text.',
+      fr: 'Le masquage cache uniquement la valeur exacte du mot de passe. S’il est transformé, découpé ou glissé dans une adresse, il apparaît en clair.',
+      en: 'Masking only hides the exact value of the password. If it is transformed, split or tucked into an address, it shows in clear text.',
     },
     kind: 'practice',
   },
@@ -266,12 +266,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les réflexes', en: 'What to do' },
     title: { fr: 'Les bons réflexes', en: 'The right moves' },
     text: {
-      fr: 'Un détecteur de mots de passe tourne avant chaque enregistrement : la rame est arrêtée avant d’entrer dans l’historique. Et pour le mot de passe déjà fuité, l’ordre compte : on le change d’abord, on nettoie ensuite.',
-      en: 'A password detector runs before every save: the train is stopped before it enters the history. And for the password that already leaked, order matters: change it first, clean up after.',
+      fr: 'Un détecteur de mots de passe tourne avant chaque enregistrement et arrête la rame avant qu’elle entre dans l’historique. Si un mot de passe a déjà fuité, il faut d’abord le changer, puis nettoyer l’historique.',
+      en: 'A password detector runs before every save and stops the train before it enters the history. If a password has already leaked, change it first, then clean the history.',
     },
     keyIdea: {
-      fr: 'Quand un mot de passe a fuité, la première action est de le désactiver et d’en créer un nouveau. Nettoyer l’historique sans changer le mot de passe laisse la porte ouverte.',
-      en: 'When a password has leaked, the first action is to disable it and create a new one. Cleaning the history without changing the password leaves the door open.',
+      fr: 'Quand un mot de passe a fuité, il faut d’abord le désactiver et en créer un nouveau. Si on nettoie seulement l’historique, le mot de passe volé fonctionne encore.',
+      en: 'When a password has leaked, first disable it and create a new one. If you only clean the history, the stolen password still works.',
     },
     kind: 'concept',
   },
@@ -287,9 +287,9 @@ export const steps: ChapterStep[] = [
 ]
 
 export const objectives: Objective[] = [
-  { text: { fr: 'Pourquoi un mot de passe envoyé est un mot de passe connu', en: 'Why a password that was sent is a known password' }, step: STEP.commit },
+  { text: { fr: 'Pourquoi il faut changer un mot de passe dès qu’il a été envoyé', en: 'Why a password has to be changed as soon as it has been sent' }, step: STEP.commit },
   { text: { fr: 'Pourquoi l’historique du projet garde tout', en: 'Why the project history keeps everything' }, step: STEP.remove },
-  { text: { fr: 'Ce que le masquage du journal cache, et ce qu’il ne cache pas', en: 'What log masking hides, and what it does not' }, step: STEP.logs },
+  { text: { fr: 'Ce que le masquage du journal laisse passer', en: 'What log masking lets through' }, step: STEP.logs },
   {
     text: { fr: 'Bloquer un mot de passe avant l’enregistrement, et réagir dans le bon ordre', en: 'Block a password before the save, and react in the right order' },
     step: STEP.fix,
@@ -370,8 +370,8 @@ export const text = {
     en: 'Click the versions on the line and the lines of the log.',
   },
   solved: {
-    fr: 'Défi réussi. Les quatre fuites sont trouvées : dans la vraie vie, ce mot de passe serait changé avant tout le reste.',
-    en: 'Challenge solved. All four leaks found: in real life, this password would be changed before anything else.',
+    fr: 'Défi réussi, vous avez trouvé les quatre fuites. En situation réelle, il faudrait commencer par changer ce mot de passe.',
+    en: 'Challenge solved, you found all four leaks. In a real situation, the first thing to do would be to change this password.',
   },
   inspectHint: {
     fr: 'Cliquez une version sur la ligne pour voir son contenu.',

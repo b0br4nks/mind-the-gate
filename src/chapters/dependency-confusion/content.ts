@@ -20,8 +20,8 @@ export const steps: ChapterStep[] = [
       en: 'The company Acme makes some components for itself and keeps them in an internal warehouse. For the rest, it orders from a public store. Its build machine asks both for every name.',
     },
     keyIdea: {
-      fr: 'Le nom d’un composant interne n’existe pas dans le magasin public. Il y est donc libre, et le premier venu peut le prendre.',
-      en: 'The name of an internal component does not exist in the public store. So it is free there, and anyone can take it.',
+      fr: 'Le nom d’un composant interne n’existe pas dans le magasin public, donc n’importe qui peut y déposer un composant du même nom.',
+      en: 'The name of an internal component does not exist in the public store, so anyone can register a component with that name there.',
     },
     kind: 'concept',
   },
@@ -33,8 +33,8 @@ export const steps: ChapterStep[] = [
       en: 'An attacker drops a component with the same name in the public store. Choose the version number they give it, and watch which address the train leaves from.',
     },
     keyIdea: {
-      fr: 'Quand deux adresses proposent le même nom, beaucoup d’outils prennent la version la plus récente, donc le plus grand numéro. L’attaquant choisit le sien librement.',
-      en: 'When two addresses offer the same name, many tools take the latest version, so the highest number. The attacker is free to choose theirs.',
+      fr: 'Quand deux adresses proposent le même nom, beaucoup d’outils prennent le plus grand numéro de version. L’attaquant peut choisir le numéro qu’il veut.',
+      en: 'When two addresses offer the same name, many tools take the highest version number. The attacker can choose any number they want.',
     },
     kind: 'practice',
   },
@@ -63,8 +63,8 @@ export const steps: ChapterStep[] = [
       en: 'The fake component is waiting in the public store, as version 99.0. Try each defense and watch where the delivery leaves from.',
     },
     keyIdea: {
-      fr: 'La règle à retenir : un nom interne se demande à l’entrepôt interne, et nulle part ailleurs.',
-      en: 'The rule to remember: an internal name is asked for at the internal warehouse, and nowhere else.',
+      fr: 'Il faut régler la machine pour qu’elle cherche les noms internes uniquement dans l’entrepôt interne.',
+      en: 'The machine has to be set to look for internal names only in the internal warehouse.',
     },
     kind: 'practice',
   },
@@ -76,8 +76,8 @@ export const steps: ChapterStep[] = [
       en: 'Four companies, four setups. Read each one’s rule, then click the address the delivery will leave from. The train checks your answer.',
     },
     keyIdea: {
-      fr: 'Regardez la règle avant les numéros : c’est elle qui décide si l’attaquant a une chance.',
-      en: 'Look at the rule before the numbers: it decides whether the attacker stands a chance.',
+      fr: 'Lisez la règle avant de comparer les numéros, car elle suffit parfois à savoir d’où viendra le composant.',
+      en: 'Read the rule before comparing the numbers, because it is sometimes enough to know where the component will come from.',
     },
     kind: 'challenge',
   },
@@ -104,8 +104,8 @@ export const bids: Record<Bid, { winner: Source; text: Localized }> = {
   '1.0': {
     winner: 'internal',
     text: {
-      fr: '1.4 est plus grand que 1.0 : l’entrepôt interne livre. L’attaquant n’a plus qu’à réessayer avec un autre numéro.',
-      en: '1.4 is higher than 1.0: the internal warehouse delivers. The attacker only has to try again with another number.',
+      fr: '1.4 est plus grand que 1.0, donc l’entrepôt interne livre. L’attaquant peut réessayer avec un autre numéro.',
+      en: '1.4 is higher than 1.0, so the internal warehouse delivers. The attacker can try again with another number.',
     },
   },
   '1.5': {
@@ -118,8 +118,8 @@ export const bids: Record<Bid, { winner: Source; text: Localized }> = {
   '99.0': {
     winner: 'public',
     text: {
-      fr: 'Avec 99.0, l’attaquant gagne aujourd’hui et pour des années. Personne chez Acme n’a fait d’erreur.',
-      en: 'With 99.0, the attacker wins today and for years to come. Nobody at Acme made a mistake.',
+      fr: 'Avec 99.0, l’attaquant restera devant pendant des années, sans que personne chez Acme ait fait d’erreur.',
+      en: 'With 99.0, the attacker will stay ahead for years, even though nobody at Acme made a mistake.',
     },
   },
 }
@@ -165,8 +165,8 @@ export const defenses: Record<Defense, { name: Localized; what: Localized; limit
   single: {
     name: { fr: 'Guichet unique', en: 'Single counter' },
     what: {
-      fr: 'La machine ne parle plus qu’à l’entrepôt interne. Il va chercher lui-même dehors ce qui est public, et ne cherche jamais dehors un nom interne.',
-      en: 'The machine now only talks to the internal warehouse. It fetches public components itself, and never looks outside for an internal name.',
+      fr: 'La machine s’adresse seulement à l’entrepôt interne, qui va chercher lui-même les composants publics à l’extérieur. Il n’y cherche jamais un nom interne.',
+      en: 'The machine only talks to the internal warehouse, which fetches public components from outside itself. It never looks outside for an internal name.',
     },
     limit: {
       fr: 'La règle doit couvrir tous les noms internes, y compris les nouveaux.',
@@ -191,8 +191,8 @@ export const defenses: Record<Defense, { name: Localized; what: Localized; limit
       en: 'The order states version 1.4 and its fingerprint. The machine refuses anything that does not match.',
     },
     limit: {
-      fr: 'À la prochaine mise à jour, la question se pose à nouveau : le faux 99.0 sera proposé comme nouveauté.',
-      en: 'At the next update, the question comes back: the fake 99.0 will be offered as the new version.',
+      fr: 'À la prochaine mise à jour, le faux 99.0 sera de nouveau proposé comme nouveauté.',
+      en: 'At the next update, the fake 99.0 will be offered again as the new version.',
     },
   },
 }
@@ -221,7 +221,7 @@ export const cases: Case[] = [
     public: 'v99.0',
     rule: { fr: 'Les noms de l’entreprise se demandent seulement à l’entrepôt interne.', en: 'Company names are only asked for at the internal warehouse.' },
     answer: 'internal',
-    explain: { fr: 'Le magasin public n’est même pas consulté : son numéro ne compte pas.', en: 'The public store is not even consulted: its number does not count.' },
+    explain: { fr: 'Le magasin public n’est pas consulté, donc son numéro ne compte pas.', en: 'The public store is not consulted, so its number does not count.' },
   },
   {
     company: { fr: 'Une chaîne de magasins', en: 'A retail chain' },
@@ -229,7 +229,7 @@ export const cases: Case[] = [
     public: 'v2.0',
     rule: { fr: 'Demander aux deux, prendre la version la plus haute.', en: 'Ask both, take the highest version.' },
     answer: 'internal',
-    explain: { fr: 'L’entrepôt interne gagne pour cette fois. Il suffit à l’attaquant de déposer une version 6.0.', en: 'The internal warehouse wins this time. All the attacker needs is to register a version 6.0.' },
+    explain: { fr: 'L’entrepôt interne gagne cette fois, mais l’attaquant peut encore déposer une version 6.0.', en: 'The internal warehouse wins this time, but the attacker can still register a version 6.0.' },
   },
   {
     company: { fr: 'Une mutuelle', en: 'A health insurer' },
@@ -237,7 +237,7 @@ export const cases: Case[] = [
     public: 'v99.0',
     rule: { fr: 'L’entrepôt interne d’abord. S’il ne répond pas, le magasin public.', en: 'The internal warehouse first. If it does not answer, the public store.' },
     answer: 'public',
-    explain: { fr: 'La règle paraît prudente, mais une simple panne suffit à livrer le faux. Mieux vaut que la construction s’arrête.', en: 'The rule looks careful, but a simple outage is enough to deliver the fake. Better to let the build stop.' },
+    explain: { fr: 'La règle paraît prudente, mais une simple panne suffit à livrer le faux. Dans ce cas, il vaut mieux arrêter la construction.', en: 'The rule looks careful, but a simple outage is enough to deliver the fake. In that case, it is better to stop the build.' },
   },
 ]
 
@@ -252,7 +252,7 @@ export const roles: Record<string, { name: Localized; body: Localized }> = {
   },
   build: {
     name: { fr: 'Construction', en: 'Build' },
-    body: { fr: 'La machine qui rassemble les composants et assemble l’application. C’est elle qui choisit l’adresse, selon ses réglages.', en: 'The machine that gathers the components and assembles the application. It picks the address, based on its settings.' },
+    body: { fr: 'La machine qui rassemble les composants et assemble l’application. Elle choisit l’adresse selon ses réglages.', en: 'The machine that gathers the components and assembles the application. It picks the address, based on its settings.' },
   },
   prod: {
     name: { fr: 'Prod', en: 'Prod' },
@@ -263,8 +263,8 @@ export const roles: Record<string, { name: Localized; body: Localized }> = {
 export const notes: DetailNotes = {
   hint: { fr: 'Cliquez une station pour voir son rôle.', en: 'Click a station to see its role.' },
   why: {
-    fr: 'L’attaque vise les composants que l’entreprise croit à l’abri, parce qu’ils sont internes. Elle ne demande aucune erreur humaine, seulement un réglage par défaut.',
-    en: 'The attack targets components the company believes are safe, because they are internal. It needs no human error, only a default setting.',
+    fr: 'L’attaque vise des composants que l’entreprise croit à l’abri parce qu’ils sont internes. Un réglage par défaut suffit pour qu’elle réussisse, sans erreur humaine.',
+    en: 'The attack targets components the company believes are safe because they are internal. A default setting is enough for it to succeed, without any human error.',
   },
   ask: [
     { fr: 'Avons-nous des composants internes, et où sont-ils rangés ?', en: 'Do we have internal components, and where are they kept?' },

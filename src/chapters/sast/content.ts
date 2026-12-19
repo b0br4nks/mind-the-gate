@@ -45,8 +45,8 @@ export const steps: ChapterStep[] = [
       en: 'Change how the question is written: the visitor’s text is sent separately, as a plain value. The rigged search is replayed: watch the database answer, the analysis and the train.',
     },
     keyIdea: {
-      fr: 'Envoyé à part, le texte piégé n’est plus qu’un mot à chercher, qu’aucun produit ne contient.',
-      en: 'Sent separately, the rigged text is just a word to look for, which no product contains.',
+      fr: 'Quand le texte piégé est envoyé à part, la base le traite comme un simple mot à chercher et ne trouve aucun produit.',
+      en: 'When the rigged text is sent separately, the database treats it as a plain word to look for and finds no product.',
     },
     kind: 'practice',
   },
@@ -58,8 +58,8 @@ export const steps: ChapterStep[] = [
       en: 'A colleague adds sorting by price. The analysis flags the new step, although the chosen sort comes from a fixed list written in the program. Decide what to do with this alert.',
     },
     keyIdea: {
-      fr: 'Une fausse alerte se traite ligne par ligne, avec la raison écrite à côté. Désactiver la règle entière rend l’analyse aveugle pour tout le projet.',
-      en: 'A false alarm is handled line by line, with the reason written next to it. Turning off the whole rule makes the analysis blind for the entire project.',
+      fr: 'Une fausse alerte se traite ligne par ligne, avec la raison écrite à côté. Si on désactive toute la règle, l’analyse ne signale plus ce type de faille dans tout le projet.',
+      en: 'A false alarm is handled line by line, with the reason written next to it. If the whole rule is turned off, the analysis no longer reports this type of flaw anywhere in the project.',
     },
     kind: 'practice',
   },
@@ -82,7 +82,7 @@ export const objectives: Objective[] = [
   { text: { fr: 'Voir comment une recherche piégée détourne la base', en: 'See how a rigged search hijacks the database' }, step: STEP.inject },
   { text: { fr: 'Lire une alerte : la règle, l’entrée, le point sensible', en: 'Read an alert: the rule, the input, the sensitive spot' }, step: STEP.scan },
   { text: { fr: 'Corriger en envoyant le texte à part', en: 'Fix it by sending the text separately' }, step: STEP.fix },
-  { text: { fr: 'Traiter une fausse alerte sans aveugler l’analyse', en: 'Handle a false alarm without blinding the analysis' }, step: STEP.noise },
+  { text: { fr: 'Traiter une fausse alerte sans désactiver la règle', en: 'Handle a false alarm without turning the rule off' }, step: STEP.noise },
 ]
 
 /** One step of a program, told in plain words. */
@@ -234,8 +234,8 @@ export const findings: Finding[] = [
       en: 'Yes: the pasted name is fixed, written in the program, and no visitor can change it. A note with the reason is enough.',
     },
     wrong: {
-      fr: 'Il n’y a rien à corriger : la valeur collée est fixe, écrite dans le programme, pas une donnée du visiteur.',
-      en: 'There is nothing to fix: the pasted value is fixed, written in the program, not visitor data.',
+      fr: 'Il n’y a rien à corriger, car la valeur collée est fixe et écrite dans le programme.',
+      en: 'There is nothing to fix, because the pasted value is fixed and written in the program.',
     },
   },
   {
@@ -313,8 +313,8 @@ export const text = {
   added: { fr: 'ajouté', en: 'added' },
   removed: { fr: 'retiré', en: 'removed' },
   sourceSink: {
-    fr: 'Entrée : la donnée arrive par la recherche. Danger : elle finit dans la question posée à la base. Entre les deux, rien ne la contrôle.',
-    en: 'Input: the data comes in through the search. Danger: it ends up in the question sent to the database. In between, nothing checks it.',
+    fr: 'La donnée arrive par la recherche (l’entrée) et finit dans la question posée à la base (le danger), sans aucun contrôle entre les deux.',
+    en: 'The data comes in through the search (the input) and ends up in the question sent to the database (the danger), with no check in between.',
   },
   ruleLabel: { fr: 'Règle', en: 'Rule' },
   sqlRule: {
@@ -341,8 +341,8 @@ export const text = {
     en: 'For each alert, look at where the value pasted into the question or command comes from.',
   },
   solved: {
-    fr: 'Deux vraies failles corrigées, une fausse alerte annotée. Le portique laisse passer la rame.',
-    en: 'Two real flaws fixed, one false alarm annotated. The gate lets the train through.',
+    fr: 'Vous avez corrigé deux vraies failles et annoté une fausse alerte, donc le portique laisse passer la rame.',
+    en: 'You fixed two real flaws and annotated one false alarm, so the gate lets the train through.',
   },
   inspectHint: {
     fr: 'Ce que l’analyse du code voit, et ce qu’elle ne voit pas.',

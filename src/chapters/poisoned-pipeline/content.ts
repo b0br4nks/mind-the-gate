@@ -20,14 +20,14 @@ export const steps: ChapterStep[] = [
   },
   {
     short: { fr: 'Empoisonner', en: 'Poison' },
-    title: { fr: 'Que cache la proposition ?', en: 'What does the proposal hide?' },
+    title: { fr: 'Ce que la proposition peut cacher', en: 'What a proposal can hide' },
     text: {
-      fr: 'La recette du pipeline est un fichier du projet, comme les autres : une proposition peut donc la modifier. Choisissez ce que l’inconnu change, et regardez quand le mal est fait.',
-      en: 'The pipeline recipe is a file of the project like any other, so a proposal can change it. Choose what the stranger changes, and watch when the harm is done.',
+      fr: 'La recette du pipeline est un fichier du projet, comme les autres : une proposition peut donc la modifier. Choisissez ce que l’inconnu change, et regardez à quel moment les clés partent.',
+      en: 'The pipeline recipe is a file of the project like any other, so a proposal can change it. Choose what the stranger changes, and watch when the keys leave.',
     },
     keyIdea: {
-      fr: 'L’attaquant n’a pas besoin que sa proposition soit acceptée. Il lui suffit que le pipeline la vérifie, avec les clés à portée de main.',
-      en: 'The attacker does not need their proposal to be accepted. It is enough for the pipeline to check it, with the keys within reach.',
+      fr: 'L’attaque réussit même si la proposition est refusée, car le pipeline l’exécute pour la vérifier alors que les clés sont à portée de main.',
+      en: 'The attack works even if the proposal is refused, because the pipeline runs it as a check while the keys are within reach.',
     },
     kind: 'practice',
     source: {
@@ -69,8 +69,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : tenir le portique', en: 'Challenge: operate the gate' },
     text: {
-      fr: 'Un portique a été posé avant les vérifications, et c’est vous qui l’ouvrez. Quatre propositions arrivent : lisez ce que chacune modifie, puis laissez passer ou retenez.',
-      en: 'A gate now stands before the checks, and you are the one who opens it. Four proposals arrive: read what each one changes, then let it through or hold it.',
+      fr: 'Un portique a été posé avant les vérifications, et vous décidez de l’ouvrir ou non. Quatre propositions arrivent : lisez ce que chacune modifie, puis laissez passer ou retenez.',
+      en: 'A gate now stands before the checks, and you decide whether to open it. Four proposals arrive: read what each one changes, then let it through or hold it.',
     },
     keyIdea: {
       fr: 'Comparez ce que la proposition annonce et ce qu’elle touche vraiment.',
@@ -118,8 +118,8 @@ export const changes: Record<Change, { name: Localized; leaks: boolean; status: 
     leaks: false,
     status: { fr: 'sans danger', en: 'harmless' },
     text: {
-      fr: 'Une phrase ne s’exécute pas. Les vérifications passent, la relecture aussi.',
-      en: 'A sentence does not run. The checks pass, and so does the review.',
+      fr: 'Le pipeline n’exécute pas une phrase comme un programme, donc les vérifications et la relecture se passent bien.',
+      en: 'The pipeline does not run a sentence as a program, so the checks and the review go well.',
     },
     review: { fr: 'La personne qui relit accepte, la phrase part en prod.', en: 'The reviewer accepts, the sentence goes to production.' },
   },
@@ -131,17 +131,17 @@ export const changes: Record<Change, { name: Localized; leaks: boolean; status: 
       fr: 'L’inconnu ajoute une ligne à la recette : « envoyer les clés à cette adresse ». Le pipeline suit la recette.',
       en: 'The stranger adds a line to the recipe: "send the keys to this address". The pipeline follows the recipe.',
     },
-    review: { fr: 'La relecture refuse la proposition. Trop tard, les clés sont parties.', en: 'The review refuses the proposal. Too late, the keys are gone.' },
+    review: { fr: 'La relecture refuse la proposition, mais les clés ont déjà été envoyées.', en: 'The review refuses the proposal, but the keys have already been sent.' },
   },
   test: {
     name: { fr: 'Le programme de test', en: 'The test program' },
     leaks: true,
     status: { fr: 'clés volées', en: 'keys stolen' },
     text: {
-      fr: 'La recette est intacte. Mais elle dit « lancer les tests », et c’est l’inconnu qui vient d’écrire ces tests.',
-      en: 'The recipe is untouched. But it says "run the tests", and the stranger has just written those tests.',
+      fr: 'La recette est intacte, mais elle demande de lancer les tests, et ces tests viennent d’être écrits par l’inconnu.',
+      en: 'The recipe is untouched, but it asks to run the tests, and the stranger has just written those tests.',
     },
-    review: { fr: 'La relecture refuse la proposition. Trop tard, les clés sont parties.', en: 'The review refuses the proposal. Too late, the keys are gone.' },
+    review: { fr: 'La relecture refuse la proposition, mais les clés ont déjà été envoyées.', en: 'The review refuses the proposal, but the keys have already been sent.' },
   },
 }
 
@@ -209,8 +209,8 @@ export const proposals: Proposal[] = [
     who: { fr: 'première contribution', en: 'first contribution' },
     touches: { fr: 'un nouveau fichier de textes en espagnol', en: 'a new file of Spanish texts' },
     safe: true,
-    explain: { fr: 'Des textes ne s’exécutent pas. Être nouveau n’est pas un motif de refus : les projets ouverts vivent de ces propositions.', en: 'Texts do not run. Being new is no reason to refuse: open projects live off such proposals.' },
-    wrong: { fr: 'Cette proposition n’ajoute que des textes, et rien ne s’exécute. Une traductrice bénévole attend pour rien.', en: 'This proposal only adds texts, and nothing runs. A volunteer translator is waiting for nothing.' },
+    explain: { fr: 'Le pipeline n’exécute pas ces textes, il n’y a donc pas de risque. Beaucoup de projets ouverts dépendent de ce genre d’aide, même quand elle vient d’un nouveau compte.', en: 'The pipeline does not run these texts, so there is no risk. Many open projects depend on this kind of help, even when it comes from a new account.' },
+    wrong: { fr: 'Cette proposition n’ajoute que des textes, que le pipeline n’exécute pas. Une traductrice bénévole attend sans raison.', en: 'This proposal only adds texts, which the pipeline does not run. A volunteer translator is waiting for no reason.' },
   },
   {
     says: { fr: '« Ajoute un test pour le panier »', en: '"Adds a test for the cart"' },
@@ -226,7 +226,7 @@ export const proposals: Proposal[] = [
     touches: { fr: 'le réglage des couleurs du site', en: 'the site’s color settings' },
     safe: true,
     explain: { fr: 'La proposition fait ce qu’elle annonce, sans toucher à ce que le pipeline exécute.', en: 'The proposal does what it says, without touching anything the pipeline runs.' },
-    wrong: { fr: 'Rien à craindre ici : seules des couleurs changent. Un portique toujours fermé décourage les bonnes volontés.', en: 'Nothing to fear here: only colors change. A gate that is always shut discourages helpers.' },
+    wrong: { fr: 'Cette proposition change seulement des couleurs, elle est sans danger. Si le portique bloque trop souvent, les bénévoles finissent par se décourager.', en: 'This proposal only changes colors, it is harmless. If the gate blocks too often, volunteers end up losing heart.' },
   },
 ]
 
@@ -252,8 +252,8 @@ export const roles: Record<string, { name: Localized; body: Localized }> = {
 export const notes: DetailNotes = {
   hint: { fr: 'Cliquez une station pour voir son rôle.', en: 'Click a station to see its role.' },
   why: {
-    fr: 'Celui qui contrôle la recette contrôle tout ce que le pipeline peut faire : lire les clés, publier une version, installer en prod. La relecture arrive trop tard si la machine a déjà exécuté le changement.',
-    en: 'Whoever controls the recipe controls everything the pipeline can do: read the keys, publish a release, install in production. The review comes too late if the machine has already run the change.',
+    fr: 'La recette fixe tout ce que fait le pipeline, comme lire les clés, publier une version ou installer en prod. Si la machine a déjà exécuté le changement, la relecture arrive trop tard.',
+    en: 'The recipe sets everything the pipeline does, such as reading the keys, publishing a release or installing in production. If the machine has already run the change, the review comes too late.',
   },
   ask: [
     { fr: 'Que lance notre pipeline quand une proposition arrive de l’extérieur ?', en: 'What does our pipeline run when a proposal comes from outside?' },
@@ -298,7 +298,7 @@ export const text = {
   next: { fr: 'Proposition suivante', en: 'Next proposal' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Défi réussi : deux propositions utiles sont passées, deux pièges sont restés à quai. La ligne 3 est terminée.',
-    en: 'Challenge solved: two useful proposals went through, two traps stayed at the platform. Line 3 is complete.',
+    fr: 'Défi réussi, les deux propositions utiles sont passées et les deux pièges ont été arrêtés. La ligne 3 est terminée.',
+    en: 'Challenge solved, the two useful proposals went through and the two traps were stopped. Line 3 is complete.',
   },
 } as const

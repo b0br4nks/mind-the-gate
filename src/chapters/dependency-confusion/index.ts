@@ -6,8 +6,8 @@ import { DependencyConfusionStage } from './Stage'
 export const dependencyConfusion: ChapterDef = {
   id: '3-2',
   summary: {
-    fr: 'Un composant interne, un inconnu qui dépose le même nom dans un magasin public, une machine qui choisit le plus grand numéro, et les réglages qui l’en empêchent.',
-    en: 'An internal component, a stranger who registers the same name in a public store, a machine that picks the highest number, and the settings that prevent it.',
+    fr: 'Un inconnu dépose dans un magasin public un composant qui porte le même nom que le vôtre. Voyez pourquoi la machine peut le choisir et quels réglages l’en empêchent.',
+    en: 'A stranger registers a component with the same name as yours in a public store. See why the machine may pick it and which settings prevent it.',
   },
   minutes: 7,
   steps,

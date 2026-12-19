@@ -6,8 +6,8 @@ import { SbomStage } from './Stage'
 export const sbom: ChapterDef = {
   id: '4-2',
   summary: {
-    fr: 'Un ingrédient devient dangereux : cherchez-le dans des paquets fermés, puis avec des étiquettes, avant l’attaquant.',
-    en: 'An ingredient becomes dangerous: look for it in closed packages, then with labels, before the attacker does.',
+    fr: 'Cherchez un ingrédient dangereux dans des paquets fermés, puis avec des étiquettes, et essayez d’arriver avant l’attaquant.',
+    en: 'Look for a dangerous ingredient in closed packages, then with labels, and try to get there before the attacker.',
   },
   minutes: 5,
   steps,

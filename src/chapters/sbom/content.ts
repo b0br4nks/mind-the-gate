@@ -13,8 +13,8 @@ export const steps: ChapterStep[] = [
       en: 'An application is made of ingredients, like a dish. Here, none of the shop’s four applications has a label. When an ingredient becomes dangerous, all of them must be opened. The durations are an example.',
     },
     keyIdea: {
-      fr: 'Sans étiquette, on cherche pendant que l’attaquant avance.',
-      en: 'Without a label, you search while the attacker moves forward.',
+      fr: 'Sans étiquette, l’équipe passe du temps à chercher et l’attaquant peut arriver avant elle.',
+      en: 'Without a label, the team spends time searching and the attacker can get there first.',
     },
     kind: 'concept',
   },
@@ -22,12 +22,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Avec étiquette', en: 'With a label' },
     title: { fr: 'Lire au lieu d’ouvrir', en: 'Reading instead of opening' },
     text: {
-      fr: 'Même alerte, mais chaque application porte maintenant la liste de ses ingrédients. Le pipeline l’écrit tout seul à chaque nouvelle version.',
-      en: 'Same alert, but each application now carries the list of its ingredients. The pipeline writes it by itself for each new version.',
+      fr: 'La même alerte arrive, mais chaque application porte maintenant la liste de ses ingrédients. Le pipeline l’écrit tout seul à chaque nouvelle version.',
+      en: 'The same alert comes in, but each application now carries the list of its ingredients. The pipeline writes it by itself for each new version.',
     },
     keyIdea: {
-      fr: 'Avec l’étiquette, on sait tout de suite où aller.',
-      en: 'With the label, you know at once where to go.',
+      fr: 'Les étiquettes indiquent tout de suite quelles applications réparer.',
+      en: 'The labels show right away which applications to repair.',
     },
     kind: 'practice',
   },
@@ -35,8 +35,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : trois alertes', en: 'Challenge: three alerts' },
     text: {
-      fr: 'Trois alertes arrivent l’une après l’autre. Lisez bien les étiquettes : chaque alerte a son piège.',
-      en: 'Three alerts come in one after the other. Read the labels carefully: each alert has its catch.',
+      fr: 'Trois alertes arrivent l’une après l’autre. Lisez bien les étiquettes, car chaque alerte contient un piège.',
+      en: 'Three alerts come in one after the other. Read the labels carefully, because each alert has a catch.',
     },
     keyIdea: {
       fr: 'Une étiquette utile dit le nom et la version de chaque ingrédient.',
@@ -213,7 +213,7 @@ export const text = {
     { fr: 'Rien dans Paiement. Il reste deux paquets à ouvrir.', en: 'Nothing in Payment. Two packages left to open.' },
   ],
   race: { fr: 'Pendant ce temps, l’attaquant arrive.', en: 'Meanwhile, the attacker arrives.' },
-  lateTitle: { fr: 'Trop tard pour Livraison.', en: 'Too late for Delivery.' },
+  lateTitle: { fr: 'L’attaquant est entré dans Livraison.', en: 'The attacker got into Delivery.' },
   late: { fr: 'Elle contenait « Journal », mais l’équipe ne l’avait pas encore ouverte.', en: 'It contained "Log", but the team had not opened it yet.' },
 
   send: { fr: 'Envoyer l’équipe', en: 'Send the team' },

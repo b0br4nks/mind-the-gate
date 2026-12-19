@@ -26,8 +26,8 @@ export const stations: PipelineStation[] = [
       en: 'An event starts the pipeline: a developer saves a change, a review request is opened, or a set time comes round.',
     },
     keyIdea: {
-      fr: 'Personne n’appuie sur un bouton : le pipeline démarre tout seul dès qu’un changement arrive.',
-      en: 'Nobody presses a button: the pipeline starts on its own as soon as a change arrives.',
+      fr: 'Le pipeline démarre tout seul dès qu’un changement arrive, sans que personne ait à le lancer.',
+      en: 'The pipeline starts by itself as soon as a change arrives, without anyone having to launch it.',
     },
     actions: [
       {
@@ -71,12 +71,12 @@ export const stations: PipelineStation[] = [
     name: { fr: 'Tests', en: 'Tests' },
     role: { fr: 'vérifier', en: 'verify' },
     detail: {
-      fr: 'Des vérifications automatiques contrôlent que tout marche encore. Un seul échec et le portique se ferme : la rame s’arrête ici.',
-      en: 'Automatic checks make sure everything still works. A single failure closes the gate: the train stops here.',
+      fr: 'Des vérifications automatiques contrôlent que tout marche encore. Si une seule échoue, le portique se ferme et la rame s’arrête ici.',
+      en: 'Automatic checks make sure everything still works. If a single one fails, the gate closes and the train stops here.',
     },
     keyIdea: {
-      fr: 'Un test qui échoue arrête la rame avant la production, et c’est voulu.',
-      en: 'A failing test stops the train before production, on purpose.',
+      fr: 'Un test qui échoue doit arrêter la rame avant la production.',
+      en: 'A failing test has to stop the train before production.',
     },
     actions: [
       { fr: 'Lance 128 vérifications automatiques.', en: 'Runs 128 automatic checks.' },
@@ -97,8 +97,8 @@ export const stations: PipelineStation[] = [
     name: { fr: 'Paquet', en: 'Package' },
     role: { fr: 'emballer', en: 'package' },
     detail: {
-      fr: 'L’application assemblée est emballée et numérotée, comme un colis scellé. C’est ce colis qui voyage jusqu’aux serveurs, pas le code.',
-      en: 'The assembled application is packed and numbered, like a sealed parcel. That parcel is what travels to the servers, not the code.',
+      fr: 'L’application assemblée est emballée et numérotée, comme un colis scellé. Ce paquet sera ensuite installé sur les serveurs.',
+      en: 'The assembled application is packed and numbered, like a sealed parcel. This package will then be installed on the servers.',
     },
     keyIdea: {
       fr: 'On fabrique le paquet une seule fois, puis on installe exactement le même partout.',
@@ -120,8 +120,8 @@ export const stations: PipelineStation[] = [
     name: { fr: 'Déploiement', en: 'Deploy' },
     role: { fr: 'livrer', en: 'ship' },
     detail: {
-      fr: 'Le paquet est installé sur les serveurs. Les clients voient la nouvelle version. Terminus : la production.',
-      en: 'The package is installed on the servers. Customers get the new version. Last stop: production.',
+      fr: 'Au terminus, la production, le paquet est installé sur les serveurs et les clients voient la nouvelle version.',
+      en: 'At the last stop, production, the package is installed on the servers and customers get the new version.',
     },
     keyIdea: {
       fr: 'Quand toutes les stations sont automatisées, une mise en production devient une opération ordinaire.',
@@ -148,8 +148,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Départ', en: 'Depot' },
     title: { fr: 'Une ligne de métro pour votre code', en: 'A metro line for your code' },
     text: {
-      fr: 'Un pipeline est une suite d’étapes automatiques qu’un changement traverse, de l’ordinateur d’un développeur jusqu’aux clients. Le changement est la rame. Elle attend au dépôt.',
-      en: 'A pipeline is a series of automatic steps a change goes through, from a developer’s computer to customers. The change is the train. It is waiting at the depot.',
+      fr: 'Un pipeline est une suite d’étapes automatiques qu’un changement traverse, de l’ordinateur d’un développeur jusqu’aux clients. Sur ce schéma, le changement est une rame qui attend au dépôt.',
+      en: 'A pipeline is a series of automatic steps a change goes through, from a developer’s computer to customers. On this diagram, the change is a train waiting at the depot.',
     },
     keyIdea: {
       fr: 'Un pipeline fait les mêmes étapes, dans le même ordre, à chaque changement, sans qu’un humain ait à y penser.',
@@ -164,8 +164,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'À vous', en: 'Your turn' },
     title: { fr: 'À vous de conduire', en: 'Your turn to drive' },
     text: {
-      fr: 'Lancez le pipeline. Puis cassez un test et relancez : regardez où la rame s’arrête, lisez le rapport, et voyez pourquoi c’est une bonne nouvelle.',
-      en: 'Run the pipeline. Then break a test and run it again: see where the train stops, read the report, and see why that is good news.',
+      fr: 'Lancez le pipeline une première fois. Cassez ensuite un test, relancez, puis regardez où la rame s’arrête et ce que dit le rapport.',
+      en: 'Run the pipeline a first time. Then break a test, run it again, and see where the train stops and what the report says.',
     },
     keyIdea: {
       fr: 'Quand le pipeline s’arrête sur un test rouge, le bug reste hors de la production.',
@@ -201,8 +201,8 @@ export const objectives: Objective[] = [
   },
   {
     text: {
-      fr: 'Pourquoi on livre un paquet numéroté et pas le code',
-      en: 'Why you ship a numbered package, not the code',
+      fr: 'Pourquoi on livre un paquet numéroté',
+      en: 'Why you ship a numbered package',
     },
     step: 4,
   },
@@ -260,8 +260,8 @@ export const questions: Question[] = [
       en: 'The application assembles just fine: only a check of the total can see the mistake.',
     },
     hint: {
-      fr: 'Indice : l’application fonctionne, c’est le résultat qui est faux.',
-      en: 'Hint: the application runs, the result is wrong.',
+      fr: 'Indice : l’application fonctionne, mais le résultat est faux.',
+      en: 'Hint: the application runs, but the result is wrong.',
     },
   },
   {
@@ -272,12 +272,12 @@ export const questions: Question[] = [
     answer: 'artifact',
     tone: 'pass',
     explain: {
-      fr: 'Le paquet est fabriqué une seule fois, puis c’est exactement lui qui est installé.',
-      en: 'The package is made once, then that exact package is what gets installed.',
+      fr: 'Le paquet est fabriqué une seule fois, puis ce même paquet est installé partout.',
+      en: 'The package is made once, then that same package is installed everywhere.',
     },
     hint: {
-      fr: 'Indice : ce n’est pas le code qui voyage jusqu’en production.',
-      en: 'Hint: it is not the code that travels to production.',
+      fr: 'Indice : les serveurs reçoivent une application déjà emballée.',
+      en: 'Hint: the servers receive an application that is already packed.',
     },
   },
 ]
@@ -295,8 +295,8 @@ export const text = {
     en: 'Reached production. Every station is green, with no human involved.',
   },
   blocked: {
-    fr: 'Arrêt à la station Tests. Le bug n’atteindra jamais les clients.',
-    en: 'Stopped at Tests. The bug will never reach customers.',
+    fr: 'La rame s’arrête à la station Tests et le bug n’atteint pas les clients.',
+    en: 'The train stops at Tests and the bug does not reach customers.',
   },
   failDetail: {
     fr: 'Vérification échouée : un panier de 100 € avec la remise devait coûter 90 €, il coûte 100 €.',

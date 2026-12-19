@@ -26,14 +26,14 @@ export const steps: ChapterStep[] = [
   },
   {
     short: { fr: 'L’outil', en: 'The tool' },
-    title: { fr: 'Observer, ou attaquer pour de vrai', en: 'Observe, or really attack' },
+    title: { fr: 'Observer ou attaquer', en: 'Observe or attack' },
     text: {
       fr: 'Un outil fait ces visites tout seul. En mode observation, il parcourt le site et lit les réponses. En mode attaque, il tape aussi des textes piégés partout où il peut. Essayez les deux et regardez le portique.',
       en: 'A tool makes these visits by itself. In observe mode, it browses the site and reads the answers. In attack mode, it also types rigged texts wherever it can. Try both and watch the gate.',
     },
     keyIdea: {
-      fr: 'Le mode attaque remplit des formulaires et peut abîmer des données : il tourne en préprod, jamais en prod. Le mode observation, rapide et sans risque, peut tourner à chaque livraison.',
-      en: 'Attack mode fills in forms and can damage data: it runs on staging, never in production. Observe mode, quick and harmless, can run on every release.',
+      fr: 'Le mode attaque remplit des formulaires et peut abîmer des données, il faut donc le lancer en préprod. Le mode observation est rapide et sans risque, il peut tourner à chaque livraison.',
+      en: 'Attack mode fills in forms and can damage data, so it has to run on staging. Observe mode is quick and harmless, and can run on every release.',
     },
     kind: 'practice',
   },
@@ -58,8 +58,8 @@ export const steps: ChapterStep[] = [
       en: 'Pick the fixes to apply, then run the test again. The gate lets the version through once no blocking alert is left.',
     },
     keyIdea: {
-      fr: 'Le test d’attaque dit quelle page répond mal, pas pourquoi. L’équipe doit retrouver la cause dans le programme ou les réglages, puis relancer le test pour vérifier.',
-      en: 'The attack test tells you which page answers badly, not why. The team has to trace the cause in the program or the settings, then run the test again to check.',
+      fr: 'Le test d’attaque indique la page qui répond mal, mais l’équipe doit chercher elle-même la cause dans le programme ou les réglages. Elle relance ensuite le test pour vérifier sa correction.',
+      en: 'The attack test points to the page that answers badly, but the team has to find the cause in the program or the settings. It then runs the test again to check the fix.',
     },
     kind: 'practice',
   },
@@ -71,8 +71,8 @@ export const steps: ChapterStep[] = [
       en: 'Every check from line 2 is in place. For each problem, click the station that would have spotted it first.',
     },
     keyIdea: {
-      fr: 'Chaque contrôle regarde une chose différente : l’historique, le code, les composants, l’image, le plan du cloud, le site en marche. Ils se complètent.',
-      en: 'Each check looks at something different: the history, the code, the components, the image, the cloud plan, the running site. They complement each other.',
+      fr: 'Les contrôles se complètent, car chacun examine une partie différente : l’historique, le code, les composants, l’image, le plan du cloud ou le site en marche.',
+      en: 'The checks complement each other, because each one examines a different part: the history, the code, the components, the image, the cloud plan or the running site.',
     },
     kind: 'challenge',
   },
@@ -306,8 +306,8 @@ export const cases: Case[] = [
       en: 'On staging, asking for an unknown order shows an error page full of internal details.',
     },
     why: {
-      fr: 'Le problème vient de la façon dont le site est lancé : seul le site en marche le montre.',
-      en: 'The problem comes from how the site is started: only the running site shows it.',
+      fr: 'Le problème vient de la façon dont le site est lancé, donc on ne peut le voir que sur le site en marche.',
+      en: 'The problem comes from how the site is started, so it can only be seen on the running site.',
     },
   },
   {
@@ -339,8 +339,8 @@ export const cases: Case[] = [
       en: 'The base system packed with the application contains an encryption tool with a known flaw.',
     },
     why: {
-      fr: 'Cet outil vient du système de base, pas des composants de l’application : c’est le contrôle de l’image qui le voit.',
-      en: 'This tool comes from the base system, not from the application’s components: the image check is what sees it.',
+      fr: 'Cet outil fait partie du système de base, que seul le contrôle de l’image examine.',
+      en: 'This tool is part of the base system, which only the image check examines.',
     },
   },
 ]
@@ -377,8 +377,8 @@ export const text = {
     en: 'Nothing yet. Each visit can add a finding.',
   },
   allFound: {
-    fr: 'Trois problèmes que l’analyse du code n’a pas vus : ils viennent des réglages du site en préprod.',
-    en: 'Three problems code analysis did not see: they come from the site’s settings on staging.',
+    fr: 'L’analyse du code n’a pas vu ces trois problèmes, car ils viennent des réglages du site en préprod.',
+    en: 'Code analysis did not see these three problems, because they come from the site’s settings on staging.',
   },
   scanType: { fr: 'Mode du test', en: 'Test mode' },
   baseline: { fr: 'Observer', en: 'Observe' },
@@ -393,7 +393,7 @@ export const text = {
   noAlertDo: { fr: 'la version passe', en: 'the version goes through' },
   reportedDo: { fr: 'la version passe, l’équipe est prévenue', en: 'the version goes through, the team is told' },
   blockingDo: { fr: 'la version est arrêtée', en: 'the version is stopped' },
-  rulesNote: { fr: 'C’est l’équipe qui décide quelles alertes bloquent.', en: 'The team decides which alerts block.' },
+  rulesNote: { fr: 'L’équipe décide quelles alertes bloquent.', en: 'The team decides which alerts block.' },
   blocks: { fr: 'bloque', en: 'blocks' },
   reported: { fr: 'signalé', en: 'reported' },
   tone: {
@@ -403,8 +403,8 @@ export const text = {
   } as Record<ScanResult['tone'], Localized>,
   clean: { fr: 'Aucune alerte.', en: 'No alert.' },
   baselineNote: {
-    fr: 'L’outil n’a fait que lire les réponses. Il n’a ni piégé la recherche, ni provoqué d’erreur.',
-    en: 'The tool only read the answers. It neither rigged the search nor triggered an error.',
+    fr: 'L’outil a seulement lu les réponses, sans taper de texte piégé ni provoquer d’erreur.',
+    en: 'The tool only read the answers, without typing a rigged text or triggering an error.',
   },
   fullNote: {
     fr: 'L’outil a tapé un texte piégé dans la recherche, et la page l’a exécuté. Un lien piégé suffirait à voler le compte d’un client.',
@@ -421,8 +421,8 @@ export const text = {
     en: 'Logged in, the tool reaches five more pages, including the address form.',
   },
   loginOff: {
-    fr: 'L’outil s’arrête à la connexion : tout ce qui est derrière reste invisible.',
-    en: 'The tool stops at the login: everything behind it stays invisible.',
+    fr: 'L’outil s’arrête à la connexion et ne voit pas les pages qui se trouvent derrière.',
+    en: 'The tool stops at the login and does not see the pages behind it.',
   },
   fixes: { fr: 'Corrections', en: 'Fixes' },
   fixed: { fr: 'corrigé', en: 'fixed' },
@@ -436,16 +436,16 @@ export const text = {
   lastScan: { fr: 'Dernier test', en: 'Last test' },
   verdict: {
     pass: {
-      fr: 'Plus aucune alerte : la version 1.5.1 part en prod.',
-      en: 'No alerts left: version 1.5.1 goes to production.',
+      fr: 'Il n’y a plus d’alerte, la version 1.5.1 part en prod.',
+      en: 'There are no alerts left, so version 1.5.1 goes to production.',
     },
     warn: {
-      fr: 'Plus d’alerte bloquante : le portique laisse passer, mais il reste des points à traiter.',
-      en: 'No blocking alert left: the gate lets it through, but some points remain to handle.',
+      fr: 'Il n’y a plus d’alerte bloquante et le portique laisse passer la version, mais il reste des points à traiter.',
+      en: 'There is no blocking alert left and the gate lets the version through, but some points still need work.',
     },
     block: {
-      fr: 'La recherche exécute toujours le texte piégé : le portique reste fermé.',
-      en: 'The search still runs the rigged text: the gate stays closed.',
+      fr: 'La recherche exécute toujours le texte piégé, donc le portique reste fermé.',
+      en: 'The search still runs the rigged text, so the gate stays closed.',
     },
   } as Record<ScanResult['tone'], Localized>,
   pickStation: {
@@ -457,8 +457,8 @@ export const text = {
   nextCase: { fr: 'Problème suivant', en: 'Next problem' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Défi réussi : chaque problème a son contrôle, du code jusqu’à la préprod. La ligne 2 est terminée.',
-    en: 'Challenge solved: every problem has its check, from the code to staging. Line 2 is complete.',
+    fr: 'Défi réussi, vous avez trouvé le bon contrôle pour chaque problème. La ligne 2 est terminée.',
+    en: 'Challenge solved, you found the right check for every problem. Line 2 is complete.',
   },
   inspectHint: {
     fr: 'Cliquez une station pour voir ce qu’elle contrôle.',
@@ -466,8 +466,8 @@ export const text = {
   },
   where: { fr: 'Où lancer le test d’attaque', en: 'Where to run the attack test' },
   whereText: {
-    fr: 'En préprod ou sur un environnement créé pour le test, jamais en prod : le test remplit des formulaires et peut modifier des données. La documentation de GitLab l’interdit aussi sur un serveur de production.',
-    en: 'On staging or an environment created for the test, never in production: the test fills in forms and can change data. GitLab’s documentation also rules it out on a production server.',
+    fr: 'En préprod ou sur un environnement créé pour le test, car il remplit des formulaires et peut modifier des données. La documentation de GitLab interdit de le lancer sur un serveur de production.',
+    en: 'On staging or an environment created for the test, because it fills in forms and can change data. GitLab’s documentation rules out running it on a production server.',
   },
   whyText: {
     fr: 'Un site peut avoir un code sans défaut et rester fragile à cause d’un réglage. Le test d’attaque le regarde comme le ferait un visiteur malveillant, avant la mise en ligne.',

@@ -6,8 +6,8 @@ import { PoisonedPipelineStage } from './Stage'
 export const poisonedPipeline: ChapterDef = {
   id: '3-4',
   summary: {
-    fr: 'Une proposition envoyée par un inconnu, un pipeline qui l’exécute avant la relecture, le cas Ultralytics, les parades, et un portique que vous tenez vous-même.',
-    en: 'A proposal sent by a stranger, a pipeline that runs it before the review, the Ultralytics case, the defenses, and a gate you operate yourself.',
+    fr: 'Un inconnu envoie une proposition et le pipeline l’exécute avant la relecture. Voyez comment Ultralytics a été piégé, essayez les parades, puis ouvrez ou fermez vous-même le portique.',
+    en: 'A stranger sends a proposal and the pipeline runs it before the review. See how Ultralytics was trapped, try the defenses, then open or close the gate yourself.',
   },
   minutes: 8,
   steps,

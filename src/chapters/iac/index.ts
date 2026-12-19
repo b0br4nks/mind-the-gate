@@ -14,8 +14,8 @@ const defaults: Record<number, string | null> = {
 export const iac: ChapterDef = {
   id: '2-7',
   summary: {
-    fr: 'Un cloud construit à partir d’un plan, un réglage qui ouvre une ressource à tout Internet, le contrôle qui le repère avant la construction, et la dérive que seule une comparaison voit.',
-    en: 'A cloud built from a plan, one setting that opens a resource to the whole internet, the check that catches it before building, and the drift only a comparison sees.',
+    fr: 'Voyez comment un réglage du plan peut ouvrir une ressource du cloud à tout Internet, comment un contrôle le repère avant la construction, et pourquoi il faut aussi comparer le cloud au plan.',
+    en: 'See how one setting in the plan can open a cloud resource to the whole internet, how a check catches it before building, and why the cloud also has to be compared with the plan.',
   },
   minutes: 7,
   steps,

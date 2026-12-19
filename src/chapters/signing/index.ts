@@ -6,8 +6,8 @@ import { SigningStage } from './Stage'
 export const signing: ChapterDef = {
   id: '4-3',
   summary: {
-    fr: 'Deux paquets identiques, un seul est le bon : choisissez au hasard, puis avec le sceau de l’atelier.',
-    en: 'Two identical packages, only one is right: choose at random, then with the workshop’s seal.',
+    fr: 'Choisissez entre deux paquets identiques, d’abord au hasard, puis en lisant le sceau de l’atelier.',
+    en: 'Choose between two identical packages, first at random, then by reading the workshop’s seal.',
   },
   minutes: 5,
   steps,

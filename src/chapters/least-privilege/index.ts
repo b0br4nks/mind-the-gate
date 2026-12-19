@@ -7,7 +7,7 @@ export const leastPrivilege: ChapterDef = {
   id: '4-1',
   summary: {
     fr: 'Regardez jusqu’où va un voleur avec le badge d’un robot, puis posez le portique qui l’arrête sans bloquer le robot.',
-    en: 'Watch how far a thief goes with a robot’s badge, then place the gate that stops them without blocking the robot.',
+    en: 'Watch how far a thief goes with a robot’s badge, then place the gate that stops the thief without blocking the robot.',
   },
   minutes: 5,
   steps,

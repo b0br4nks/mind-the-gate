@@ -9,12 +9,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Trop sensible', en: 'Too sensitive' },
     title: { fr: 'Un portique qui sonne tout le temps', en: 'A gate that rings all the time' },
     text: {
-      fr: 'Un détecteur de fumée qui sonne à chaque tartine grillée finit sans pile. Ici, le portique arrête toutes les versions qui ont un problème, même un détail.',
-      en: 'A smoke detector that rings at every slice of toast ends up without a battery. Here, the gate stops every version that has a problem, even a detail.',
+      fr: 'Si un détecteur de fumée sonne à chaque tartine grillée, on finit par enlever la pile. Ici, le portique arrête toutes les versions qui ont un problème, même un détail.',
+      en: 'If a smoke detector rings at every slice of toast, people end up taking the battery out. Here, the gate stops every version that has a problem, even a detail.',
     },
     keyIdea: {
-      fr: 'Un contrôle qui bloque tout finit débranché, et ne protège plus de rien.',
-      en: 'A check that blocks everything ends up unplugged, and no longer protects from anything.',
+      fr: 'Quand un contrôle bloque tout, l’équipe finit par le débrancher et les versions dangereuses passent aussi.',
+      en: 'When a check blocks everything, the team ends up unplugging it and dangerous versions go through too.',
     },
     kind: 'concept',
   },
@@ -26,14 +26,14 @@ export const steps: ChapterStep[] = [
       en: 'The same five versions come back. Choose what the gate stops, and watch where each train goes. You can change the setting as often as you like.',
     },
     keyIdea: {
-      fr: 'On arrête ce qui est dangereux. Le reste passe, avec une note pour le corriger.',
-      en: 'Stop what is dangerous. The rest goes through, with a note to fix it.',
+      fr: 'Le portique doit arrêter ce qui est dangereux et laisser passer le reste, avec une note pour le corriger.',
+      en: 'The gate should stop what is dangerous and let the rest through, with a note to fix it.',
     },
     kind: 'practice',
   },
   {
     short: { fr: 'Défi', en: 'Challenge' },
-    title: { fr: 'Défi : trois sites, trois réglages', en: 'Challenge: three sites, three settings' },
+    title: { fr: 'Défi : un réglage pour chaque site', en: 'Challenge: a setting for each site' },
     text: {
       fr: 'Les trois mêmes versions se présentent sur trois sites différents. Réglez le portique pour chacun.',
       en: 'The same three versions show up on three different sites. Set the gate for each one.',
@@ -101,9 +101,9 @@ export const week: Site = {
     { name: { fr: 'Clients exposés', en: 'Exposed customers' }, severity: 3 },
     { name: { fr: 'Couleur trop pâle', en: 'Pale color' }, severity: 1 },
   ],
-  strict: { fr: 'Des rames sans danger attendent. L’équipe finira par débrancher le portique.', en: 'Harmless trains are waiting. The team will end up unplugging the gate.' },
+  strict: { fr: 'Des rames sans danger attendent, et l’équipe finira par débrancher le portique.', en: 'Harmless trains are waiting, and the team will end up unplugging the gate.' },
   loose: { fr: 'La version « Clients exposés » est arrivée en prod.', en: 'The "Exposed customers" version reached production.' },
-  right: { fr: 'Le danger est arrêté. Le reste passe et sera corrigé plus tard.', en: 'The danger is stopped. The rest goes through and will be fixed later.' },
+  right: { fr: 'La version dangereuse est arrêtée. Les autres passent et seront corrigées plus tard.', en: 'The dangerous version is stopped. The others go through and will be fixed later.' },
 }
 
 const versions: Version[] = [typo, slow, { name: { fr: 'Accès ouvert', en: 'Open access' }, severity: 3 }]
@@ -111,10 +111,10 @@ const versions: Version[] = [typo, slow, { name: { fr: 'Accès ouvert', en: 'Ope
 export const sites: Site[] = [
   {
     title: { fr: 'Site 1 / 3 : un blog de recettes', en: 'Site 1 / 3: a recipe blog' },
-    ask: { fr: 'Ni compte, ni paiement. L’équipe publie dix fois par jour.', en: 'No accounts, no payments. The team publishes ten times a day.' },
+    ask: { fr: 'Le site n’a ni compte ni paiement, et l’équipe publie dix fois par jour.', en: 'The site has no accounts or payments, and the team publishes ten times a day.' },
     need: 3,
     versions,
-    strict: { fr: 'Sur un blog, une page lente ou une faute ne blesse personne. L’équipe attend pour rien.', en: 'On a blog, a slow page or a typo hurts nobody. The team is waiting for nothing.' },
+    strict: { fr: 'Une page lente ou une faute n’est pas grave sur un blog, donc l’équipe attend sans raison.', en: 'A slow page or a typo is not serious on a blog, so the team is waiting for no reason.' },
     loose: { fr: 'L’accès ouvert est passé : n’importe qui peut modifier les recettes.', en: 'The open access went through: anyone can change the recipes.' },
     right: { fr: 'L’accès ouvert est arrêté, et l’équipe publie à son rythme.', en: 'The open access is stopped, and the team publishes at its own pace.' },
   },
@@ -123,9 +123,9 @@ export const sites: Site[] = [
     ask: { fr: 'Quand la page est lente, des clients cliquent et paient deux fois.', en: 'When the page is slow, customers click and pay twice.' },
     need: 2,
     versions,
-    strict: { fr: 'Une faute dans un texte n’empêche personne de payer. Cette rame attend pour rien.', en: 'A typo does not stop anyone from paying. That train is waiting for nothing.' },
+    strict: { fr: 'Une faute dans un texte n’empêche pas de payer, donc cette rame attend sans raison.', en: 'A typo does not stop anyone from paying, so that train is waiting for no reason.' },
     loose: { fr: 'La page lente est passée : des clients ont payé deux fois.', en: 'The slow page went through: customers paid twice.' },
-    right: { fr: 'Les paiements sont protégés. La faute de texte passe et sera corrigée.', en: 'Payments are protected. The typo goes through and will be fixed.' },
+    right: { fr: 'Les paiements sont protégés, et la faute de texte sera corrigée plus tard.', en: 'Payments are protected, and the typo will be fixed later.' },
   },
   {
     title: { fr: 'Site 3 / 3 : un hôpital', en: 'Site 3 / 3: a hospital' },
@@ -133,7 +133,7 @@ export const sites: Site[] = [
     need: 1,
     versions,
     loose: { fr: 'Le texte mal écrit est passé, et une dose affichée est fausse.', en: 'The badly written text went through, and a dose on screen is wrong.' },
-    right: { fr: 'Ici, même une faute de texte est dangereuse. Attendre vaut mieux que se tromper de dose.', en: 'Here, even a typo is dangerous. Waiting is better than getting a dose wrong.' },
+    right: { fr: 'Sur ce site, une faute de texte peut fausser une dose, il vaut donc mieux attendre la correction.', en: 'On this site, a typo can make a dose wrong, so it is better to wait for the fix.' },
   },
 ]
 
@@ -155,16 +155,16 @@ interface Section {
 /** Target, the flaws really used by attackers, then exceptions. */
 export const sections: Section[] = [
   {
-    title: { fr: 'Prévenir ne suffit pas : Target', en: 'A warning is not enough: Target' },
+    title: { fr: 'Une alerte restée sans réponse : Target', en: 'An alert nobody acted on: Target' },
     body: {
-      fr: 'Fin 2013, des pirates entrent chez Target, une chaîne de magasins américaine. L’outil de détection les voit et prévient, mais personne n’agit. Il savait aussi les arrêter tout seul : l’équipe avait désactivé cette option. 40 millions de numéros de cartes bancaires sont volés.',
-      en: 'In late 2013, hackers get into Target, a US store chain. The detection tool sees them and warns, but nobody acts. It could also stop them by itself: the team had switched that option off. 40 million bank card numbers are stolen.',
+      fr: 'Fin 2013, des pirates sont entrés chez Target, une chaîne de magasins américaine. L’outil de détection les a repérés et a donné l’alerte, mais personne n’a réagi. Il pouvait aussi les arrêter tout seul, mais l’équipe avait désactivé cette option. 40 millions de numéros de cartes bancaires ont été volés.',
+      en: 'In late 2013, hackers got into Target, a US store chain. The detection tool spotted them and raised the alert, but nobody reacted. It could also have stopped them by itself, but the team had switched that option off. 40 million bank card numbers were stolen.',
     },
     link: { fr: 'CBS News, 13 mars 2014', en: 'CBS News, 13 March 2014' },
     url: 'https://www.cbsnews.com/news/target-ignored-systems-hacking-warnings-report-says/',
   },
   {
-    title: { fr: 'La gravité ne dit pas tout', en: 'Severity does not say it all' },
+    title: { fr: 'Regarder aussi les vraies attaques', en: 'Look at real attacks too' },
     body: {
       fr: 'D’après l’agence américaine CISA, moins de 4 % des failles connues ont été utilisées dans de vraies attaques. Elle en publie la liste : ces failles passent avant les autres.',
       en: 'According to the US agency CISA, fewer than 4% of known flaws have been used in real attacks. It publishes the list: those flaws come before the others.',
@@ -175,8 +175,8 @@ export const sections: Section[] = [
   {
     title: { fr: 'En cas d’urgence : l’exception', en: 'In an emergency: the exception' },
     body: {
-      fr: 'Parfois, une version doit partir malgré le portique. On ne change pas le réglage : on ouvre une exception, avec un nom, une raison et une date de fin. Sans date, elle devient un trou permanent.',
-      en: 'Sometimes a version has to leave despite the gate. The setting stays as it is: an exception is opened, with a name, a reason and an end date. Without a date, it becomes a permanent hole.',
+      fr: 'Parfois, une version doit partir malgré le portique. L’équipe garde alors le réglage et ouvre une exception, avec un nom, une raison et une date de fin. Sans cette date, l’exception risque de rester ouverte indéfiniment.',
+      en: 'Sometimes a version has to leave despite the gate. The team then keeps the setting and opens an exception, with a name, a reason and an end date. Without that date, the exception may stay open indefinitely.',
     },
   },
 ]
@@ -184,8 +184,8 @@ export const sections: Section[] = [
 export const notes: DetailNotes = {
   hint: gate.body,
   why: {
-    fr: 'Ce réglage est une décision d’entreprise autant que de technique : il fixe le risque que l’on accepte et le retard que l’on accepte. Il doit être discuté, écrit et revu.',
-    en: 'This setting is a company decision as much as a technical one: it sets the risk you accept and the delay you accept. It has to be discussed, written down and reviewed.',
+    fr: 'Ce réglage fixe le risque et le retard que l’entreprise accepte. La décision ne concerne donc pas seulement l’équipe technique, et il faut l’écrire et la revoir régulièrement.',
+    en: 'This setting defines the risk and the delay the company accepts. The decision therefore concerns more than the technical team, and it has to be written down and reviewed regularly.',
   },
   ask: [
     { fr: 'Qui a choisi le réglage de notre portique, et quand ?', en: 'Who chose the setting of our gate, and when?' },
@@ -225,7 +225,7 @@ export const text = {
   strict: {
     ask: {
       title: { fr: 'Cinq versions partent cette semaine.', en: 'Five versions leave this week.' },
-      body: { fr: 'Chacune a un petit ou un gros problème. Le portique arrête tout.', en: 'Each has a small or a big problem. The gate stops everything.' },
+      body: { fr: 'Chacune a un petit ou un gros problème, et le portique les arrête toutes.', en: 'Each has a small or a big problem, and the gate stops them all.' },
     },
     ride: {
       title: { fr: 'Les rames arrivent au portique.', en: 'The trains reach the gate.' },
@@ -233,7 +233,7 @@ export const text = {
     },
     held: {
       title: { fr: 'Cinq rames arrêtées sur cinq.', en: 'Five trains out of five stopped.' },
-      body: { fr: 'L’équipe est bloquée pour un bouton de travers. Elle en a assez.', en: 'The team is stuck because of a crooked button. They have had enough.' },
+      body: { fr: 'L’équipe est bloquée pour un bouton de travers et perd patience.', en: 'The team is stuck because of a crooked button and is losing patience.' },
     },
     release: {
       title: { fr: 'Le portique est débranché.', en: 'The gate is unplugged.' },
@@ -241,7 +241,7 @@ export const text = {
     },
     end: {
       title: { fr: 'La version dangereuse est passée aussi.', en: 'The dangerous version went through too.' },
-      body: { fr: '« Clients exposés » est en prod, au milieu des détails.', en: '"Exposed customers" is in production, among the details.' },
+      body: { fr: '« Clients exposés » est arrivée en prod avec les autres.', en: '"Exposed customers" reached production with the others.' },
     },
   },
 } as const

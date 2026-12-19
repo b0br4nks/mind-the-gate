@@ -6,8 +6,8 @@ import { ReadFileStage } from './Stage'
 export const readPipelineFile: ChapterDef = {
   id: '1-4',
   summary: {
-    fr: 'Survolez la recette d’un pipeline ligne par ligne : chaque ligne s’explique et allume sa station.',
-    en: 'Hover a pipeline recipe line by line: each line explains itself and lights up its station.',
+    fr: 'Survolez la recette d’un pipeline pour voir ce que dit chaque ligne et quelle station elle décrit.',
+    en: 'Hover a pipeline recipe to see what each line says and which station it describes.',
   },
   minutes: 6,
   steps,

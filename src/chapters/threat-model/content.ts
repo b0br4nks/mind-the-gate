@@ -92,8 +92,8 @@ export const pieces: Piece[] = [
     name: { fr: 'Machine de build', en: 'Build machine' },
     tech: 'CI runner',
     threat: {
-      fr: 'Prendre la main sur la machine qui fabrique le paquet et modifier le code pendant la fabrication. Le code relu reste propre, la relecture ne voit rien.',
-      en: 'Take over the machine that makes the package and change the code while it is being built. The reviewed code stays clean, and the review sees nothing.',
+      fr: 'Prendre la main sur la machine qui fabrique le paquet et modifier le code pendant la fabrication. Le code relu n’est pas touché, donc la relecture ne voit rien.',
+      en: 'Take over the machine that makes the package and change the code while it is being built. The reviewed code is not touched, so the review sees nothing.',
     },
     incident: {
       text: {
@@ -145,8 +145,8 @@ export const pieces: Piece[] = [
     key: 'prod',
     name: { fr: 'Prod', en: 'Prod' },
     threat: {
-      fr: 'La cible finale : les données et l’argent des clients. Elle est atteinte dès que l’attaquant peut faire installer son code ou utiliser les droits d’installation du pipeline.',
-      en: 'The final target: customer data and money. It is reached as soon as the attacker can get their code installed or use the pipeline’s install rights.',
+      fr: 'L’attaquant vise les données et l’argent des clients. Il y arrive dès qu’il peut faire installer son code ou utiliser les droits d’installation du pipeline.',
+      en: 'The attacker is after customer data and money. They reach it as soon as they can get their code installed or use the pipeline’s install rights.',
     },
     defense: {
       fr: 'Donner au pipeline le moins de droits possible sur la prod. Chapitre 4.1.',
@@ -219,8 +219,8 @@ export const scenarios: Scenario[] = [
     },
     answer: 'deps',
     explain: {
-      fr: 'L’attaquant est entré par un composant : votre code n’a pas changé, mais ce que vous installez, si.',
-      en: 'The attacker came in through a component: your code did not change, but what you install did.',
+      fr: 'L’attaquant est entré par un composant. Vous n’avez pas modifié votre code, mais la fabrication installe maintenant une version piégée de ce composant.',
+      en: 'The attacker came in through a component. You did not change your code, but the build now installs a trapped version of that component.',
     },
   },
   {
@@ -265,8 +265,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Par le code', en: 'Via the code' },
     title: { fr: 'Entrer par le code', en: 'Getting in through the code' },
     text: {
-      fr: 'Première porte : ce qui entre dans la fabrication. Un changement envoyé avec un compte volé, ou un composant piégé. Le pipeline fait son travail normalement et livre le code de l’attaquant.',
-      en: 'First door: what goes into the build. A change sent with a stolen account, or a trapped component. The pipeline does its job as usual and ships the attacker’s code.',
+      fr: 'L’attaquant peut agir sur ce qui entre dans la fabrication, avec un composant piégé ou un changement envoyé depuis un compte volé. Le pipeline fait son travail normalement et livre le code de l’attaquant.',
+      en: 'The attacker can act on what goes into the build, with a trapped component or a change sent from a stolen account. The pipeline does its job as usual and ships the attacker’s code.',
     },
     keyIdea: {
       fr: 'Le pipeline ne sait pas qui a écrit le code. Il construit et déploie ce qu’on lui donne.',
@@ -282,8 +282,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Par l’outillage', en: 'Via the tooling' },
     title: { fr: 'Entrer par l’outillage', en: 'Getting in through the tooling' },
     text: {
-      fr: 'Deuxième porte : ce qui fabrique le paquet. Si la machine de build ou un outil téléchargé pendant la fabrication est piraté, le code relu peut être propre et le paquet modifié quand même.',
-      en: 'Second door: what makes the package. If the build machine or a tool downloaded during the build is hacked, the reviewed code can be clean and the package still be modified.',
+      fr: 'L’attaquant peut aussi viser ce qui fabrique le paquet. Si la machine de build ou un outil téléchargé pendant la fabrication est piraté, le paquet peut être modifié même si le code relu est propre.',
+      en: 'The attacker can also target what makes the package. If the build machine or a tool downloaded during the build is hacked, the package can be modified even if the reviewed code is clean.',
     },
     keyIdea: {
       fr: 'Relire le code ne suffit pas à garantir le paquet : il faut aussi pouvoir faire confiance à la machine qui le fabrique.',
@@ -299,8 +299,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les secrets', en: 'The secrets' },
     title: { fr: 'Repartir avec les secrets', en: 'Leaving with the secrets' },
     text: {
-      fr: 'Troisième porte : le pipeline détient des clés. Ici, la rame arrive en prod sans problème, tout est vert. Mais pendant la fabrication, un outil a envoyé les clés ailleurs.',
-      en: 'Third door: the pipeline holds keys. Here the train reaches production without trouble, everything is green. But during the build, a tool sent the keys somewhere else.',
+      fr: 'Le pipeline détient aussi des clés. Ici, la rame arrive en prod sans problème et tout est vert, mais un outil a envoyé les clés ailleurs pendant la fabrication.',
+      en: 'The pipeline also holds keys. Here the train reaches production without trouble and everything is green, but a tool sent the keys somewhere else during the build.',
     },
     keyIdea: {
       fr: 'Un pipeline tout vert peut quand même avoir fuité ses secrets. Il faut les limiter, et savoir les changer vite.',

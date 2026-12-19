@@ -6,8 +6,8 @@ import { DependenciesStage } from './Stage'
 export const dependencies: ChapterDef = {
   id: '2-5',
   summary: {
-    fr: 'Les composants qu’une application embarque sans que personne les ait choisis, une faille tout au fond, le contrôle qui la trouve, et comment réagir.',
-    en: 'The components an application ships without anyone choosing them, a flaw deep down, the check that finds it, and how to react.',
+    fr: 'Explorez les composants qu’une application embarque sans que personne les ait choisis, et voyez comment trouver et corriger une faille dans l’un d’eux.',
+    en: 'Explore the components an application ships without anyone choosing them, and see how to find and fix a flaw in one of them.',
   },
   minutes: 7,
   steps,

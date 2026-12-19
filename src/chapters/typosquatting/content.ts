@@ -56,8 +56,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les barrières', en: 'The barriers' },
     title: { fr: 'Rattraper la faute de frappe', en: 'Catching the typo' },
     text: {
-      fr: 'Tout le monde fait des fautes de frappe. Posez une barrière, la commande fautive repart : regardez où elle s’arrête.',
-      en: 'Everyone makes typos. Set up a barrier and the wrong order leaves again: watch where it stops.',
+      fr: 'Tout le monde fait des fautes de frappe. Posez une barrière et regardez où la commande fautive s’arrête.',
+      en: 'Everyone makes typos. Set up a barrier and watch where the wrong order stops.',
     },
     keyIdea: {
       fr: 'Chaque barrière a une limite. Les équipes prudentes en posent plusieurs, en commençant par la liste approuvée.',
@@ -69,12 +69,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : trouver l’intrus', en: 'Challenge: find the intruder' },
     text: {
-      fr: 'Trois commandes attendent votre accord. Chacune contient un composant piégé. Cliquez-le, sur la ligne ou dans la liste.',
-      en: 'Three orders are waiting for your approval. Each one contains a trapped component. Click it, on the line or in the list.',
+      fr: 'Trois commandes attendent votre accord, et chacune contient un composant piégé. Cliquez-le, sur la ligne ou dans la liste.',
+      en: 'Three orders are waiting for your approval, and each one contains a trapped component. Click it, on the line or in the list.',
     },
     keyIdea: {
-      fr: 'Un nom étrange peut être honnête, et un nom impeccable peut être un piège. La fiche aide à trancher.',
-      en: 'A strange name can be honest, and a flawless name can be a trap. The sheet helps you decide.',
+      fr: 'Le nom seul ne permet pas de juger un composant, il faut aussi lire sa fiche.',
+      en: 'The name alone is not enough to judge a component, you also have to read its sheet.',
     },
     kind: 'challenge',
   },
@@ -155,7 +155,7 @@ export const sheet: SheetRow[] = [
     real: { fr: 'paiements en ligne', en: 'online payments' },
     fake: { fr: 'paiements en ligne', en: 'online payments' },
     clue: false,
-    explain: { fr: 'La description est identique à celle du vrai : elle a été copiée. Elle n’apprend rien.', en: 'The description is identical to the real one: it was copied. It tells you nothing.' },
+    explain: { fr: 'La description a été copiée sur celle du vrai, elle ne permet donc pas de les distinguer.', en: 'The description was copied from the real one, so it does not help tell them apart.' },
   },
   {
     key: 'script',
@@ -248,8 +248,8 @@ export const orders: Order[] = [
       { name: { fr: 'graphique-officiel', en: 'charts-official' }, facts: { fr: '5 jours, 60 / semaine', en: '5 days, 60 / week' }, trap: true },
     ],
     explain: {
-      fr: 'Un mot rassurant ajouté au nom d’un composant connu : chacun peut écrire « officiel ». Les cinq jours d’existence le trahissent.',
-      en: 'A reassuring word added to the name of a known component: anyone can write "official". Its five days of existence give it away.',
+      fr: 'N’importe qui peut ajouter « officiel » au nom d’un composant connu. Celui-ci n’existe que depuis cinq jours, ce qui doit alerter.',
+      en: 'Anyone can add "official" to the name of a known component. This one has only existed for five days, which should raise an alarm.',
     },
   },
   {
@@ -328,7 +328,7 @@ export const text = {
   realSheet: { fr: 'Fiche du vrai', en: 'The real one’s sheet' },
   fakeSheet: { fr: 'Fiche du faux', en: 'The fake one’s sheet' },
   askClue: { fr: 'Cliquez les lignes suspectes.', en: 'Click the suspicious lines.' },
-  cluesDone: { fr: 'Les quatre indices sont là : la commande est corrigée, la rame prend la bonne voie.', en: 'All four clues found: the order is fixed, the train takes the right track.' },
+  cluesDone: { fr: 'Vous avez trouvé les quatre indices. La commande est corrigée et la rame prend la bonne voie.', en: 'You found all four clues. The order is fixed and the train takes the right track.' },
   barrier: { fr: 'Barrière', en: 'Barrier' },
   noBarrier: { fr: 'Sans barrière', en: 'No barrier' },
   noBarrierText: { fr: 'La commande fautive traverse tout le pipeline et les clés partent.', en: 'The wrong order goes through the whole pipeline and the keys leave.' },

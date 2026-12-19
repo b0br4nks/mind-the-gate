@@ -53,8 +53,8 @@ export const network: MetroLine[] = [
         '1-1',
         ['Pourquoi automatiser', 'Why automate'],
         [
-          'Déploiement manuel contre automatique, côte à côte, chrono et compteur d’erreurs.',
-          'Manual deploy versus automated deploy, side by side, with a timer and an error counter.',
+          'Comparez un déploiement manuel et un déploiement automatique, avec un chrono et un compteur d’erreurs.',
+          'Compare a manual deploy and an automated one, with a timer and an error counter.',
         ],
         true,
       ),
@@ -88,7 +88,7 @@ export const network: MetroLine[] = [
       ch(
         '1-5',
         ['Quand ça casse', 'When it breaks'],
-        ['Un test échoue : lisez le rapport, corrigez, relancez.', 'A test fails: read the report, fix it and re-run.'],
+        ['Lisez le rapport d’un test qui échoue, corrigez le programme et relancez.', 'Read the report of a failing test, fix the program and re-run.'],
         true,
       ),
       ch(
@@ -187,8 +187,8 @@ export const network: MetroLine[] = [
         '3-1',
         ['Nom piégé (typosquatting)', 'Lookalike name (typosquatting)'],
         [
-          'Une lettre de travers dans une commande, et un faux composant entre dans l’application.',
-          'One wrong letter in an order, and a fake component enters the application.',
+          'Voyez comment une faute de frappe fait entrer un faux composant dans l’application.',
+          'See how a typo lets a fake component into the application.',
         ],
         true,
       ),
@@ -230,8 +230,8 @@ export const network: MetroLine[] = [
         '4-1',
         ['Badge limité (moindre privilège)', 'Limited badge (least privilege)'],
         [
-          'Un voleur prend le badge d’un robot : placez le portique qui limite son trajet.',
-          'A thief takes a robot’s badge: place the gate that limits how far it goes.',
+          'Placez le portique qui limite le trajet d’un voleur muni du badge d’un robot.',
+          'Place the gate that limits how far a thief can go with a robot’s badge.',
         ],
         true,
       ),
@@ -239,8 +239,8 @@ export const network: MetroLine[] = [
         '4-2',
         ['Liste des ingrédients (SBOM)', 'Ingredient list (SBOM)'],
         [
-          'Une alerte tombe : trouvez les applications touchées, sans liste puis avec.',
-          'An alert comes in: find the affected applications, without a list, then with one.',
+          'Retrouvez les applications touchées par une alerte, d’abord sans liste, puis avec.',
+          'Find the applications affected by an alert, first without a list, then with one.',
         ],
         true,
       ),
@@ -248,8 +248,8 @@ export const network: MetroLine[] = [
         '4-3',
         ['Paquet scellé (signature)', 'Sealed package (signing)'],
         [
-          'Deux paquets identiques, un seul est le bon : apprenez à lire le sceau.',
-          'Two identical packages, only one is right: learn to read the seal.',
+          'Apprenez à lire le sceau qui distingue un bon paquet de sa copie piégée.',
+          'Learn to read the seal that tells a good package from its trapped copy.',
         ],
         true,
       ),

@@ -6,8 +6,8 @@ import { SecretsStage } from './Stage'
 export const secrets: ChapterDef = {
   id: '2-3',
   summary: {
-    fr: 'Un mot de passe enregistré, retiré, puis retrouvé dans l’historique du projet et dans le journal du pipeline. Et comment l’arrêter avant l’enregistrement.',
-    en: 'A password saved, removed, then found again in the project history and the pipeline log. And how to stop it before the save.',
+    fr: 'Retrouvez un mot de passe retiré du code dans l’historique du projet et le journal du pipeline, puis voyez comment le bloquer avant l’enregistrement.',
+    en: 'Find a password removed from the code in the project history and the pipeline log, then see how to block it before the save.',
   },
   minutes: 8,
   steps,

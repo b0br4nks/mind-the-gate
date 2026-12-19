@@ -78,8 +78,8 @@ export const spots: Spot[] = [
     name: { fr: 'Préprod', en: 'Staging' },
     role: { fr: 'répéter', en: 'rehearse' },
     detail: {
-      fr: 'La répétition générale : l’application tourne vraiment, on peut l’attaquer comme le ferait un visiteur, sans vrais clients.',
-      en: 'The dress rehearsal: the application really runs, and you can attack it the way a visitor would, with no real customers.',
+      fr: 'La copie de la production qui sert de répétition générale. L’application y tourne vraiment, donc on peut l’attaquer comme le ferait un visiteur, sans toucher aux clients.',
+      en: 'The copy of production used as a dress rehearsal. The application really runs there, so it can be attacked the way a visitor would, without touching customers.',
     },
     cost: {
       time: { fr: '1 jour', en: '1 day' },
@@ -104,8 +104,8 @@ export const spots: Spot[] = [
       time: { fr: 'plusieurs jours', en: 'several days' },
       who: { fr: 'astreinte, sécurité, juridique, support', en: 'on-call, security, legal, support' },
       story: {
-        fr: 'Quelqu’un l’exploite avant vous. Correctif en urgence, enquête sur les données lues, et si des données personnelles ont fuité, notification à la CNIL, en général sous 72 h (RGPD).',
-        en: 'Someone exploits it before you do. Emergency fix, investigation into what data was read, and if personal data leaked, a report to the data protection authority, usually within 72 hours (GDPR).',
+        fr: 'Quelqu’un exploite la faille avant que vous la trouviez. Il faut corriger en urgence, chercher quelles données ont été lues et, si des données personnelles ont fuité, prévenir la CNIL, en général sous 72 h (RGPD).',
+        en: 'Someone exploits the flaw before you find it. The team has to fix it urgently, find out what data was read and, if personal data leaked, notify the data protection authority, usually within 72 hours (GDPR).',
       },
       impact: { fr: 'des clients sont exposés', en: 'customers are exposed' },
       level: 5,
@@ -175,8 +175,8 @@ export const problems: Problem[] = [
     short: { fr: 'Secret', en: 'Secret' },
     seenBy: { laptop: 'alert', review: 'reviewer', ci: 'secretScan' },
     explain: {
-      fr: 'Il se voit dans le code dès qu’il est écrit. Le plus tôt est le mieux : une fois enregistré, il reste dans l’historique du projet, même effacé ensuite (chapitre 2.3).',
-      en: 'It shows in the code as soon as it is written. The earlier the better: once saved, it stays in the project history, even if deleted later (chapter 2.3).',
+      fr: 'Il se voit dans le code dès qu’il est écrit. Il faut l’arrêter avant l’enregistrement, car il reste ensuite dans l’historique du projet, même une fois effacé (chapitre 2.3).',
+      en: 'It shows in the code as soon as it is written. It has to be stopped before the save, because it then stays in the project history, even once deleted (chapter 2.3).',
     },
   },
   {
@@ -185,8 +185,8 @@ export const problems: Problem[] = [
     short: { fr: 'Injection', en: 'Injection' },
     seenBy: { laptop: 'editor', review: 'reviewer', ci: 'codeScan', staging: 'attack' },
     explain: {
-      fr: 'Elle se lit dans le code (chapitre 2.4) et se voit aussi en attaquant l’application qui tourne (chapitre 2.8). Deux chances de l’arrêter avant la prod.',
-      en: 'It can be read in the code (chapter 2.4) and also seen by attacking the running application (chapter 2.8). Two chances to stop it before production.',
+      fr: 'Elle se lit dans le code (chapitre 2.4) et se voit aussi en attaquant l’application qui tourne (chapitre 2.8), donc on peut l’arrêter à deux moments avant la prod.',
+      en: 'It can be read in the code (chapter 2.4) and also seen by attacking the running application (chapter 2.8), so it can be stopped at two points before production.',
     },
   },
   {
@@ -205,8 +205,8 @@ export const problems: Problem[] = [
     short: { fr: 'Navigateur', en: 'Browser' },
     seenBy: { staging: 'attack', prod: 'watch' },
     explain: {
-      fr: 'Le site doit envoyer au navigateur des consignes de sécurité. Elles sont souvent réglées sur le serveur, pas dans le code : on ne les voit qu’en interrogeant l’application qui tourne.',
-      en: 'The site has to send the browser some security instructions. They are often set on the server, not in the code: you only see them by querying the running application.',
+      fr: 'Le site doit envoyer au navigateur des consignes de sécurité. Comme elles sont souvent réglées sur le serveur, on ne peut les vérifier qu’en interrogeant l’application qui tourne.',
+      en: 'The site has to send the browser some security instructions. Because they are often set on the server, they can only be checked by querying the running application.',
     },
   },
 ]
@@ -227,8 +227,8 @@ export interface Check {
 }
 
 const tooLateSecret: Localized = {
-  fr: 'Bien trop tard : le mot de passe a voyagé dans le projet, dans les journaux du pipeline et peut-être dans le paquet livré.',
-  en: 'Far too late: the password has travelled through the project, the pipeline logs and maybe the shipped package.',
+  fr: 'C’est trop tard, le mot de passe est déjà dans le projet, dans les journaux du pipeline et peut-être dans le paquet livré.',
+  en: 'This is too late, the password is already in the project, in the pipeline logs and maybe in the shipped package.',
 }
 
 const needsRunningApp: Localized = {
@@ -237,8 +237,8 @@ const needsRunningApp: Localized = {
 }
 
 const sastEarlier: Localized = {
-  fr: 'L’analyse lit le code : elle n’a pas besoin que l’application tourne. Plus tôt, elle coûte moins.',
-  en: 'The analysis reads the code: it does not need the application to run. Earlier costs less.',
+  fr: 'L’analyse lit le code sans avoir besoin que l’application tourne. Placez-la plus tôt, la correction coûtera moins cher.',
+  en: 'The analysis reads the code and does not need the application to run. Place it earlier and the fix will cost less.',
 }
 
 export const checks: Check[] = [
@@ -291,8 +291,8 @@ export const checks: Check[] = [
     tech: 'DAST',
     right: ['staging'],
     right_why: {
-      fr: 'Le test d’attaque envoie de vraies requêtes à une application qui tourne. La préprod est faite pour ça : mêmes réglages que la prod, sans vrais clients.',
-      en: 'The attack test sends real requests to a running application. Staging is made for that: same settings as production, without real customers.',
+      fr: 'Le test d’attaque envoie de vraies requêtes à une application qui tourne. La préprod convient, car elle a les mêmes réglages que la prod, sans vrais clients.',
+      en: 'The attack test sends real requests to a running application. Staging suits it, because it has the same settings as production, without real customers.',
     },
     wrong: {
       laptop: needsRunningApp,
@@ -302,8 +302,8 @@ export const checks: Check[] = [
         en: 'You would have to start the application in the pipeline. It can be done, but the site’s real settings only exist in staging.',
       },
       prod: {
-        fr: 'Attaquer la prod, c’est faire porter le test aux vrais clients et aux vraies données. On vise la préprod.',
-        en: 'Attacking production puts the test on real customers and real data. Aim for staging.',
+        fr: 'En prod, le test toucherait de vrais clients et leurs données. Lancez-le en préprod.',
+        en: 'In production, the test would affect real customers and their data. Run it on staging.',
       },
     },
   },
@@ -312,7 +312,7 @@ export const checks: Check[] = [
 export const steps: ChapterStep[] = [
   {
     short: { fr: 'Cinq stations', en: 'Five stations' },
-    title: { fr: 'Le même bug, cinq endroits pour l’attraper', en: 'One bug, five places to catch it' },
+    title: { fr: 'Cinq endroits pour attraper un bug', en: 'Five places to catch a bug' },
     text: {
       fr: 'Une développeuse écrit une recherche de produits qui laisse passer une attaque. Entre son clavier et les clients, le bug passe par cinq stations : son poste, la relecture, le pipeline (CI), la préprod et la prod. Chacune peut l’arrêter.',
       en: 'A developer writes a product search that lets an attack through. Between her keyboard and the customers, the bug goes through five stations: her laptop, the review, the pipeline (CI), staging and production. Each one can stop it.',
@@ -331,8 +331,8 @@ export const steps: ChapterStep[] = [
       en: 'Click a station: the train carries the bug there, where it is stopped. See who has to step in and how long the fix takes. Try all five.',
     },
     keyIdea: {
-      fr: 'Plus le bug avance, plus il y a de personnes, de travail refait et de risque pour les clients. Les durées sont des ordres de grandeur pour une petite équipe.',
-      en: 'The further the bug travels, the more people, rework and customer risk are involved. The durations are rough figures for a small team.',
+      fr: 'Un bug trouvé tard mobilise plus de personnes, demande plus de travail et présente plus de risques pour les clients. Les durées sont des ordres de grandeur pour une petite équipe.',
+      en: 'A bug found late involves more people, takes more work and puts customers at greater risk. The durations are rough figures for a small team.',
     },
     kind: 'practice',
   },
@@ -422,8 +422,8 @@ export const text = {
   who: { fr: 'Qui', en: 'Who' },
   impact: { fr: 'Impact', en: 'Impact' },
   allTried: {
-    fr: 'Les cinq stations sont essayées : de 5 minutes pour une personne à plusieurs jours pour toute l’entreprise.',
-    en: 'All five stations tried: from 5 minutes for one person to several days for the whole company.',
+    fr: 'Vous avez essayé les cinq stations. La correction prend de 5 minutes pour une personne à plusieurs jours pour toute l’entreprise.',
+    en: 'You tried all five stations. The fix takes from 5 minutes for one person to several days for the whole company.',
   },
   problem: { fr: 'Problème', en: 'Problem' },
   notSeen: { fr: 'invisible', en: 'invisible' },
@@ -449,8 +449,8 @@ export const text = {
   nothingHere: { fr: 'Aucun des quatre problèmes du chapitre.', en: 'None of the four problems in this chapter.' },
   mythTitle: { fr: 'À propos du « 100 fois plus cher »', en: 'About "100 times more expensive"' },
   myth: {
-    fr: 'Un chiffre circule souvent : corriger en prod coûterait 100 fois plus cher qu’en conception. L’étude d’origine est difficile à retrouver et les chiffres varient beaucoup selon les équipes. Retenez la tendance, pas le multiplicateur.',
-    en: 'A figure often goes around: fixing in production would cost 100 times more than at design time. The original study is hard to find and the numbers vary a lot between teams. Keep the trend, not the multiplier.',
+    fr: 'On lit souvent que corriger en prod coûte 100 fois plus cher qu’en conception. L’étude d’origine est difficile à retrouver et les chiffres varient beaucoup selon les équipes. L’idée générale reste juste, mais le chiffre exact n’est pas fiable.',
+    en: 'It is often said that fixing in production costs 100 times more than at design time. The original study is hard to find and the numbers vary a lot between teams. The general idea holds, but the exact figure is not reliable.',
   },
   whyText: {
     fr: 'Chaque contrôle de sécurité a un endroit où il voit le plus et coûte le moins. Mal placé, il laisse passer des problèmes ou les trouve quand ils coûtent déjà cher.',

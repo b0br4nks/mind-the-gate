@@ -6,8 +6,8 @@ import { SastStage } from './Stage'
 export const sast: ChapterDef = {
   id: '2-4',
   summary: {
-    fr: 'Une recherche piégée qui ouvre la base clients, l’analyse du code qui la repère avant la mise en ligne, la correction, puis le tri entre vraies et fausses alertes.',
-    en: 'A rigged search that opens the customer database, the code analysis that spots it before release, the fix, then sorting real alerts from false alarms.',
+    fr: 'Voyez comment une recherche piégée ouvre la base clients et comment l’analyse du code la repère avant la mise en ligne, puis triez les vraies et les fausses alertes.',
+    en: 'See how a rigged search opens the customer database and how code analysis spots it before release, then sort real alerts from false alarms.',
   },
   minutes: 8,
   steps,

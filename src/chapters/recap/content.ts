@@ -16,10 +16,10 @@ export const steps: ChapterStep[] = [
   },
   {
     short: { fr: 'Les défenses', en: 'Defenses' },
-    title: { fr: 'À chaque attaque sa défense', en: 'A defense for each attack' },
+    title: { fr: 'Les attaques et leurs défenses', en: 'Attacks and their defenses' },
     text: {
-      fr: 'Quatre pièges, ce qui les arrête, et ce qui limite les dégâts si l’un d’eux passe.',
-      en: 'Four traps, what stops them, and what limits the damage if one gets through.',
+      fr: 'Pour chacun des quatre pièges, vous trouverez ce qui l’arrête et ce qui limite les dégâts s’il passe.',
+      en: 'For each of the four traps, you will find what stops it and what limits the damage if it gets through.',
     },
     kind: 'recap',
   },
@@ -36,7 +36,7 @@ export const steps: ChapterStep[] = [
 
 export const objectives: Objective[] = [
   { text: { fr: 'Raconter le trajet d’une version, de l’idée aux clients', en: 'Tell the journey of a version, from the idea to the customers' }, step: STEP.map },
-  { text: { fr: 'Montrer où les attaques entrent et où les contrôles les attendent', en: 'Show where attacks come in and where the checks wait for them' }, step: STEP.map },
+  { text: { fr: 'Montrer où les attaques entrent et où se trouvent les contrôles', en: 'Show where attacks come in and where the checks are' }, step: STEP.map },
   { text: { fr: 'Associer une défense à chaque attaque', en: 'Match a defense to each attack' }, step: STEP.attacks },
   { text: { fr: 'Suivre une réunion technique et poser cinq questions utiles', en: 'Follow a technical meeting and ask five useful questions' }, step: STEP.words },
 ]
@@ -106,8 +106,8 @@ export const meetings: { name: Localized; body: Localized }[] = [
   {
     name: points.prod.name,
     body: {
-      fr: 'Le dernier arrêt avant les clients. Le test d’attaque cherche ce qui reste, et le portique arrête ce qui est grave.',
-      en: 'The last stop before the customers. The attack test looks for what is left, and the gate stops what is severe.',
+      fr: 'Au dernier arrêt avant les clients, le test d’attaque cherche les failles qui restent et le portique arrête les versions dangereuses.',
+      en: 'At the last stop before the customers, the attack test looks for remaining flaws and the gate stops dangerous versions.',
     },
   },
 ]
@@ -128,7 +128,7 @@ const badge: Localized = { fr: 'Badge limité', en: 'Limited badge' }
 
 export const attackRows: AttackRow[] = [
   {
-    attack: { name: { fr: 'Nom piégé', en: 'Lookalike name' }, body: { fr: 'Une lettre de travers, et un faux composant entre.', en: 'One wrong letter, and a fake component gets in.' } },
+    attack: { name: { fr: 'Nom piégé', en: 'Lookalike name' }, body: { fr: 'Une faute de frappe fait entrer un faux composant.', en: 'A typo lets a fake component in.' } },
     defense: { name: { fr: 'Liste approuvée', en: 'Approved list' }, body: { fr: 'On installe seulement ce qui a déjà été vérifié.', en: 'Only install what has already been checked.' } },
     fallback: { name: ingredients, body: { fr: 'Elle dit quelles applications sont touchées.', en: 'It says which applications are affected.' } },
   },
@@ -139,8 +139,8 @@ export const attackRows: AttackRow[] = [
   },
   {
     attack: { name: { fr: 'Outil piégé', en: 'Trapped tool' }, body: { fr: 'Un outil de confiance est modifié et vole les clés.', en: 'A trusted tool is altered and steals the keys.' } },
-    defense: { name: { fr: 'Empreinte', en: 'Fingerprint' }, body: { fr: 'Le pipeline accepte la version vérifiée, et aucune autre.', en: 'The pipeline accepts the checked version, and no other.' } },
-    fallback: { name: badge, body: { fr: 'Les clés volées ouvrent très peu de portes.', en: 'The stolen keys open very few doors.' } },
+    defense: { name: { fr: 'Empreinte', en: 'Fingerprint' }, body: { fr: 'Le pipeline accepte uniquement la version vérifiée.', en: 'The pipeline only accepts the checked version.' } },
+    fallback: { name: badge, body: { fr: 'Les clés volées donnent accès à très peu de choses.', en: 'The stolen keys give access to very little.' } },
   },
   {
     attack: { name: { fr: 'Recette réécrite', en: 'Rewritten recipe' }, body: { fr: 'Un inconnu propose de changer la recette du pipeline.', en: 'A stranger proposes a change to the pipeline’s recipe.' } },
@@ -189,7 +189,7 @@ export const words: { line: LineNumber; word: Localized; body: Localized }[] = [
   { line: 2, word: { fr: 'DAST', en: 'DAST' }, body: { fr: 'Attaquer une copie du site en marche, pour voir ce qui cède.', en: 'Attacking a running copy of the site, to see what gives way.' } },
   { line: 2, word: { fr: 'IaC', en: 'IaC' }, body: { fr: 'Décrire ses serveurs dans un plan écrit, que l’on peut relire.', en: 'Describing servers in a written plan that can be reviewed.' } },
   { line: 3, word: { fr: 'Supply chain', en: 'Supply chain' }, body: { fr: 'Tout ce qui entre dans un logiciel : composants, outils, fournisseurs.', en: 'Everything that goes into software: components, tools, suppliers.' } },
-  { line: 4, word: { fr: 'Moindre privilège', en: 'Least privilege' }, body: { fr: 'Donner à chacun les accès de son travail, et pas plus.', en: 'Giving everyone the access their job needs, and no more.' } },
+  { line: 4, word: { fr: 'Moindre privilège', en: 'Least privilege' }, body: { fr: 'Donner à chacun seulement les accès dont il a besoin.', en: 'Giving everyone only the access they need.' } },
   { line: 4, word: { fr: 'SBOM', en: 'SBOM' }, body: { fr: 'La liste des ingrédients d’un logiciel.', en: 'The ingredient list of a piece of software.' } },
 ]
 

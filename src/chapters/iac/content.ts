@@ -8,8 +8,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Le plan', en: 'The plan' },
     title: { fr: 'Le cloud décrit dans un plan', en: 'The cloud described in a plan' },
     text: {
-      fr: 'Le load balancer, l’application, la base de données et l’espace de stockage des factures ne sont pas créés à la main : ils sont décrits dans un fichier, comme un plan d’architecte. Le pipeline lit ce plan et construit le cloud. C’est ce qu’on appelle l’infrastructure as code. Cliquez une ressource pour voir sa ligne dans le plan.',
-      en: 'The load balancer, the application, the database and the invoice storage are not created by hand: they are described in a file, like an architect’s plan. The pipeline reads this plan and builds the cloud. This is called infrastructure as code. Click a resource to see its line in the plan.',
+      fr: 'Le load balancer, l’application, la base de données et l’espace de stockage des factures sont décrits dans un fichier, comme un plan d’architecte. Le pipeline lit ce plan et construit le cloud. Cette méthode s’appelle l’infrastructure as code. Cliquez une ressource pour voir sa ligne dans le plan.',
+      en: 'The load balancer, the application, the database and the invoice storage are described in a file, like an architect’s plan. The pipeline reads this plan and builds the cloud. This method is called infrastructure as code. Click a resource to see its line in the plan.',
     },
     keyIdea: {
       fr: 'Comme le reste du projet, le plan passe par la relecture et le pipeline. Une erreur de réglage se voit donc sur le papier, avant d’être en ligne.',
@@ -21,8 +21,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les accès', en: 'The access' },
     title: { fr: 'Un réglage suffit pour exposer une ressource', en: 'One setting is enough to expose a resource' },
     text: {
-      fr: 'Pour chaque ressource, le plan dit qui peut y entrer. Ouvrez un accès à tout Internet et regardez le schéma : une ligne rouge descend d’Internet jusqu’à la ressource. À droite, ce qu’un attaquant en fait.',
-      en: 'For each resource, the plan says who may get in. Open one to the whole internet and watch the diagram: a red line comes down from the internet to the resource. On the right, what an attacker does with it.',
+      fr: 'Pour chaque ressource, le plan dit qui peut y entrer. Ouvrez un accès à tout Internet et regardez le schéma : une ligne rouge descend d’Internet jusqu’à la ressource. Vous verrez à droite ce qu’un attaquant peut en faire.',
+      en: 'For each resource, the plan says who may get in. Open one to the whole internet and watch the diagram: a red line comes down from the internet to the resource. On the right, you will see what an attacker can do with it.',
     },
     keyIdea: {
       fr: 'Un seul réglage rend une ressource joignable par tout Internet. En 2023, Toyota a annoncé qu’un environnement cloud réglé par erreur en public avait laissé consultables, pendant près de dix ans, des données liées à environ 2,15 millions de clients.',
@@ -54,8 +54,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'La dérive', en: 'Drift' },
     title: { fr: 'Quand le cloud ne ressemble plus au plan', en: 'When the cloud no longer matches the plan' },
     text: {
-      fr: 'Le plan est propre et le scanner est vert. Pourtant, mardi soir, quelqu’un a ouvert la base à la main pour un export urgent, puis a oublié de la refermer. Le scanner ne lit que le plan, il ne voit rien. Comparez le cloud au plan, puis remettez-le en ordre.',
-      en: 'The plan is clean and the scanner is green. Yet on Tuesday evening someone opened the database by hand for an urgent export, then forgot to close it. The scanner only reads the plan, so it sees nothing. Compare the cloud with the plan, then put it back in order.',
+      fr: 'Le plan est correct et le scanner ne signale rien. Mardi soir, quelqu’un a pourtant ouvert la base à la main pour un export urgent, puis a oublié de la refermer. Le scanner ne lit que le plan, il ne peut donc pas voir ce changement. Comparez le cloud au plan, puis remettez-le en ordre.',
+      en: 'The plan is correct and the scanner reports nothing. On Tuesday evening, however, someone opened the database by hand for an urgent export, then forgot to close it. The scanner only reads the plan, so it cannot see this change. Compare the cloud with the plan, then put it back in order.',
     },
     keyIdea: {
       fr: 'Une comparaison quotidienne entre le cloud et le plan repère les changements faits à la main. Cet écart s’appelle la dérive.',
@@ -176,8 +176,8 @@ export const attackerView: Record<Risky, Localized> = {
     en: 'Bots keep trying passwords on the admin access.',
   },
   db: {
-    fr: 'La base répond depuis Internet : il ne reste qu’un mot de passe entre l’attaquant et les données des clients.',
-    en: 'The database answers from the internet: only a password stands between the attacker and the customers’ data.',
+    fr: 'La base répond depuis Internet. Un attaquant qui trouve le mot de passe accède aux données des clients.',
+    en: 'The database answers from the internet. An attacker who finds the password gets the customers’ data.',
   },
   invoices: {
     fr: 'Les factures se téléchargent sans compte : il suffit de deviner leur adresse.',
@@ -218,8 +218,8 @@ export const text = {
   },
   scanClean: { fr: 'scanner vert', en: 'scanner green' },
   incident: {
-    fr: 'Mardi, 23 h. Pour un export urgent, la base a été ouverte à la main. Personne ne l’a refermée.',
-    en: 'Tuesday, 11 pm. For an urgent export, the database was opened by hand. Nobody closed it again.',
+    fr: 'Mardi à 23 h, la base a été ouverte à la main pour un export urgent, et personne ne l’a refermée.',
+    en: 'On Tuesday at 11 pm, the database was opened by hand for an urgent export, and nobody closed it again.',
   },
   compare: { fr: 'Comparaison cloud / plan', en: 'Cloud / plan comparison' },
   runCompare: { fr: 'Comparez le cloud au plan.', en: 'Compare the cloud with the plan.' },
@@ -259,7 +259,7 @@ export const text = {
     fr: 'Cet accès est de nouveau ouvert à tout Internet.',
     en: 'This access is open to the whole internet again.',
   },
-  closedOne: { fr: 'Un accès de moins pour les attaquants.', en: 'One access fewer for attackers.' },
+  closedOne: { fr: 'Les attaquants ne peuvent plus passer par cet accès.', en: 'Attackers can no longer use this access.' },
   solved: {
     fr: 'Défi réussi : le site et ses images restent publics, l’administration, la base et les factures ne le sont plus.',
     en: 'Challenge solved: the site and its images stay public, the admin access, the database and the invoices no longer are.',
@@ -272,8 +272,8 @@ export const text = {
   realName: { fr: 'Nom technique', en: 'Technical name' },
   whyTitle: { fr: 'Pourquoi c’est important', en: 'Why it matters' },
   whyText: {
-    fr: 'Les fuites de données dans le cloud viennent souvent d’un réglage, pas d’une attaque sophistiquée. Le Top 10 OWASP 2025 place la mauvaise configuration en deuxième position.',
-    en: 'Cloud data leaks often come from a setting, not from a sophisticated attack. The OWASP Top 10 2025 ranks misconfiguration second.',
+    fr: 'Beaucoup de fuites de données dans le cloud viennent d’un simple réglage. Le Top 10 OWASP 2025 place la mauvaise configuration en deuxième position.',
+    en: 'Many cloud data leaks come from a simple setting. The OWASP Top 10 2025 ranks misconfiguration second.',
   },
   askTitle: { fr: 'Questions à poser à l’équipe', en: 'Questions to ask the team' },
   ask: [
@@ -300,23 +300,23 @@ export const text = {
 /** Per resource: who should get in, for the Detail tab. */
 export const doorText: Record<ResKey, Localized> = {
   assets: {
-    fr: 'Public par choix : les navigateurs des clients chargent les photos directement. Le scanner le signale quand même, alors l’équipe note dans le plan que c’est voulu, et pourquoi.',
-    en: 'Public by design: customers’ browsers load the photos directly. The scanner still flags it, so the team notes in the plan that it is intended, and why.',
+    fr: 'Ce stockage est public par choix, car les navigateurs des clients chargent les photos directement. Le scanner le signale quand même, alors l’équipe note dans le plan que c’est voulu, et pourquoi.',
+    en: 'This storage is public by design, because customers’ browsers load the photos directly. The scanner still flags it, so the team notes in the plan that it is intended, and why.',
   },
   lb: {
-    fr: 'Doit rester ouvert à tout Internet : c’est par là que les clients arrivent. Le reste de l’infrastructure ne se joint qu’à travers lui.',
-    en: 'Must stay open to the whole internet: that is how customers arrive. The rest of the infrastructure is only reached through it.',
+    fr: 'Il doit rester ouvert à tout Internet, car les clients arrivent par là. On n’atteint le reste de l’infrastructure qu’à travers lui.',
+    en: 'It must stay open to the whole internet, because customers arrive there. The rest of the infrastructure is only reached through it.',
   },
   app: {
-    fr: 'L’accès d’administration sert à l’équipe. Il doit être limité au réseau interne, jamais ouvert à tout Internet.',
-    en: 'The admin access is for the team. It must be limited to the internal network, never open to the whole internet.',
+    fr: 'L’accès d’administration sert à l’équipe, il doit donc être limité au réseau interne.',
+    en: 'The admin access is for the team, so it must be limited to the internal network.',
   },
   db: {
-    fr: 'Seule l’application parle à la base. Ouverte à Internet, elle n’est plus protégée que par un mot de passe.',
-    en: 'Only the application talks to the database. Open to the internet, it is protected by nothing but a password.',
+    fr: 'Seule l’application a besoin de parler à la base. Si la base est ouverte à Internet, elle n’est plus protégée que par un mot de passe.',
+    en: 'Only the application needs to talk to the database. If the database is open to the internet, a password is its only protection.',
   },
   invoices: {
-    fr: 'Les factures ne doivent être lues que par l’application. Les fournisseurs cloud bloquent par défaut l’accès public à un nouvel espace de stockage : pour en arriver là, quelqu’un a levé ce blocage.',
-    en: 'Invoices should only be read by the application. Cloud providers block public access to new storage by default: to end up here, someone lifted that block.',
+    fr: 'Seule l’application doit pouvoir lire les factures. Les fournisseurs cloud bloquent par défaut l’accès public à un nouvel espace de stockage, donc quelqu’un a dû lever ce blocage.',
+    en: 'Only the application should be able to read the invoices. Cloud providers block public access to new storage by default, so someone must have lifted that block.',
   },
 }

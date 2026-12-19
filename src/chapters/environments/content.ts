@@ -28,8 +28,8 @@ export const envs: EnvDef[] = [
     name: { fr: 'Dev', en: 'Dev' },
     role: { fr: 'l’équipe', en: 'the team' },
     detail: {
-      fr: 'Le terrain d’essai de l’équipe. Chaque changement vert y arrive tout de suite. Données fictives, journal très détaillé, une seule machine.',
-      en: 'The team’s test ground. Every green change lands here right away. Made-up data, a very detailed log, a single machine.',
+      fr: 'Le terrain d’essai de l’équipe, où chaque changement vert arrive tout de suite. Il tourne sur une seule machine, avec des données fictives et un journal très détaillé.',
+      en: 'The team’s test ground, where every green change lands right away. It runs on a single machine, with made-up data and a very detailed log.',
     },
     config: { db: 'dev', logs: 'debug', machines: 1 },
   },
@@ -38,8 +38,8 @@ export const envs: EnvDef[] = [
     name: { fr: 'Préprod', en: 'Staging' },
     role: { fr: 'répétition', en: 'rehearsal' },
     detail: {
-      fr: 'La préproduction, aussi appelée staging : une copie de la production, aussi fidèle que possible. On y fait la répétition générale avant les clients.',
-      en: 'Staging, also called pre-production: a copy of production, as faithful as possible. The dress rehearsal before customers.',
+      fr: 'La préproduction, aussi appelée staging, est une copie de la production, aussi fidèle que possible. On y fait la répétition générale avant les clients.',
+      en: 'Staging, also called pre-production, is a copy of production, as faithful as possible. The team uses it for a dress rehearsal before customers.',
     },
     config: { db: 'staging', logs: 'info', machines: 2 },
   },
@@ -48,8 +48,8 @@ export const envs: EnvDef[] = [
     name: { fr: 'Prod', en: 'Prod' },
     role: { fr: 'clients', en: 'customers' },
     detail: {
-      fr: 'La production : les vrais clients, les vraies données, le vrai trafic. Tout ce qui arrive ici doit avoir passé les étapes précédentes.',
-      en: 'Production: real customers, real data, real traffic. Everything that arrives here must have passed the earlier stops.',
+      fr: 'L’application utilisée par les vrais clients, avec leurs données. Tout ce qui arrive ici doit avoir passé les étapes précédentes.',
+      en: 'The application real customers use, with their data. Everything that arrives here must have passed the earlier stops.',
     },
     config: { db: 'prod', logs: 'warn', machines: 6 },
   },
@@ -80,12 +80,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Environnements', en: 'Environments' },
     title: { fr: 'Trois environnements', en: 'Three environments' },
     text: {
-      fr: 'Entre la construction et les clients, la rame s’arrête dans plusieurs environnements : des copies de l’application qui servent à autre chose. Dev pour l’équipe, préprod pour la répétition, prod pour les vrais clients.',
-      en: 'Between the build and customers, the train stops at several environments: copies of the application that serve different purposes. Dev for the team, staging for the rehearsal, prod for real customers.',
+      fr: 'Entre la construction et les clients, la rame s’arrête dans plusieurs environnements, qui sont des copies de l’application. L’équipe fait ses essais en dev et sa répétition générale en préprod, puis les clients utilisent la prod.',
+      en: 'Between the build and customers, the train stops at several environments, which are copies of the application. The team tries things out in dev and rehearses in staging, then customers use prod.',
     },
     keyIdea: {
-      fr: 'Plus on approche de la production, plus l’environnement ressemble au réel, et plus une erreur y coûte cher.',
-      en: 'The closer you get to production, the more the environment looks like the real thing, and the more a mistake costs there.',
+      fr: 'Les environnements ressemblent de plus en plus au réel à l’approche de la production, et une erreur y coûte de plus en plus cher.',
+      en: 'Environments look more and more like the real thing on the way to production, and mistakes there cost more and more.',
     },
     kind: 'concept',
   },
@@ -93,8 +93,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Promotion', en: 'Promotion' },
     title: { fr: 'Faire avancer le même paquet', en: 'Moving the same package along' },
     text: {
-      fr: 'La v1.4.3 est fabriquée une seule fois. Le même paquet passe ensuite de dev à la préprod, puis à la prod : on dit qu’on le promeut. Regardez son empreinte, une sorte de numéro de série calculé à partir de son contenu : identique à chaque arrêt.',
-      en: 'v1.4.3 is made once. That same package then moves from dev to staging to production: it is promoted. Watch its fingerprint, a kind of serial number computed from its content: identical at every stop.',
+      fr: 'La v1.4.3 est fabriquée une seule fois. Le même paquet passe ensuite de dev à la préprod, puis à la prod : on dit qu’on le promeut. Regardez son empreinte, une sorte de numéro de série calculé à partir de son contenu. Elle reste identique à chaque arrêt.',
+      en: 'v1.4.3 is made once. That same package then moves from dev to staging to production, which is called promoting it. Watch its fingerprint, a kind of serial number computed from its content. It stays identical at every stop.',
     },
     keyIdea: {
       fr: 'Le paquet est fabriqué une fois, puis promu tel quel : la production reçoit exactement celui testé en préprod.',
@@ -106,8 +106,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Réglages', en: 'Settings' },
     title: { fr: 'Même paquet, autres réglages', en: 'Same package, different settings' },
     text: {
-      fr: 'Si le paquet est identique, comment sait-il quelle base de données utiliser ? Par ses réglages, fournis par l’environnement au démarrage : la base de données, le niveau de détail du journal, le nombre de machines.',
-      en: 'If the package is identical, how does it know which database to use? Through its settings, given by the environment at startup: the database, the level of detail in the log, the number of machines.',
+      fr: 'Le paquet est identique partout, mais chaque environnement lui fournit ses propres réglages au démarrage : la base de données, le niveau de détail du journal, le nombre de machines.',
+      en: 'The package is identical everywhere, but each environment gives it its own settings at startup: the database, the level of detail in the log, the number of machines.',
     },
     keyIdea: {
       fr: 'Le programme lit ses réglages au démarrage, et chaque environnement fournit les siens.',
@@ -119,12 +119,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Incident', en: 'Incident' },
     title: { fr: 'Incident en production', en: 'Production incident' },
     text: {
-      fr: 'La v1.4.4 passe dev et préprod sans souci. En production, le taux d’erreur grimpe : le vrai trafic trouve ce que la répétition n’avait pas vu.',
-      en: 'v1.4.4 goes through dev and staging without trouble. In production, the error rate climbs: real traffic finds what the rehearsal missed.',
+      fr: 'La v1.4.4 passe dev et préprod sans souci. En production, le taux d’erreur grimpe, car le vrai trafic révèle un problème que la répétition n’avait pas montré.',
+      en: 'v1.4.4 goes through dev and staging without trouble. In production, the error rate climbs, because real traffic reveals a problem the rehearsal did not show.',
     },
     keyIdea: {
-      fr: 'Aucun environnement de test ne reproduit parfaitement la production. Il faut savoir revenir en arrière, vite.',
-      en: 'No test environment perfectly matches production. You must be able to roll back, fast.',
+      fr: 'Aucun environnement de test ne reproduit parfaitement la production, il faut donc pouvoir revenir en arrière rapidement.',
+      en: 'No test environment perfectly matches production, so you need to be able to roll back quickly.',
     },
     kind: 'concept',
   },
@@ -136,8 +136,8 @@ export const steps: ChapterStep[] = [
       en: 'Promote v1.4.4 one environment at a time. When the error rate climbs in production, roll back: v1.4.3, already made and tested, takes its place back. Count the lost requests.',
     },
     keyIdea: {
-      fr: 'Un retour arrière réutilise un paquet connu. Il prend des secondes, là où un correctif en urgence prend des dizaines de minutes.',
-      en: 'A rollback reuses a known package. It takes seconds, where an emergency fix takes tens of minutes.',
+      fr: 'Un retour arrière réutilise un paquet connu et prend quelques secondes, alors qu’un correctif en urgence prend des dizaines de minutes.',
+      en: 'A rollback reuses a known package and takes seconds, while an emergency fix takes tens of minutes.',
     },
     kind: 'practice',
   },
@@ -145,8 +145,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : la bonne voie', en: 'Challenge: the right track' },
     text: {
-      fr: 'Trois situations d’équipe. Pour chacune, cliquez l’environnement en cause, ou choisissez la bonne réaction.',
-      en: 'Three team situations. For each one, click the environment at fault, or pick the right reaction.',
+      fr: 'L’équipe rencontre trois problèmes. Pour chacun, cliquez l’environnement en cause ou choisissez la bonne réaction.',
+      en: 'The team runs into three problems. For each one, click the environment at fault or pick the right reaction.',
     },
     keyIdea: {
       fr: 'Comparer les empreintes et les réglages d’un environnement à l’autre suffit souvent à trouver la cause.',
@@ -207,8 +207,8 @@ export const cases: Case[] = [
     sums: [null, null, null, REBUILT_SUM],
     answer: 'prod',
     right: {
-      fr: 'Même numéro de version, mais une autre empreinte : ce paquet n’est pas celui testé en préprod. Un composant a pu changer entre les deux fabrications.',
-      en: 'Same version number, different fingerprint: this package is not the one tested in staging. A component may have changed between the two builds.',
+      fr: 'Le numéro de version est le même mais l’empreinte est différente, donc ce paquet n’est pas celui testé en préprod. Un composant a pu changer entre les deux fabrications.',
+      en: 'The version number is the same but the fingerprint is different, so this package is not the one tested in staging. A component may have changed between the two builds.',
     },
     wrong: {
       fr: 'Comparez les empreintes sous chaque environnement : une seule diffère de celle de la construction.',
@@ -224,8 +224,8 @@ export const cases: Case[] = [
     config: { staging: { db: 'prod' } },
     answer: 'staging',
     right: {
-      fr: 'La préprod utilise la base des clients : les tests de la répétition écrivent chez les vrais clients. Le paquet n’y est pour rien, ce sont les réglages de la préprod qu’il faut corriger.',
-      en: 'Staging uses the customers’ database: rehearsal tests write into real customers’ data. The package is not at fault, staging’s settings are what need fixing.',
+      fr: 'La préprod utilise la base des clients, donc les tests de la répétition y écrivent. Il faut corriger les réglages de la préprod, le paquet n’a pas de problème.',
+      en: 'Staging uses the customers’ database, so the rehearsal tests write into it. Staging’s settings need fixing, the package is fine.',
     },
     wrong: {
       fr: 'Lisez la base de données de chaque environnement : l’une d’elles n’est pas à sa place.',
@@ -317,8 +317,8 @@ export const text = {
   logsWhat: { fr: 'combien de détails elle note sur ce qu’elle fait', en: 'how much detail it records about what it does' },
   machinesWhat: { fr: 'combien de copies tournent en même temps', en: 'how many copies run at the same time' },
   settingsNote: {
-    fr: 'Ces réglages sont rangés à part, avec chaque environnement, jamais dans le paquet.',
-    en: 'These settings are kept apart, with each environment, never inside the package.',
+    fr: 'Ces réglages sont rangés à part, avec chaque environnement, et le paquet ne les contient pas.',
+    en: 'These settings are kept apart, with each environment, and the package does not contain them.',
   },
   production: { fr: 'Production', en: 'Production' },
   errorRate: { fr: 'Taux d’erreur', en: 'Error rate' },
@@ -335,8 +335,8 @@ export const text = {
     en: 'Click an environment to see its role and settings.',
   },
   buildDetail: {
-    fr: 'La construction fabrique le paquet une seule fois, avec son empreinte. Les environnements ne reçoivent jamais le code, seulement ce paquet.',
-    en: 'The build makes the package once, with its fingerprint. Environments never receive the code, only this package.',
+    fr: 'La construction fabrique le paquet une seule fois, avec son empreinte, et tous les environnements reçoivent ce même paquet.',
+    en: 'The build makes the package once, with its fingerprint, and every environment receives that same package.',
   },
   whyText: {
     fr: 'Les environnements permettent de tester dans des conditions proches du réel sans toucher aux clients. Le retour arrière limite les dégâts quand un problème passe quand même.',

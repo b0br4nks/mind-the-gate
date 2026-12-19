@@ -29,6 +29,7 @@ You are continuing work on **Mind The Gate** (same name in French and English; c
   4. **Inspect**: click any element (station, job, log line, layer, dependency) to see its detail.
   5. **Challenge**: a short task at the end of each chapter with instant feedback.
 - Tone: short sentences, concrete examples, real incidents cited with sources, no fearmongering.
+- Writing, in both languages: full, natural sentences, the way a colleague explains. No slogans: no "it is not X, it is Y", no choppy "A. B." pairs, no closing punch ("and nowhere else"), no proverbs, no "the more... the more...", no dramatic effects. Join two ideas with a connector. Only instructions and very short game messages may be terse.
 
 ## Hard requirements
 

@@ -6,8 +6,8 @@ import { PolicyGateStage } from './Stage'
 export const policyGate: ChapterDef = {
   id: '4-4',
   summary: {
-    fr: 'Trop sensible, le portique finit débranché. Trop souple, il laisse passer le danger. À vous de le régler.',
-    en: 'Too sensitive, the gate ends up unplugged. Too loose, it lets the danger through. Set it yourself.',
+    fr: 'Réglez un portique pour qu’il arrête les versions dangereuses sans bloquer l’équipe pour des détails.',
+    en: 'Set a gate so that it stops dangerous versions without blocking the team over details.',
   },
   minutes: 5,
   steps,

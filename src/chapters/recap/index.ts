@@ -6,8 +6,8 @@ import { RecapStage } from './Stage'
 export const recap: ChapterDef = {
   id: '5-1',
   summary: {
-    fr: 'Tout le cours sur un plan de métro, puis deux antisèches à garder sous la main.',
-    en: 'The whole course on a metro map, then two cheat sheets to keep at hand.',
+    fr: 'Retrouvez tout le cours sur un plan de métro et deux antisèches à garder sous la main.',
+    en: 'Find the whole course on a metro map and two cheat sheets to keep at hand.',
   },
   minutes: 3,
   steps,

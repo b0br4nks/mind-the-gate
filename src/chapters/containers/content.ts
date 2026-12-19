@@ -111,7 +111,7 @@ export function naive(opts: { ignore: boolean; rm: boolean }): Image {
               name: { fr: 'Effacement', en: 'Erase' },
               action: { fr: 'Effacer le fichier des mots de passe.', en: 'Delete the password file.' },
               size: 0,
-              items: [{ text: { fr: 'Une marque « fichier effacé », rien de plus', en: 'A "file deleted" mark, nothing more' } }],
+              items: [{ text: { fr: 'Une marque « fichier effacé »', en: 'A "file deleted" mark' } }],
             },
           ]
         : []),
@@ -218,8 +218,8 @@ export const TOTAL_ISSUES = 3
 
 export const issueFound: Record<'latest' | 'env' | 'root', Localized> = {
   latest: {
-    fr: 'Oui. « La dernière version » change sans prévenir : deux fabrications du même code peuvent donner deux images différentes. On fixe une version précise, en variante allégée.',
-    en: 'Yes. "The latest version" changes without warning: two builds of the same code can produce two different images. Pin an exact version, in its slim variant.',
+    fr: 'Oui. « La dernière version » change avec le temps, donc deux fabrications du même code peuvent donner deux images différentes. On fixe une version précise, en variante allégée.',
+    en: 'Yes. "The latest version" changes over time, so two builds of the same code can produce two different images. Pin an exact version, in its slim variant.',
   },
   env: {
     fr: 'Oui. Toute personne qui peut télécharger l’image peut lire ses réglages, donc la clé. Une clé se donne au démarrage, depuis un coffre.',
@@ -253,8 +253,8 @@ export const steps: ChapterStep[] = [
       en: 'The "Copy" step took everything, including the password file. Try deleting it in a later layer, and see what an attacker who opens the image finds. Then try the exclusion list.',
     },
     keyIdea: {
-      fr: 'Effacer un fichier dans une couche plus haute ne l’enlève pas de la couche où il a été ajouté. Il faut qu’il n’entre jamais dans l’image.',
-      en: 'Deleting a file in a higher layer does not remove it from the layer where it was added. It must never enter the image.',
+      fr: 'Effacer un fichier dans une couche plus haute ne l’enlève pas de la couche où il a été ajouté. Il faut donc l’exclure avant la copie.',
+      en: 'Deleting a file in a higher layer does not remove it from the layer where it was added. It has to be excluded before the copy.',
     },
     kind: 'practice',
     source: {
@@ -267,20 +267,20 @@ export const steps: ChapterStep[] = [
   },
   {
     short: { fr: 'Le contrôle', en: 'The check' },
-    title: { fr: 'Ce que l’image embarque sans le dire', en: 'What the image carries without saying so' },
+    title: { fr: 'Ce que l’image contient vraiment', en: 'What the image really contains' },
     text: {
-      fr: 'Un outil contrôle ce que contient chaque couche, et les réglages de l’image. La plupart des failles viennent du système de base, avec ses outils de fabrication dont le programme ne se sert pas. Et le programme tourne en administrateur.',
-      en: 'A tool checks what each layer contains, and the image settings. Most flaws come from the base system, with build tools the program never uses. And the program runs as administrator.',
+      fr: 'Un outil contrôle le contenu de chaque couche et les réglages de l’image. La plupart des failles viennent du système de base et de ses outils de fabrication, dont le programme ne se sert pas. Le contrôle signale aussi que le programme tourne en administrateur.',
+      en: 'A tool checks the content of each layer and the image settings. Most flaws come from the base system and its build tools, which the program never uses. The check also reports that the program runs as administrator.',
     },
     keyIdea: {
-      fr: 'Tout ce qui est dans l’image peut être attaqué, même ce que votre application n’utilise jamais.',
-      en: 'Everything inside the image can be attacked, even what your app never uses.',
+      fr: 'Un attaquant peut viser tout ce qui est dans l’image, y compris ce que votre application n’utilise pas.',
+      en: 'An attacker can target anything inside the image, including what your app does not use.',
     },
     kind: 'concept',
   },
   {
     short: { fr: 'Alléger', en: 'Slim down' },
-    title: { fr: 'Fabriquer dans un atelier, livrer le résultat', en: 'Build in a workshop, ship the result' },
+    title: { fr: 'Fabriquer à part et livrer seulement le résultat', en: 'Build separately and ship only the result' },
     text: {
       fr: 'Passez à la fabrication en deux temps : le programme est fabriqué dans un atelier complet, puis on ne copie que le résultat dans une petite image, avec des droits limités. Comparez le poids, le contrôle et les droits.',
       en: 'Switch to a two-step build: the program is made in a fully equipped workshop, then only the result is copied into a small image, with limited rights. Compare the weight, the check and the rights.',
@@ -389,8 +389,8 @@ export const text = {
     en: 'The file is gone from the container, but layer 3 still holds it.',
   },
   ignoreNote: {
-    fr: 'Le fichier n’est jamais entré dans l’image : il n’est dans aucune couche.',
-    en: 'The file never entered the image: it is in no layer at all.',
+    fr: 'Le fichier a été exclu de la copie, il n’est donc dans aucune couche.',
+    en: 'The file was left out of the copy, so it is not in any layer.',
   },
   leakNote: {
     fr: 'Le fichier des mots de passe est dans la couche 3. Il suffit d’ouvrir l’image pour le lire.',
@@ -424,8 +424,8 @@ export const text = {
   huntHint: { fr: 'Cliquez les couches qui posent un problème.', en: 'Click the layers that have a problem.' },
   fine: { fr: 'Rien d’anormal dans cette couche.', en: 'Nothing wrong with this layer.' },
   solved: {
-    fr: 'Les trois problèmes sont trouvés : version qui change toute seule, clé écrite dans l’image, droits d’administrateur.',
-    en: 'All three problems found: a version that changes by itself, a key written in the image, administrator rights.',
+    fr: 'Vous avez trouvé les trois problèmes : une version qui change toute seule, une clé écrite dans l’image et des droits d’administrateur.',
+    en: 'You found all three problems: a version that changes by itself, a key written in the image and administrator rights.',
   },
   reflexes: { fr: 'Les bons réflexes', en: 'Good habits' },
   reflexList: {

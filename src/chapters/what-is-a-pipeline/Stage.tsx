@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Gate } from '../../components/metro/Gate'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
-import { stacks, type LogLine, type StationKey } from '../../data/stacks'
+import { InfoCard } from '../../components/ui/InfoCard'
+import type { StationKey } from '../../data/stations'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import { CHALLENGE, PLAYGROUND, questions, stationOfStep, stations, text } from './content'
@@ -38,7 +38,6 @@ const freshChallenge: ChallengeState = { q: 0, picked: null, solved: false }
 export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g = compact ? NARROW : WIDE
-  const stack = useStack()
   const motion = useTrackMotion()
 
   const station = stationOfStep(stepIndex)
@@ -50,14 +49,12 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
   const [reached, setReached] = useState(-1)
   const [arrived, setArrived] = useState(false)
   const [sim, setSim] = useState<Sim>('idle')
-  const [simLog, setSimLog] = useState<LogLine[]>([])
   const [breakTest, setBreakTest] = useState(false)
   const [challenge, setChallenge] = useState<ChallengeState>(freshChallenge)
 
   const reachedRef = useRef(-1)
   const runId = useRef(0)
   const lastReplay = useRef(replayToken)
-  const logBox = useRef<HTMLDivElement>(null)
 
   // Reset per-step state when the step, a replay or the geometry changes (derived during render).
   const scene = `${stepIndex}/${replayToken}/${compact}`
@@ -66,7 +63,6 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
     setPrevScene(scene)
     setArrived(false)
     setSim('idle')
-    setSimLog([])
     setChallenge(freshChallenge)
   }
 
@@ -103,29 +99,14 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
     else motion.resume()
   }, [paused, motion])
 
-  useEffect(() => {
-    const el = logBox.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [simLog, arrived, stepIndex, stack])
-
   const run = async () => {
     const id = ++runId.current
-    const s = stacks[stack]
     motion.set(0)
     setSim('running')
-    setSimLog([])
     for (let i = 0; i < stations.length; i++) {
       const st = stations[i]
       if (!(await motion.goTo(dist(i))) || id !== runId.current) return
-      const failing = breakTest && st.key === 'test'
-      const r = s.runs[st.key]
-      setSimLog((log) => [
-        ...log,
-        { text: `▶ ${st.name[lang]}`, tone: 'muted' },
-        ...r.commands.map((c): LogLine => ({ text: `$ ${c}`, tone: 'cmd' })),
-        ...(failing ? s.testFailure : r.output),
-      ])
-      if (failing) {
+      if (breakTest && st.key === 'test') {
         setSim('blocked')
         return
       }
@@ -176,7 +157,6 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
     (isPlayground && sim === 'blocked') || (answeredRight && q.tone === 'block') ? 'block' : 'line'
   const live = !isChallenge && reached > LAST
 
-  const s = stacks[stack]
   const statusChip =
     sim === 'running'
       ? { tone: 'warn', label: text.statusRunning[lang] }
@@ -186,8 +166,76 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
           ? { tone: 'block', label: text.statusFailed[lang] }
           : null
 
+  let cards: ReactNode
+  if (isPlayground) {
+    cards = (
+      <InfoCard
+        title={text.report[lang]}
+        chip={statusChip ? <span className={`chip chip-${statusChip.tone}`}>{statusChip.label}</span> : undefined}
+      >
+        {sim === 'idle' ? (
+          <p className="info-note">{text.idle[lang]}</p>
+        ) : (
+          <ol className="plain-steps is-row">
+            {stations.map((st, i) => {
+              const failed = sim === 'blocked' && st.key === 'test'
+              return (
+                <li key={st.key} className={failed ? 'is-missed' : i <= reached ? 'is-done' : undefined}>
+                  {st.name[lang]}
+                </li>
+              )
+            })}
+          </ol>
+        )}
+        {sim === 'blocked' && (
+          <>
+            <p className="verdict block">{text.failDetail[lang]}</p>
+            <p className="info-note">{text.blocked[lang]}</p>
+          </>
+        )}
+        {sim === 'passed' && <p className="verdict pass">{text.passed[lang]}</p>}
+      </InfoCard>
+    )
+  } else if (station) {
+    cards = (
+      <InfoCard
+        title={station.name[lang]}
+        chip={
+          arrived ? (
+            <span className="chip chip-pass">
+              {text.statusPassed[lang]} · {station.seconds} s
+            </span>
+          ) : (
+            <span className="chip chip-warn">{text.statusRunning[lang]}</span>
+          )
+        }
+      >
+        <ol className="plain-steps">
+          {station.actions.map((a) => (
+            <li key={a.en} className={arrived ? 'is-done' : undefined}>
+              {a[lang]}
+            </li>
+          ))}
+        </ol>
+      </InfoCard>
+    )
+  } else {
+    cards = (
+      <InfoCard title={text.change[lang]}>
+        <dl className="fact-list">
+          <dt>{text.what[lang]}</dt>
+          <dd>{text.commit[lang]}</dd>
+          <dt>{text.newVersion[lang]}</dt>
+          <dd>v1.4.2</dd>
+          <dt>{text.inProd[lang]}</dt>
+          <dd>v1.4.1</dd>
+        </dl>
+      </InfoCard>
+    )
+  }
+
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       {isPlayground && (
         <div className="stage-actions">
           <button className={`btn primary${sim === 'idle' ? ' is-cta' : ''}`} onClick={run} disabled={sim === 'running'}>
@@ -203,7 +251,6 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
               onChange={(e) => {
                 setBreakTest(e.target.checked)
                 setSim('idle')
-                setSimLog([])
                 motion.goTo(0)
               }}
             />
@@ -271,7 +318,7 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
           />
         ))}
 
-        <Train bindRef={motion.bindTrain} label="a1b2c3d" color={COLOR} tone={trainTone} scale={g.scale} />
+        <Train bindRef={motion.bindTrain} label="v1.4.2" color={COLOR} tone={trainTone} scale={g.scale} />
       </svg>
 
       {isChallenge ? (
@@ -281,15 +328,6 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
               <p className="verdict pass">
                 <Icon name="check" /> {text.solved[lang]}
               </p>
-              <button
-                className="btn"
-                onClick={() => {
-                  setChallenge(freshChallenge)
-                  motion.goTo(0)
-                }}
-              >
-                {text.restart[lang]}
-              </button>
             </div>
           ) : (
             <div className="challenge-body">
@@ -313,62 +351,7 @@ export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected,
           )}
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="terminal" size={16} />
-            <span>
-              runner<span className="console-os"> · ubuntu-latest</span> · {s.runtime}
-            </span>
-            {statusChip && <span className={`chip chip-${statusChip.tone}`}>{statusChip.label}</span>}
-          </div>
-          <div className="console-body" ref={logBox} role="log" aria-live="polite">
-            {isPlayground ? (
-              <pre key="sim">
-                {simLog.length === 0 && <span className="log-muted">{text.idle[lang]}</span>}
-                {simLog.map((line, i) => (
-                  <span key={i} className={`log-line log-${line.tone ?? 'muted'}`}>
-                    {line.text}
-                    {'\n'}
-                  </span>
-                ))}
-                {sim === 'passed' && <span className="log-line log-ok">{text.passed[lang]}</span>}
-                {sim === 'blocked' && <span className="log-line log-fail">{text.blocked[lang]}</span>}
-              </pre>
-            ) : (
-              <pre key={`${stepIndex}-${stack}-${arrived}`}>
-                {!station && (
-                  <>
-                    <span className="log-line log-cmd">$ git log -1 --oneline{'\n'}</span>
-                    <span className="log-line log-ok">a1b2c3d {text.commit[lang]}</span>
-                  </>
-                )}
-                {station && !arrived && (
-                  <span className="log-line log-muted">
-                    … {text.enRoute[lang]} {station.name[lang]}
-                  </span>
-                )}
-                {station &&
-                  arrived && [
-                    ...s.runs[station.key].commands.map((c) => (
-                      <span key={c} className="log-line log-cmd">
-                        $ {c}
-                        {'\n'}
-                      </span>
-                    )),
-                    ...s.runs[station.key].output.map((line, i) => (
-                      <span key={`o${i}`} className={`log-line log-${line.tone ?? 'muted'}`}>
-                        {line.text}
-                        {'\n'}
-                      </span>
-                    )),
-                    <span key="done" className="log-line log-muted">
-                      {station.name[lang]} · {text.doneIn[lang]} {s.runs[station.key].seconds}s
-                    </span>,
-                  ]}
-              </pre>
-            )}
-          </div>
-        </div>
+        <div className="card-panes">{cards}</div>
       )}
     </div>
   )

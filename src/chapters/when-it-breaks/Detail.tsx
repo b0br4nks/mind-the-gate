@@ -1,14 +1,12 @@
-import { useStack } from '../../lib/prefs'
+import { PlainNotes } from '../../components/ui/PlainNotes'
 import { stations } from '../what-is-a-pipeline/content'
 import type { DetailProps } from '../types'
-import { text } from './content'
-import { breakStacks } from './stacks'
+import { ask, failingReport, text } from './content'
 
-/** Inspect pattern for chapter 1.5: what each station printed in the failing run, and the method. */
+/** Inspect pattern for chapter 1.5: what the report says about each station, and the method. */
 export function WhenItBreaksDetail({ lang, selected }: DetailProps) {
-  const stack = useStack()
   const station = stations.find((s) => s.key === selected) ?? null
-  const lines = station ? breakStacks[stack].failing.filter((e) => e.station === station.key) : []
+  const lines = station ? failingReport.filter((e) => e.station === station.key) : []
 
   return (
     <div className="detail">
@@ -22,14 +20,13 @@ export function WhenItBreaksDetail({ lang, selected }: DetailProps) {
           <section className="detail-section">
             <h4 className="detail-label">{text.linesInRun[lang]}</h4>
             {lines.length ? (
-              <pre className="code">
-                {lines.map((e, i) => (
-                  <span key={i} className={`log-${e.tone ?? 'muted'}`}>
-                    {e.text}
-                    {'\n'}
-                  </span>
+              <ul className="detail-list">
+                {lines.map((e) => (
+                  <li key={e.text.en} className={e.tone === 'fail' ? 'is-block' : undefined}>
+                    {e.text[lang].trim()}
+                  </li>
                 ))}
-              </pre>
+              </ul>
             ) : (
               <p className="detail-note">{text.notReached[lang]}</p>
             )}
@@ -40,12 +37,13 @@ export function WhenItBreaksDetail({ lang, selected }: DetailProps) {
       )}
       <section className="detail-section">
         <h4 className="detail-label">{text.method[lang]}</h4>
-        <ol className="runbook">
-          {text.methodSteps[lang].split('|').map((s) => (
-            <li key={s}>{s}</li>
+        <ol className="detail-list">
+          {text.methodSteps.map((s) => (
+            <li key={s.en}>{s[lang]}</li>
           ))}
         </ol>
       </section>
+      <PlainNotes lang={lang} why={text.whyText} ask={ask} />
     </div>
   )
 }

@@ -1,34 +1,30 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
-import { Tabs } from '../../components/ui/Tabs'
-import { ciLabel, pipelineFile, pipelineFileName, stacks, type StationKey } from '../../data/stacks'
-import { t } from '../../i18n/strings'
+import { InfoCard } from '../../components/ui/InfoCard'
+import type { StationKey } from '../../data/stations'
 import { prefersReducedMotion, useCompact } from '../../lib/media'
-import { CI_SYSTEMS, ciStore, useCi, useStack } from '../../lib/prefs'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
-import { explain, keyOf, lineQuestions, stationName, STATIONS, STEP, stepFocus, text } from './content'
+import { lineQuestions, recipe, stationName, STATIONS, STEP, stepFocus, text } from './content'
 
 const COLOR = 'var(--line-1)'
-const ciOptions = CI_SYSTEMS.map((id) => ({ value: id, label: ciLabel[id] }))
 
-/** The small line next to the file: vertical on desktop, horizontal on phones. */
+/** The small line next to the recipe: vertical on desktop, horizontal on phones. */
 const VERTICAL = { w: 190, h: 330, along: [40, 105, 170, 235, 300], cross: 40, start: 14, end: 316 }
 const HORIZONTAL = { w: 520, h: 92, along: [50, 155, 260, 365, 470], cross: 30, start: 20, end: 500 }
 
-const YAML_KEY = /^(\s*(?:- )?)([A-Za-z_$][\w.-]*)(:)(.*)$/
-function yaml(line: string): ReactNode {
-  const m = YAML_KEY.exec(line)
+/** "Key: value" with the key in bold, as a reader scans a form. */
+function keyValue(line: string): ReactNode {
+  const m = /^([^:]+?)(\s?:)(.*)$/.exec(line)
   if (!m) return line
   return (
     <>
-      {m[1]}
-      <span className="tok-key">{m[2]}</span>
-      {m[3]}
-      <span className="tok-value">{m[4]}</span>
+      <span className="tok-key">{m[1]}</span>
+      {m[2]}
+      <span className="tok-value">{m[3]}</span>
     </>
   )
 }
@@ -43,17 +39,15 @@ const freshQuiz: Quiz = { q: 0, picked: null, solved: false }
 export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const geo = compact ? HORIZONTAL : VERTICAL
-  const stack = useStack()
-  const ci = useCi()
-  const lines = useMemo(() => pipelineFile(stack, ci), [stack, ci])
+  const lines = recipe
   const motion = useTrackMotion()
 
-  const [rawActive, setActive] = useState<number | null>(null)
+  const [active, setActive] = useState<number | null>(null)
   const [quiz, setQuiz] = useState<Quiz>(freshQuiz)
   const listRef = useRef<HTMLDivElement>(null)
 
   const isChallenge = stepIndex === STEP.challenge
-  const scene = `${stepIndex}/${replayToken}/${stack}/${ci}`
+  const scene = `${stepIndex}/${replayToken}`
   const [prevScene, setPrevScene] = useState(scene)
   if (prevScene !== scene) {
     setPrevScene(scene)
@@ -61,10 +55,7 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
     setQuiz(freshQuiz)
   }
 
-  // Indexes from a previous file (other syntax or stack) are dropped until the reset above lands.
-  const active = prevScene === scene && rawActive !== null && rawActive < lines.length ? rawActive : null
-  const picked = prevScene === scene && quiz.picked !== null && quiz.picked < lines.length ? quiz.picked : null
-
+  const isBlank = (i: number) => !lines[i].text.en
   const clicked = STATIONS.includes(inspected as StationKey) ? (inspected as StationKey) : null
   const focus = lines.map((l) => stepFocus(stepIndex, l))
   const firstFocus = focus.indexOf(true)
@@ -96,7 +87,7 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
     motion.goTo(target, { duration: 450, complete: target > 0 && (litIndex < 0 || litIndex === STATIONS.length - 1) })
   }, [motion, target, compact, litIndex])
 
-  // Each step opens the file on the lines it talks about (or at the top).
+  // Each step opens the recipe on the lines it talks about (or at the top).
   useEffect(() => {
     const box = listRef.current
     if (!box) return
@@ -104,7 +95,7 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
     box.scrollTo({ top: el ? Math.max(el.offsetTop - 12, 0) : 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }, [scene, firstFocus])
 
-  // Keep the active line in view when walking the file with the keyboard.
+  // Keep the active line in view when walking the recipe with the keyboard.
   useEffect(() => {
     if (active === null) return
     listRef.current?.querySelector<HTMLElement>(`[data-line="${active}"]`)?.scrollIntoView({ block: 'nearest' })
@@ -116,7 +107,7 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
     listRef.current
       ?.querySelector<HTMLElement>(`[data-station="${clicked}"]`)
       ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [clicked, lines])
+  }, [clicked])
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
@@ -125,18 +116,17 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
     const step = e.key === 'ArrowDown' ? 1 : -1
     let i = active ?? (step > 0 ? -1 : lines.length)
     do i += step
-    while (i >= 0 && i < lines.length && !lines[i].text.trim())
+    while (i >= 0 && i < lines.length && isBlank(i))
     if (i >= 0 && i < lines.length) setActive(i)
   }
 
   const question = lineQuestions[quiz.q]
-  const testCommand = stacks[stack].runs.test.commands[0]
-  const isRight = (i: number) => question.match(lines[i], ci, testCommand)
-  const pickedRight = picked !== null && isRight(picked)
+  const picked = quiz.picked
+  const pickedRight = picked !== null && lines[picked].answers === quiz.q
 
   const clickLine = (i: number) => {
     if (isChallenge) {
-      if (quiz.solved || pickedRight || !lines[i].text.trim()) return
+      if (quiz.solved || pickedRight || isBlank(i)) return
       setQuiz({ ...quiz, picked: i })
       return
     }
@@ -153,23 +143,20 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
   const stateOf = (i: number): StationState =>
     i === litIndex ? 'current' : stepIndex === STEP.overview && litIndex < 0 ? 'reached' : i < litIndex ? 'reached' : 'idle'
 
-  const explanation = shown !== null ? explain(lines[shown].text, ci) : null
-  const path = compact
-    ? `M ${geo.start} ${geo.cross} H ${geo.end}`
-    : `M ${geo.cross} ${geo.start} V ${geo.end}`
+  const path = compact ? `M ${geo.start} ${geo.cross} H ${geo.end}` : `M ${geo.cross} ${geo.start} V ${geo.end}`
   const isFirst = lines.map((l, i) => !!l.station && lines.findIndex((x) => x.station === l.station) === i)
+  const explanation = shown !== null ? lines[shown].explain : undefined
 
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       <div className="file-stage">
-        <div className="file-pane">
+        <div className="file-pane is-plain">
           <div className="file-pane-head">
-            <span className="file-pane-name">{pipelineFileName[ci]}</span>
-            <Tabs label={t('ciSyntax', lang)} value={ci} options={ciOptions} onChange={ciStore.set} />
+            <span className="file-pane-name">{text.recipeName[lang]}</span>
           </div>
           <div
             ref={listRef}
-            className={`file-lines${isChallenge ? ' is-quiz' : ''}`}
+            className={`file-lines is-plain${isChallenge ? ' is-quiz' : ''}`}
             role="listbox"
             tabIndex={0}
             aria-label={text.fileLabel[lang]}
@@ -183,7 +170,7 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
                   ? pickedRight
                     ? ' is-right'
                     : ' is-wrong'
-                  : isChallenge && !quiz.solved && !pickedRight && line.text.trim()
+                  : isChallenge && !quiz.solved && !pickedRight && !isBlank(i)
                     ? ' is-target'
                     : ''
               return (
@@ -195,13 +182,15 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
                   data-line={i}
                   data-station={isFirst[i] ? line.station : undefined}
                   className={`file-line${highlight(i) ? ' hl' : ''}${active === i ? ' is-active' : ''}${quizState}`}
-                  onMouseEnter={() => !isChallenge && line.text.trim() && setActive(i)}
+                  onMouseEnter={() => !isChallenge && !isBlank(i) && setActive(i)}
                   onClick={() => clickLine(i)}
                 >
                   <span className="file-gutter" aria-hidden="true">
                     {i + 1}
                   </span>
-                  <span className="file-text">{yaml(line.text) || ' '}</span>
+                  <span className="file-text" style={{ paddingLeft: `${(line.indent ?? 0) * 22}px` }}>
+                    {isBlank(i) ? ' ' : keyValue(line.text[lang])}
+                  </span>
                 </div>
               )
             })}
@@ -256,9 +245,6 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
               <p className="verdict pass">
                 <Icon name="check" /> {text.solved[lang]}
               </p>
-              <button className="btn" onClick={() => setQuiz(freshQuiz)}>
-                {text.restart[lang]}
-              </button>
             </div>
           ) : (
             <div className="challenge-body">
@@ -269,9 +255,7 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
               {!pickedRight && <Ask>{text.clickLine[lang]}</Ask>}
               {picked !== null && (
                 <p className={`verdict ${pickedRight ? 'pass' : 'block'}`}>
-                  {pickedRight
-                    ? `${text.right[lang]} ${question.explain[lang]}`
-                    : `${text.wrong[lang]} ${question.hint[lang]}`}
+                  {pickedRight ? `${text.right[lang]} ${question.explain[lang]}` : `${text.wrong[lang]} ${question.hint[lang]}`}
                 </p>
               )}
               {pickedRight && (
@@ -284,27 +268,15 @@ export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspe
           )}
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="steps" size={16} />
-            {shown !== null ? (
-              <span>
-                {text.line[lang]} {shown + 1} · <strong className="line-key">{keyOf(lines[shown].text, ci)}</strong>
-              </span>
-            ) : (
-              <span>{pipelineFileName[ci]}</span>
-            )}
-            {lit && <span className="chip chip-line">{stationName[lit][lang]}</span>}
-          </div>
-          <div className="console-body" aria-live="polite">
-            <p className="explain" key={`${shown}-${ci}`}>
-              {shown === null
-                ? text.hover[lang]
-                : explanation
-                  ? explanation[lang]
-                  : text.blank[lang]}
+        <div className="card-panes">
+          <InfoCard
+            title={shown !== null ? `${text.line[lang]} ${shown + 1}` : text.recipeName[lang]}
+            chip={lit ? <span className="chip chip-line">{stationName[lit][lang]}</span> : undefined}
+          >
+            <p aria-live="polite" key={shown ?? -1}>
+              {shown === null ? text.hover[lang] : explanation ? explanation[lang] : text.blank[lang]}
             </p>
-          </div>
+          </InfoCard>
         </div>
       )}
     </div>

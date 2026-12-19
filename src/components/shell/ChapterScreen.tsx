@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import { chapters } from '../../chapters/registry'
 import type { ChapterDef } from '../../chapters/types'
-import { stacks } from '../../data/stacks'
 import { lineVars, type Chapter, type MetroLine } from '../../data/network'
 import { t, type Lang } from '../../i18n/strings'
 import { useCompact } from '../../lib/media'
-import { STACKS, stackStore, useStack } from '../../lib/prefs'
 import { markDone, markSeen, useProgress } from '../../lib/progress'
 import { navigate } from '../../lib/router'
 import { Icon } from '../ui/Icon'
@@ -14,8 +12,6 @@ import { StepCard } from './StepCard'
 import { StepTimeline } from './StepTimeline'
 
 type PanelTab = 'step' | 'detail' | 'objectives'
-
-const stackOptions = STACKS.map((id) => ({ value: id, label: stacks[id].label }))
 
 interface Props {
   lang: Lang
@@ -63,7 +59,6 @@ function ChapterHead({ lang, line, chapter, def }: { lang: Lang; line: MetroLine
 
 function ChapterPlayer({ lang, line, chapter, def, step }: Props & { def: ChapterDef }) {
   const compact = useCompact()
-  const stack = useStack()
   const progress = useProgress()
   const index = Math.min(Math.max(step, 1), def.steps.length) - 1
 
@@ -129,8 +124,6 @@ function ChapterPlayer({ lang, line, chapter, def, step }: Props & { def: Chapte
         <ChapterHead lang={lang} line={line} chapter={chapter} def={def} />
         <section className="stage-card">
           <div className="stage-toolbar">
-            <span className="toolbar-label">{t('project', lang)}</span>
-            <Tabs label={t('project', lang)} value={stack} options={stackOptions} onChange={stackStore.set} />
             <div className="toolbar-spacer" />
             <button className="btn btn-ghost" onClick={replay} title="R">
               <Icon name="replay" size={16} />

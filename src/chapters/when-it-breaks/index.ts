@@ -6,8 +6,8 @@ import { WhenItBreaksStage } from './Stage'
 export const whenItBreaks: ChapterDef = {
   id: '1-5',
   summary: {
-    fr: 'Un test échoue : lisez le log, remontez au code, réparez la cause et relancez.',
-    en: 'A test fails: read the log, trace it to the code, fix the cause and re-run.',
+    fr: 'Un test échoue : lisez le rapport, comparez la règle et le programme, réparez la cause et relancez.',
+    en: 'A test fails: read the report, compare the rule and the program, fix the cause and re-run.',
   },
   minutes: 8,
   steps,

@@ -5,7 +5,6 @@ import type { ChapterStep, Objective } from '../types'
 export type Mode = 'ci' | 'delivery' | 'deployment'
 export const MODES: Mode[] = ['ci', 'delivery', 'deployment']
 
-
 export type CdStationKey = 'commit' | 'build' | 'test' | 'artifact' | 'staging' | 'prod'
 
 export interface CdStation {
@@ -13,62 +12,70 @@ export interface CdStation {
   name: Localized
   role: Localized
   detail: Localized
+  /** Typical duration in the pipeline, in seconds (an example). */
+  seconds: number
 }
 
 export const stations: CdStation[] = [
   {
     key: 'commit',
-    name: { fr: 'Commit', en: 'Commit' },
-    role: { fr: 'git push', en: 'git push' },
+    name: { fr: 'Changement', en: 'Change' },
+    role: { fr: 'enregistrer', en: 'save' },
     detail: {
-      fr: 'Le développeur pousse son travail sur la branche principale. Dans les trois pratiques, c’est ce push qui démarre tout.',
-      en: 'The developer pushes their work to the main branch. In all three practices, this push starts everything.',
+      fr: 'Le développeur enregistre son travail dans la version commune. Dans les trois pratiques, c’est ce geste qui démarre tout.',
+      en: 'The developer saves their work into the shared version. In all three practices, this gesture starts everything.',
     },
+    seconds: 1,
   },
   {
     key: 'build',
-    name: { fr: 'Build', en: 'Build' },
-    role: { fr: 'construire', en: 'build' },
+    name: { fr: 'Construction', en: 'Build' },
+    role: { fr: 'assembler', en: 'assemble' },
     detail: {
-      fr: 'Toujours automatique, quelle que soit la pratique. Un build à la main n’est pas de la CI.',
-      en: 'Always automatic, whatever the practice. A build done by hand is not CI.',
+      fr: 'Toujours automatique, quelle que soit la pratique. Une construction faite à la main n’est pas de l’intégration continue.',
+      en: 'Always automatic, whatever the practice. A build done by hand is not continuous integration.',
     },
+    seconds: 42,
   },
   {
     key: 'test',
     name: { fr: 'Tests', en: 'Tests' },
     role: { fr: 'vérifier', en: 'verify' },
     detail: {
-      fr: 'Le cœur de la CI : chaque commit est testé dès qu’il arrive. Un échec ici bloque la rame dans les trois pratiques.',
-      en: 'The heart of CI: every commit is tested as soon as it lands. A failure here stops the train in all three practices.',
+      fr: 'Le cœur de l’intégration continue : chaque changement est vérifié dès qu’il arrive. Un échec ici bloque la rame dans les trois pratiques.',
+      en: 'The heart of continuous integration: every change is checked as soon as it lands. A failure here stops the train in all three practices.',
     },
+    seconds: 18,
   },
   {
     key: 'artifact',
-    name: { fr: 'Artefact', en: 'Artifact' },
+    name: { fr: 'Paquet', en: 'Package' },
     role: { fr: 'emballer', en: 'package' },
     detail: {
-      fr: 'En CI seule, l’emballage se fait souvent au moment de la release, à la main. Dès la livraison continue, chaque commit vert produit un artefact prêt à partir.',
-      en: 'With CI alone, packaging often happens at release time, by hand. From continuous delivery on, every green commit produces an artifact ready to ship.',
+      fr: 'En intégration continue seule, l’emballage se fait souvent au moment de la sortie, à la main. Dès la livraison continue, chaque changement vert produit un paquet prêt à partir.',
+      en: 'With continuous integration alone, packaging often happens at release time, by hand. From continuous delivery on, every green change produces a package ready to ship.',
     },
+    seconds: 6,
   },
   {
     key: 'staging',
-    name: { fr: 'Staging', en: 'Staging' },
+    name: { fr: 'Préproduction', en: 'Staging' },
     role: { fr: 'répétition', en: 'rehearsal' },
     detail: {
-      fr: 'Une copie de la prod où l’on vérifie la version dans des conditions réelles, avant les utilisateurs.',
-      en: 'A copy of production where the version is checked in real conditions, before users see it.',
+      fr: 'Une copie de la production où l’on vérifie la version dans des conditions réelles, avant les clients.',
+      en: 'A copy of production where the version is checked in real conditions, before customers see it.',
     },
+    seconds: 20,
   },
   {
     key: 'prod',
-    name: { fr: 'Prod', en: 'Prod' },
-    role: { fr: 'utilisateurs', en: 'users' },
+    name: { fr: 'Production', en: 'Production' },
+    role: { fr: 'clients', en: 'customers' },
     detail: {
       fr: 'La dernière station. C’est ici que les trois pratiques diffèrent : qui décide d’y envoyer la version.',
       en: 'The last stop. This is where the three practices differ: who decides to send the release here.',
     },
+    seconds: 25,
   },
 ]
 
@@ -94,10 +101,33 @@ export const modeShort: Record<Mode, Localized> = {
   deployment: { fr: 'Déploiement', en: 'Deployment' },
 }
 
+/** One line per practice: what the pipeline does alone, and what is left to a human. */
+export const modeLine: Record<Mode, Localized> = {
+  ci: { fr: 'construit et teste, la livraison reste à la main', en: 'builds and tests, shipping stays manual' },
+  delivery: { fr: 'prépare tout, un humain donne le feu vert', en: 'prepares everything, a human gives the go' },
+  deployment: { fr: 'tout part seul jusqu’aux clients', en: 'everything goes to customers on its own' },
+}
+
 export const leadTime: Record<Mode, Localized> = {
   ci: { fr: 'jours ou semaines', en: 'days or weeks' },
-  delivery: { fr: 'minutes, plus l’attente du clic', en: 'minutes, plus the wait for the click' },
+  delivery: { fr: 'minutes, plus l’attente du feu vert', en: 'minutes, plus the wait for the go' },
   deployment: { fr: 'quelques minutes', en: 'a few minutes' },
+}
+
+/** Where the train stops on its own, per practice. */
+export const waitLine: Record<Mode, Localized> = {
+  ci: {
+    fr: 'Les tests sont verts. Emballer et livrer se fera à la main, à la prochaine sortie.',
+    en: 'The tests are green. Packaging and shipping will be done by hand, at the next release.',
+  },
+  delivery: {
+    fr: 'Tout est prêt en préproduction. La version attend un feu vert humain.',
+    en: 'Everything is ready in staging. The release is waiting for a human go.',
+  },
+  deployment: {
+    fr: 'Aucun humain dans la boucle : les tests ont décidé.',
+    en: 'No human in the loop: the tests decided.',
+  },
 }
 
 export const STEP = { intro: 0, ci: 1, delivery: 2, deployment: 3, challenge: 4 } as const
@@ -127,12 +157,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'CI', en: 'CI' },
     title: { fr: 'Intégration continue (CI)', en: 'Continuous integration (CI)' },
     text: {
-      fr: 'Chacun intègre son travail dans la branche principale plusieurs fois par jour. À chaque push, le pipeline construit et teste. La mise en prod reste un travail à part, fait à la main plus tard.',
-      en: 'Everyone merges their work into the main branch several times a day. On every push, the pipeline builds and tests. Shipping to production stays a separate job, done by hand later.',
+      fr: 'Chacun intègre son travail dans la version commune plusieurs fois par jour. À chaque changement, le pipeline construit et teste. La mise en production reste un travail à part, fait à la main plus tard.',
+      en: 'Everyone merges their work into the shared version several times a day. On every change, the pipeline builds and tests. Shipping to production stays a separate job, done by hand later.',
     },
     keyIdea: {
-      fr: 'CI : chaque commit est construit et testé automatiquement. La livraison, elle, reste manuelle.',
-      en: 'CI: every commit is built and tested automatically. Shipping is still manual.',
+      fr: 'Intégration continue : chaque changement est construit et testé automatiquement. La livraison, elle, reste manuelle.',
+      en: 'Continuous integration: every change is built and tested automatically. Shipping is still manual.',
     },
     kind: 'concept',
   },
@@ -140,8 +170,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Livraison', en: 'Delivery' },
     title: { fr: 'Livraison continue', en: 'Continuous delivery' },
     text: {
-      fr: 'Le pipeline va plus loin : il emballe l’artefact et le déploie en staging, une copie de la prod. La version peut partir à tout moment, il ne manque qu’un clic. Cliquez sur Approuver.',
-      en: 'The pipeline goes further: it packages the artifact and deploys it to staging, a copy of production. The version can ship at any moment, all it needs is a click. Click Approve.',
+      fr: 'Le pipeline va plus loin : il emballe le paquet et l’installe en préproduction, une copie de la production. La version peut partir à tout moment, il ne manque qu’un clic. Cliquez sur Approuver.',
+      en: 'The pipeline goes further: it packages the release and installs it in staging, a copy of production. The version can ship at any moment, all it needs is a click. Click Approve.',
     },
     keyIdea: {
       fr: 'Livraison continue : toujours prêt à livrer, mais un humain choisit le moment.',
@@ -153,12 +183,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Déploiement', en: 'Deployment' },
     title: { fr: 'Déploiement continu', en: 'Continuous deployment' },
     text: {
-      fr: 'Plus de clic : chaque commit qui passe tous les tests part en prod tout seul. Il faut des tests solides et un retour arrière rapide, car personne ne regarde avant les utilisateurs.',
-      en: 'No more click: every commit that passes all the tests goes to production by itself. It takes solid tests and a fast rollback, because nobody looks before users do.',
+      fr: 'Plus de clic : chaque changement qui passe tous les tests part en production tout seul. Il faut des tests solides et un retour arrière rapide, car personne ne regarde avant les clients.',
+      en: 'No more click: every change that passes all the tests goes to production by itself. It takes solid tests and a fast rollback, because nobody looks before customers do.',
     },
     keyIdea: {
-      fr: 'Déploiement continu : les tests sont le seul portique avant les utilisateurs.',
-      en: 'Continuous deployment: the tests are the only gate before users.',
+      fr: 'Déploiement continu : les tests sont le seul portique avant les clients.',
+      en: 'Continuous deployment: the tests are the only gate before customers.',
     },
     kind: 'concept',
   },
@@ -180,17 +210,17 @@ export const objectives: Objective[] = [
   },
   {
     text: {
+      fr: 'Où placer l’approbation humaine, et ce qu’elle coûte en délai',
+      en: 'Where to put human approval, and what it costs in delay',
+    },
+    step: STEP.delivery,
+  },
+  {
+    text: {
       fr: 'La différence entre livraison continue et déploiement continu',
       en: 'The difference between continuous delivery and continuous deployment',
     },
     step: STEP.deployment,
-  },
-  {
-    text: {
-      fr: 'Où placer l’approbation humaine, et comment l’écrire en GitHub Actions et GitLab CI',
-      en: 'Where to put human approval, and how to write it in GitHub Actions and GitLab CI',
-    },
-    step: STEP.delivery,
   },
   {
     text: { fr: 'Choisir la pratique qui convient à une équipe', en: 'Pick the practice that fits a team' },
@@ -207,22 +237,22 @@ export interface Team {
 export const teams: Team[] = [
   {
     who: {
-      fr: 'Une banque : elle peut livrer n’importe quel jour, mais un responsable valide chaque mise en prod.',
+      fr: 'Une banque : elle peut livrer n’importe quel jour, mais un responsable valide chaque mise en production.',
       en: 'A bank: it can ship any day, but a manager signs off every production release.',
     },
     mode: 'delivery',
   },
   {
     who: {
-      fr: 'Une startup : 30 commits par jour, et chaque commit vert part en prod sans que personne ne clique.',
-      en: 'A startup: 30 commits a day, and every green commit reaches production without anyone clicking.',
+      fr: 'Une startup : 30 changements par jour, et chaque changement vert part en production sans que personne ne clique.',
+      en: 'A startup: 30 changes a day, and every green change reaches production without anyone clicking.',
     },
     mode: 'deployment',
   },
   {
     who: {
-      fr: 'Une équipe produit : chaque commit est construit et testé, mais elle emballe et déploie à la main une fois par mois.',
-      en: 'A product team: every commit is built and tested, but it packages and deploys by hand once a month.',
+      fr: 'Une équipe produit : chaque changement est construit et testé, mais elle emballe et livre à la main une fois par mois.',
+      en: 'A product team: every change is built and tested, but it packages and ships by hand once a month.',
     },
     mode: 'ci',
   },
@@ -231,58 +261,45 @@ export const teams: Team[] = [
 /** What a placement of the human gate means, shown as feedback on every pick. */
 export const placement: Record<Mode, Localized> = {
   ci: {
-    fr: 'Portique après les tests : emballer et déployer se fait à la main. C’est l’intégration continue.',
-    en: 'Gate after the tests: packaging and deploying are done by hand. That is continuous integration.',
+    fr: 'Portique après les tests : emballer et livrer se fait à la main. C’est l’intégration continue.',
+    en: 'Gate after the tests: packaging and shipping are done by hand. That is continuous integration.',
   },
   delivery: {
-    fr: 'Portique avant la prod : tout est prêt, un humain donne le feu vert. C’est la livraison continue.',
+    fr: 'Portique avant la production : tout est prêt, un humain donne le feu vert. C’est la livraison continue.',
     en: 'Gate before production: everything is ready, a human gives the go. That is continuous delivery.',
   },
   deployment: {
-    fr: 'Aucun portique humain : chaque commit vert part en prod. C’est le déploiement continu.',
-    en: 'No human gate: every green commit ships. That is continuous deployment.',
+    fr: 'Aucun portique humain : chaque changement vert part en production. C’est le déploiement continu.',
+    en: 'No human gate: every green change ships. That is continuous deployment.',
   },
 }
 
 export const slotLabel: Record<'ci' | 'delivery', Localized> = {
   ci: { fr: 'Placer l’humain après les tests', en: 'Put the human after the tests' },
-  delivery: { fr: 'Placer l’humain avant la prod', en: 'Put the human before production' },
+  delivery: { fr: 'Placer l’humain avant la production', en: 'Put the human before production' },
 }
 
 export const text = {
-  approve: { fr: 'Approuver la mise en prod', en: 'Approve the release' },
-  release: { fr: 'Faire la release à la main', en: 'Release by hand' },
+  approve: { fr: 'Approuver la mise en production', en: 'Approve the release' },
+  release: { fr: 'Livrer à la main', en: 'Ship by hand' },
   automatic: { fr: 'automatique', en: 'automatic' },
   human: { fr: 'décision humaine', en: 'human decision' },
   question: {
     fr: 'Jusqu’où cette rame ira-t-elle sans humain ?',
     en: 'How far will this train go without a human?',
   },
-  ciWait: {
-    fr: '# main est vert. Emballer et déployer : à la main, à la prochaine release.',
-    en: '# main is green. Packaging and deploying: by hand, at the next release.',
-  },
-  deliveryWait: {
-    fr: '⏸ production : en attente d’approbation',
-    en: '⏸ production: waiting for approval',
-  },
-  approved: { fr: '✓ approuvé', en: '✓ approved' },
-  byHand: { fr: 'vous', en: 'you' },
-  noHuman: {
-    fr: '# aucun humain dans la boucle : les tests ont décidé.',
-    en: '# no human in the loop: the tests decided.',
-  },
+  threePractices: { fr: 'Trois pratiques', en: 'Three practices' },
+  journey: { fr: 'Le trajet', en: 'The journey' },
+  delay: { fr: 'Délai jusqu’aux clients', en: 'Time to customers' },
   live: { fr: 'en ligne', en: 'live' },
-  waited: { fr: 'attente humaine', en: 'human wait' },
-  realLife: { fr: 'en vrai', en: 'in real life' },
-  pipelineTime: { fr: 'pipeline', en: 'pipeline' },
-  leadTime: { fr: 'Commit vers prod', en: 'Commit to prod' },
-  practice: { fr: 'Pratique', en: 'Practice' },
+  waited: { fr: 'Attente humaine', en: 'Human wait' },
+  realLife: { fr: 'En vrai', en: 'In real life' },
+  pipelineTime: { fr: 'Pipeline', en: 'Pipeline' },
   statusWaiting: { fr: 'en attente', en: 'waiting' },
   statusRunning: { fr: 'en cours', en: 'running' },
-  statusLive: { fr: 'en prod', en: 'in prod' },
+  statusLive: { fr: 'en production', en: 'in production' },
   team: { fr: 'Équipe', en: 'Team' },
-  nobody: { fr: 'Aucun humain : tout part seul jusqu’en prod', en: 'No human: everything goes to production on its own' },
+  nobody: { fr: 'Aucun humain : tout part seul jusqu’en production', en: 'No human: everything goes to production on its own' },
   pickSlot: {
     fr: 'Sur la ligne, cliquez l’emplacement où un humain valide.',
     en: 'On the line, click the spot where a human approves.',
@@ -297,7 +314,6 @@ export const text = {
     fr: 'Défi réussi. Ce chapitre est terminé, la station est validée sur le plan.',
     en: 'Challenge solved. This chapter is complete and the station is checked on the map.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
     fr: 'Cliquez une station du schéma pour voir qui la déclenche dans chaque pratique.',
     en: 'Click a station on the diagram to see who triggers it in each practice.',
@@ -306,7 +322,25 @@ export const text = {
   auto: { fr: 'auto', en: 'auto' },
   click: { fr: 'clic', en: 'click' },
   hand: { fr: 'à la main', en: 'by hand' },
-  inTheFile: { fr: 'Dans le fichier de pipeline', en: 'In the pipeline file' },
+  whyText: {
+    fr: 'La pratique choisie fixe le délai entre une idée et sa mise en ligne, et la part de contrôle humain. Plus la décision humaine arrive tôt, plus on attend. Plus elle arrive tard, plus les tests doivent être solides.',
+    en: 'The chosen practice sets the delay between an idea and its release, and how much a human controls. The earlier the human decision, the longer the wait. The later it comes, the more solid the tests must be.',
+  },
 } satisfies Record<string, Localized>
 
 export const whoLabel: Record<Who, Localized> = { auto: text.auto, click: text.click, hand: text.hand }
+
+export const ask: Localized[] = [
+  {
+    fr: 'Qui décide d’une mise en production aujourd’hui, et combien de temps cela prend-il ?',
+    en: 'Who decides on a production release today, and how long does it take?',
+  },
+  {
+    fr: 'Nos tests sont-ils assez solides pour se passer d’un feu vert humain ?',
+    en: 'Are our tests solid enough to do without a human go?',
+  },
+  {
+    fr: 'En cas de problème en production, combien de temps faut-il pour revenir en arrière ?',
+    en: 'If something goes wrong in production, how long does it take to roll back?',
+  },
+]

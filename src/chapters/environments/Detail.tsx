@@ -1,46 +1,12 @@
-import { CodeFile } from '../../components/ui/Code'
-import { Tabs } from '../../components/ui/Tabs'
-import { ciLabel, pipelineFileName, type FileLine } from '../../data/stacks'
-import { t } from '../../i18n/strings'
-import { CI_SYSTEMS, ciStore, useCi, type CiSystem } from '../../lib/prefs'
+import { PlainNotes } from '../../components/ui/PlainNotes'
 import type { DetailProps } from '../types'
-import { CONFIG_KEYS, envs, text, type EnvKey } from './content'
+import { ask, dbName, envs, logsName, text } from './content'
 
-const ciOptions = CI_SYSTEMS.map((id) => ({ value: id, label: ciLabel[id] }))
-
-/** A deploy job for one environment. Highlighted lines are where the environment and its settings come in. */
-function deployJob(ci: CiSystem, env: EnvKey): FileLine[] {
-  const hl = (...texts: string[]): FileLine[] => texts.map((t) => ({ text: t, station: 'deploy' }))
-  const plain = (...texts: string[]): FileLine[] => texts.map((t) => ({ text: t }))
-  const prev = env === 'prod' ? 'deploy-staging' : env === 'staging' ? 'deploy-dev' : 'build'
-  if (ci === 'github')
-    return [
-      ...plain(`  deploy-${env}:`, `    needs: ${prev}`),
-      ...hl(`    environment: ${env === 'prod' ? 'production' : env}`),
-      ...plain('    runs-on: ubuntu-latest', '    steps:', '      - uses: actions/download-artifact@v8', '        with:', '          name: shop', '      - run: ./deploy.sh shop-1.4.3.tgz'),
-      ...hl(
-        '        env:',
-        '          # resolved from this environment',
-        '          DATABASE_URL: ${{ secrets.DATABASE_URL }}',
-        '          LOG_LEVEL: ${{ vars.LOG_LEVEL }}',
-      ),
-    ]
-  return [
-    ...plain(`deploy-${env}:`, `  stage: ${env}`),
-    ...hl(`  environment: ${env === 'prod' ? 'production' : env}`),
-    ...plain('  script:', '    - ./deploy.sh shop-1.4.3.tgz', ''),
-    ...hl(
-      '# DATABASE_URL and LOG_LEVEL are CI/CD variables',
-      `# scoped to the "${env === 'prod' ? 'production' : env}" environment`,
-    ),
-  ]
-}
-
-/** Inspect pattern for chapter 1.6: what an environment is for, its settings, and how a deploy job targets it. */
+/** Inspect pattern for chapter 1.6: what an environment is for, and the settings it gives the program. */
 export function EnvironmentsDetail({ lang, selected }: DetailProps) {
-  const ci = useCi()
   const env = envs.find((e) => e.key === selected) ?? null
   const isBuild = selected === 'build'
+  const cell = (key: string) => (key === env?.key ? 'is-mode' : '')
 
   return (
     <div className="detail">
@@ -58,49 +24,49 @@ export function EnvironmentsDetail({ lang, selected }: DetailProps) {
       )}
 
       <section className="detail-section">
-        <h4 className="detail-label">{text.config[lang]}</h4>
+        <h4 className="detail-label">{text.settings[lang]}</h4>
         <table className="who-table env-table">
           <thead>
             <tr>
               <th scope="col">
-                <span className="visually-hidden">{text.config[lang]}</span>
+                <span className="visually-hidden">{text.settings[lang]}</span>
               </th>
               {envs.map((e) => (
-                <th key={e.key} scope="col" className={e.key === env?.key ? 'is-mode' : ''}>
+                <th key={e.key} scope="col" className={cell(e.key)}>
                   {e.name[lang]}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {CONFIG_KEYS.map((k) => (
-              <tr key={k}>
-                <th scope="row">
-                  <code>{k}</code>
-                </th>
-                {envs.map((e) => (
-                  <td key={e.key} className={e.key === env?.key ? 'is-mode' : ''}>
-                    <code>{k === 'DATABASE_URL' ? e.config[k].split('/')[2] : e.config[k]}</code>
-                  </td>
-                ))}
-              </tr>
-            ))}
+            <tr>
+              <th scope="row">{text.database[lang]}</th>
+              {envs.map((e) => (
+                <td key={e.key} className={cell(e.key)}>
+                  {dbName[e.config.db][lang]}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{text.logs[lang]}</th>
+              {envs.map((e) => (
+                <td key={e.key} className={cell(e.key)}>
+                  {logsName[e.config.logs][lang]}
+                </td>
+              ))}
+            </tr>
+            <tr>
+              <th scope="row">{text.machines[lang]}</th>
+              {envs.map((e) => (
+                <td key={e.key} className={cell(e.key)}>
+                  {e.config.machines}
+                </td>
+              ))}
+            </tr>
           </tbody>
         </table>
       </section>
-
-      <section className="detail-section">
-        <div className="detail-row">
-          <h4>{text.inTheFile[lang]}</h4>
-          <Tabs label={t('ciSyntax', lang)} value={ci} options={ciOptions} onChange={ciStore.set} />
-        </div>
-        <div className="file-name">{pipelineFileName[ci]}</div>
-        <CodeFile
-          lines={deployJob(ci, env?.key ?? 'staging')}
-          highlight="deploy"
-          label={`${pipelineFileName[ci]} (${env ? env.name[lang] : 'staging'})`}
-        />
-      </section>
+      <PlainNotes lang={lang} why={text.whyText} ask={ask} />
     </div>
   )
 }

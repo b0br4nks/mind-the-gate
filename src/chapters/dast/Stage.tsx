@@ -1,15 +1,14 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Gate, type GateTone } from '../../components/metro/Gate'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
-import type { LogLine } from '../../data/stacks'
 import type { Localized } from '../../i18n/strings'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -19,17 +18,14 @@ import {
   checkName,
   checkReads,
   CHECKS,
-  errorExplain,
   FIXES,
-  fixCode,
-  probeOutput,
+  fixText,
   probes,
   PROBES,
   publicPages,
-  rulesFile,
+  scanResult,
   STEP,
   text,
-  zapOutput,
   type CheckKey,
   type FixKey,
   type ProbeKey,
@@ -77,14 +73,11 @@ interface Hunt {
 }
 const freshHunt: Hunt = { i: 0, found: [], last: null, done: false }
 
-const toneOf = (exit: ScanResult['exit']): GateTone => (exit === 1 ? 'block' : exit === 2 ? 'warn' : 'pass')
-const commentOf = (file: string) => (/\.(env|sh|py)$/.test(file) ? '#' : '//')
 const sameSet = (a: FixKey[], b: FixKey[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g = compact ? NARROW : WIDE
-  const stack = useStack()
   const motion = useTrackMotion()
 
   const isProbe = stepIndex === STEP.probe
@@ -104,7 +97,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
   const [view, setView] = useState<View>(isFix ? 'right' : 'left')
   const runId = useRef(0)
 
-  const scene = `${stepIndex}/${replayToken}/${compact}/${stack}`
+  const scene = `${stepIndex}/${replayToken}/${compact}`
   const [prevScene, setPrevScene] = useState(scene)
   if (prevScene !== scene) {
     setPrevScene(scene)
@@ -149,7 +142,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
         if (!(await motion.wait(300)) || id !== runId.current) return
         await motion.goTo(stagingStop, { duration: 1100 })
       })()
-    } else if (isScan) runGate(toneOf(zapOutput('baseline').exit), 400)
+    } else if (isScan) runGate(scanResult('baseline').tone, 400)
     else if (isFix) {
       ++runId.current
       motion.set(blockAt)
@@ -179,7 +172,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
     setMode(m)
     if (m === 'full') setTriedFull(true)
     setGate('idle')
-    runGate(toneOf(zapOutput(m).exit))
+    runGate(scanResult(m).tone)
   }
 
   const toggleFix = (f: FixKey) => setFixes(fixes.includes(f) ? fixes.filter((x) => x !== f) : [...fixes, f])
@@ -187,7 +180,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
   const rerun = () => {
     setScanned(fixes)
     setGate('idle')
-    runGate(toneOf(zapOutput('full', { fixes }).exit))
+    runGate(scanResult('full', { fixes }).tone)
   }
 
   const caseNow = cases[hunt.i]
@@ -310,54 +303,54 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
   )
 
   // ---- Panes ----
-  const logBody = (rows: LogLine[]) => (
-    <div className="pane-body log-rows" role="log">
-      {rows.map((l, i) => (
-        <div key={i} className={`log-row log-${l.tone ?? 'muted'}`}>
-          {l.text}
-        </div>
-      ))}
-    </div>
+  const resultPane = (r: ScanResult, title: string, note?: ReactNode, action?: ReactNode) => (
+    <section className="pane" aria-label={title}>
+      <header className="pane-head is-plain">
+        <span>{title}</span>
+        {action ?? <span className={`chip chip-${r.tone}`}>{text.tone[r.tone][lang]}</span>}
+      </header>
+      {note}
+      <div className="pane-body log-rows is-plain">
+        {r.found.length === 0 && <div className="log-row log-ok">{text.clean[lang]}</div>}
+        {r.found.map((al) => (
+          <div key={al.key} className={`log-row program-row ${al.blocks ? 'is-sink' : 'is-source'}`}>
+            <span className="row-text">{al.name[lang]}</span>
+            <span className="row-tag">{(al.blocks ? text.blocks : text.reported)[lang]}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 
-  const exitChip = (r: ScanResult) => (
-    <span className={`chip chip-${r.exit === 1 ? 'block' : r.exit === 2 ? 'warn' : 'pass'}`}>exit {r.exit}</span>
-  )
-
-  let left = null
-  let right = null
+  let left: ReactNode = null
+  let right: ReactNode = null
   let leftLabel = ''
   let rightLabel = ''
-  let controls = null
+  let controls: ReactNode = null
 
   if (isProbe) {
-    leftLabel = text.responses[lang]
+    leftLabel = text.responsesShort[lang]
     rightLabel = text.report[lang]
     left = (
-      <section className="pane" aria-label={text.responses[lang]}>
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>{text.responses[lang]}</span>
-        </header>
-        <div className="pane-body log-rows" role="log">
-          {sent.length === 0 && <div className="log-row log-cmd">$</div>}
-          {sent.map((k) => (
-            <div key={k} className="log-group">
-              {probeOutput(k, stack).map((l, i) => (
-                <div key={i} className={`log-row log-${l.tone ?? 'muted'}`}>
-                  {l.text}
-                </div>
-              ))}
-              <p className="log-explain">{(k === 'error' ? errorExplain[stack] : probes[k].explain)[lang]}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <div className="card-panes is-stacked" aria-live="polite">
+        {sent.length === 0 ? (
+          <InfoCard title={text.responses[lang]}>
+            <Ask>{text.sendAsk[lang]}</Ask>
+          </InfoCard>
+        ) : (
+          // The latest visit comes first, so its answer is always in view.
+          [...sent].reverse().map((k) => (
+            <InfoCard key={k} title={probes[k].label[lang]}>
+              <p>{probes[k].answer[lang]}</p>
+              <p className="info-note">{probes[k].explain[lang]}</p>
+            </InfoCard>
+          ))
+        )}
+      </div>
     )
     right = (
       <section className="pane" aria-label={text.report[lang]}>
-        <header className="pane-head">
-          <Icon name="search" size={16} />
+        <header className="pane-head is-plain">
           <span>{text.report[lang]}</span>
           <span className={`chip chip-${sent.length ? 'block' : 'pass'}`}>
             {sent.length} / {PROBES.length}
@@ -365,17 +358,13 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
         </header>
         <p className="pane-note">{text.sastReport[lang]}</p>
         <div className="pane-body dast-findings">
-          {sent.length === 0 ? (
-            <p className="dast-empty">{text.noneYet[lang]}</p>
-          ) : (
-            sent.map((k) => (
-              <div key={k} className="dast-finding">
-                <span className="dast-finding-dot" aria-hidden="true" />
-                <span>{probes[k].finding[lang]}</span>
-                <code>{probes[k].label}</code>
-              </div>
-            ))
-          )}
+          {sent.length === 0 && <p className="dast-empty">{text.noneYet[lang]}</p>}
+          {sent.map((k) => (
+            <div key={k} className="dast-finding">
+              <span className="dast-finding-dot" aria-hidden="true" />
+              <span>{probes[k].finding[lang]}</span>
+            </div>
+          ))}
           {sent.length === PROBES.length && <p className="dast-summary">{text.allFound[lang]}</p>}
         </div>
       </section>
@@ -384,102 +373,74 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
       <div className="token-row" role="group" aria-label={text.requests[lang]}>
         <Cue active={sent.length === 0} />
         {PROBES.map((k) => (
-          <button key={k} type="button" className="btn token is-mono" aria-pressed={sent.includes(k)} onClick={() => send(k)}>
-            {probes[k].label}
+          <button key={k} type="button" className="btn token" aria-pressed={sent.includes(k)} onClick={() => send(k)}>
+            {probes[k].label[lang]}
           </button>
         ))}
       </div>
     )
   } else if (isScan) {
-    const r = zapOutput(mode)
-    leftLabel = `ZAP · ${mode === 'full' ? text.fullShort[lang] : text.baselineShort[lang]}`
-    rightLabel = 'rules.tsv'
-    left = (
-      <section className="pane" aria-label={leftLabel}>
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>{leftLabel}</span>
-          {exitChip(r)}
-        </header>
-        <p className={`pane-note${mode === 'full' ? ' is-warn' : ''}`}>
-          {mode === 'full' ? text.fullNote[lang] : text.baselineNote[lang]}
-        </p>
-        {logBody(r.lines)}
-      </section>
+    leftLabel = text.resultsShort[lang]
+    rightLabel = text.rulesShort[lang]
+    left = resultPane(
+      scanResult(mode),
+      text.results[lang],
+      <p className={`pane-note${mode === 'full' ? ' is-warn' : ''}`}>
+        {(mode === 'full' ? text.fullNote : text.baselineNote)[lang]}
+      </p>,
     )
     right = (
-      <section className="pane" aria-label="rules.tsv">
-        <header className="pane-head">
-          <Icon name="steps" size={16} />
-          <span>.zap/rules.tsv</span>
-        </header>
-        <p className="pane-note">{text.exitCodes[lang]}</p>
-        <div className="pane-body">
-          <pre className="snippet-code is-wrap">
-            {rulesFile.map((l, i) => (
-              <span
-                key={i}
-                className={`snippet-row${l.startsWith('40012') && mode === 'full' ? ' is-sink' : l.startsWith('#') ? ' is-build' : ''}`}
-              >
-                <span className="snippet-n" aria-hidden="true">
-                  {i + 1}
-                </span>
-                {l.replace(/\t/g, '  ')}
-                {'\n'}
-              </span>
-            ))}
-          </pre>
-        </div>
-      </section>
+      <div className="card-panes is-stacked">
+        <InfoCard title={text.rules[lang]}>
+          <dl className="fact-list">
+            <dt>{text.noAlert[lang]}</dt>
+            <dd>{text.noAlertDo[lang]}</dd>
+            <dt>{text.reportedOnly[lang]}</dt>
+            <dd>{text.reportedDo[lang]}</dd>
+            <dt>{text.blockingAlert[lang]}</dt>
+            <dd className="is-block">{text.blockingDo[lang]}</dd>
+          </dl>
+          <p className="info-note">{text.rulesNote[lang]}</p>
+        </InfoCard>
+      </div>
     )
     controls = (
       <div className="token-row" role="group" aria-label={text.scanType[lang]}>
         <Cue active={!triedFull} />
         {(['baseline', 'full'] as const).map((m) => (
           <button key={m} type="button" className="btn token" aria-pressed={mode === m} onClick={() => pickMode(m)}>
-            <span className="label-long">{m === 'full' ? text.full[lang] : text.baseline[lang]}</span>
-            <span className="label-short">{m === 'full' ? text.fullShort[lang] : text.baselineShort[lang]}</span>
+            {text[m][lang]}
           </button>
         ))}
       </div>
     )
   } else if (isLogin) {
-    const r = zapOutput('full', { login })
-    leftLabel = text.pages[lang]
-    rightLabel = 'ZAP'
+    leftLabel = text.pagesShort[lang]
+    rightLabel = text.resultsShort[lang]
     left = (
-      <section className="pane" aria-label={text.pages[lang]}>
-        <header className="pane-head">
-          <Icon name="map" size={16} />
-          <span>{text.pages[lang]} · staging.shop.example</span>
-          <span className="chip chip-line">{publicPages.length + (login ? accountPages.length : 0)}</span>
-        </header>
-        <p className={`pane-note${login ? ' is-warn' : ''}`}>{login ? text.loginNote[lang] : text.loginOff[lang]}</p>
-        <div className="pane-body">
-          <pre className="snippet-code is-wrap">
-            {[...publicPages, ...(login ? accountPages : [])].map((p, i) => (
-              <span key={p} className={`snippet-row${i >= publicPages.length ? ' row-add' : ''}`}>
-                <span className="snippet-n" aria-hidden="true">
-                  {i >= publicPages.length ? '+' : i + 1}
-                </span>
-                {p}
-                {'\n'}
+      <div className="card-panes is-stacked" aria-live="polite">
+        <InfoCard
+          title={text.pages[lang]}
+          chip={<span className="chip chip-line">{publicPages.length + (login ? accountPages.length : 0)}</span>}
+        >
+          <div className="name-chips">
+            {publicPages.map((p) => (
+              <span key={p.en} className="name-chip">
+                {p[lang]}
               </span>
             ))}
-          </pre>
-        </div>
-      </section>
+            {login &&
+              accountPages.map((p) => (
+                <span key={p.en} className="name-chip is-new">
+                  {p[lang]}
+                </span>
+              ))}
+          </div>
+          <p className="info-note">{(login ? text.loginNote : text.loginOff)[lang]}</p>
+        </InfoCard>
+      </div>
     )
-    right = (
-      <section className="pane" aria-label="ZAP">
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>ZAP · {text.fullShort[lang]}</span>
-          {exitChip(r)}
-        </header>
-        {logBody(r.lines)}
-      </section>
-    )
+    right = resultPane(scanResult('full', { login }), text.results[lang])
     controls = (
       <div className="token-row" role="group" aria-label={text.account[lang]}>
         <Cue active={!login} />
@@ -493,75 +454,46 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
       </div>
     )
   } else if (isFix) {
-    const r = zapOutput('full', { fixes: scanned ?? [] })
+    const r = scanResult('full', { fixes: scanned ?? [] })
     const dirty = fixes.length > 0 && !(scanned && sameSet(scanned, fixes))
-    const verdict = scanned ? (r.exit === 0 ? text.fixedClean : r.exit === 2 ? text.fixedWarn : text.stillFail) : null
     leftLabel = text.fixes[lang]
     rightLabel = text.lastScan[lang]
-    // One row per line: the file name, then the line before or after the fix.
-    const fixRows: { key: string; text: string; cls: string; n: string }[] = []
-    let n = 0
-    for (const f of FIXES) {
-      const c = fixCode[stack][f]
-      const on = fixes.includes(f)
-      fixRows.push({ key: f, text: `${commentOf(c.file)} ${c.file}`, cls: ' is-build', n: String(++n) })
-      ;(on ? c.after : c.before).forEach((l, i) =>
-        fixRows.push({
-          key: `${f}-${i}`,
-          text: l,
-          cls: on ? ' row-add' : f === 'escape' ? ' is-sink' : '',
-          n: on ? '+' : String(++n),
-        }),
-      )
-    }
     left = (
       <section className="pane" aria-label={text.fixes[lang]}>
-        <header className="pane-head">
-          <Icon name="steps" size={16} />
+        <header className="pane-head is-plain">
           <span>{text.fixes[lang]}</span>
           <span className={`chip chip-${fixes.length === FIXES.length ? 'pass' : 'warn'}`}>
             {fixes.length} / {FIXES.length}
           </span>
         </header>
-        <div className="pane-body">
-          <pre className="snippet-code is-wrap">
-            {fixRows.map((r) => (
-              <span key={r.key} className={`snippet-row${r.cls}`}>
-                <span className="snippet-n" aria-hidden="true">
-                  {r.n}
-                </span>
-                {r.text}
-                {'\n'}
-              </span>
-            ))}
-          </pre>
+        <div className="pane-body log-rows is-plain">
+          {FIXES.map((f) => {
+            const on = fixes.includes(f)
+            return (
+              <div key={f} className={`log-row program-row${on ? ' is-add' : ''}`}>
+                <span className="row-text">{(on ? fixText[f].after : fixText[f].before)[lang]}</span>
+                {on && <span className="row-tag">{text.fixed[lang]}</span>}
+              </div>
+            )
+          })}
         </div>
       </section>
     )
-    right = (
-      <section className="pane" aria-label={text.lastScan[lang]}>
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>{text.lastScan[lang]}</span>
-          <span className="toolbar-cue pane-cta">
-            {dirty && <Cue />}
-            <button
-              className={`btn btn-tight${dirty ? ' primary is-cta' : ''}`}
-              disabled={fixes.length === 0}
-              onClick={rerun}
-            >
-              <span className="label-long">{text.rerun[lang]}</span>
-              <span className="label-short">{text.rerunShort[lang]}</span>
-            </button>
-          </span>
-        </header>
-        {verdict && (
-          <p className={`pane-note ${r.exit === 1 ? 'is-block' : r.exit === 2 ? 'is-warn' : 'is-pass'}`} aria-live="polite">
-            {verdict[lang]}
-          </p>
-        )}
-        {logBody(r.lines)}
-      </section>
+    right = resultPane(
+      r,
+      text.lastScan[lang],
+      scanned && (
+        <p className={`pane-note is-${r.tone}`} aria-live="polite">
+          {text.verdict[r.tone][lang]}
+        </p>
+      ),
+      <span className="toolbar-cue pane-cta">
+        {dirty && <Cue />}
+        <button className={`btn btn-tight${dirty ? ' primary is-cta' : ''}`} disabled={fixes.length === 0} onClick={rerun}>
+          <span className="label-long">{text.rerun[lang]}</span>
+          <span className="label-short">{text.rerunShort[lang]}</span>
+        </button>
+      </span>,
     )
     controls = (
       <div className="toggle-row" role="group" aria-label={text.fixes[lang]}>
@@ -576,8 +508,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
               aria-pressed={on}
               onClick={() => toggleFix(f)}
             >
-              <span className="label-long">{text.fixLabel[f][lang]}</span>
-              <span className="label-short">{text.fixShort[f][lang]}</span>
+              {text.fixLabel[f][lang]}
             </button>
           )
         })}
@@ -587,7 +518,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
 
   if (isChallenge) {
     return (
-      <div className="pipeline-stage break-stage dast-stage is-challenge">
+      <div className="pipeline-stage break-stage dast-stage is-challenge is-plain">
         {checkMap}
         <div className="console challenge">
           {hunt.done ? (
@@ -625,7 +556,7 @@ export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onI
   }
 
   return (
-    <div className="pipeline-stage break-stage dast-stage">
+    <div className="pipeline-stage break-stage dast-stage is-plain">
       {pipelineMap}
       {controls && !compact && <div className="fix-bar">{controls}</div>}
       {compact ? (

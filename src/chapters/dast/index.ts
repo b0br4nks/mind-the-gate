@@ -6,8 +6,8 @@ import { DastStage } from './Stage'
 export const dast: ChapterDef = {
   id: '2-8',
   summary: {
-    fr: 'L’application déployée sur staging, ce qu’elle révèle à qui l’interroge, un scanner ZAP passif puis actif, le scan avec un compte de test, et un défi qui reprend toute la ligne 2.',
-    en: 'The application deployed to staging, what it reveals to anyone who asks, a ZAP scanner in passive then active mode, scanning with a test account, and a challenge covering all of line 2.',
+    fr: 'Le site installé en préprod, ce qu’il révèle à ses visiteurs, un outil qui l’observe puis l’attaque, les pages derrière la connexion, et un défi qui reprend toute la ligne 2.',
+    en: 'The site installed on staging, what it reveals to its visitors, a tool that observes then attacks it, the pages behind the login, and a challenge covering all of line 2.',
   },
   minutes: 8,
   steps,

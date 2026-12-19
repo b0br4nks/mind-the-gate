@@ -1,5 +1,4 @@
 import type { Localized } from '../../i18n/strings'
-import type { Stack } from '../../lib/prefs'
 import type { ChapterStep, Objective } from '../types'
 
 export const STEP = { intro: 0, catch: 1, visible: 2, challenge: 3 } as const
@@ -22,15 +21,15 @@ export const spots: Spot[] = [
     name: { fr: 'Poste', en: 'Laptop' },
     role: { fr: 'écrire', en: 'write' },
     detail: {
-      fr: 'L’ordinateur du développeur : l’éditeur, les tests locaux et les hooks Git qui tournent avant chaque commit.',
-      en: 'The developer’s computer: the editor, local tests and the Git hooks that run before each commit.',
+      fr: 'L’ordinateur du développeur, où le changement est écrit et essayé. Des vérifications peuvent y tourner avant même que le changement soit enregistré.',
+      en: 'The developer’s computer, where the change is written and tried out. Checks can run there before the change is even saved to the project.',
     },
     cost: {
       time: { fr: '5 min', en: '5 min' },
-      who: { fr: 'vous', en: 'you' },
+      who: { fr: 'le développeur seul', en: 'the developer alone' },
       story: {
-        fr: 'Un plugin de l’éditeur ou un hook pre-commit signale la ligne. Vous la corrigez avant même de commiter.',
-        en: 'An editor plugin or a pre-commit hook flags the line. You fix it before you even commit.',
+        fr: 'L’éditeur ou une vérification automatique signale le problème. Le développeur corrige avant même d’enregistrer son changement.',
+        en: 'The editor or an automatic check flags the problem. The developer fixes it before even saving the change.',
       },
       impact: { fr: 'personne d’autre n’est touché', en: 'nobody else is affected' },
       level: 1,
@@ -38,18 +37,18 @@ export const spots: Spot[] = [
   },
   {
     key: 'review',
-    name: { fr: 'Revue', en: 'Review' },
+    name: { fr: 'Relecture', en: 'Review' },
     role: { fr: 'relire', en: 'review' },
     detail: {
-      fr: 'La pull request : un collègue relit le changement, et des outils commentent automatiquement les lignes suspectes.',
-      en: 'The pull request: a colleague reads the change, and tools comment on suspicious lines automatically.',
+      fr: 'Avant d’être accepté, le changement est relu par un collègue, et des outils commentent automatiquement les passages suspects.',
+      en: 'Before it is accepted, the change is read by a colleague, and tools comment on suspicious parts automatically.',
     },
     cost: {
       time: { fr: '30 min', en: '30 min' },
-      who: { fr: 'vous et un relecteur', en: 'you and a reviewer' },
+      who: { fr: 'le développeur et un relecteur', en: 'the developer and a reviewer' },
       story: {
-        fr: 'Un relecteur ou un scanner commente la ligne. Vous revenez sur une branche que vous pensiez terminée, puis la revue recommence.',
-        en: 'A reviewer or a scanner comments on the line. You go back to a branch you thought was done, then the review starts again.',
+        fr: 'Un relecteur ou un outil signale le problème. Le développeur reprend un travail qu’il pensait fini, puis la relecture recommence.',
+        en: 'A reviewer or a tool flags the problem. The developer goes back to work they thought was done, then the review starts again.',
       },
       impact: { fr: 'un collègue relit deux fois', en: 'a colleague reviews twice' },
       level: 2,
@@ -60,15 +59,15 @@ export const spots: Spot[] = [
     name: { fr: 'CI', en: 'CI' },
     role: { fr: 'construire, tester', en: 'build, test' },
     detail: {
-      fr: 'Le pipeline qui tourne sur la branche principale après la fusion : build, tests et scanners automatiques.',
-      en: 'The pipeline that runs on the main branch after the merge: build, tests and automated scanners.',
+      fr: 'Le pipeline qui tourne une fois le changement accepté : construction, tests et contrôles automatiques.',
+      en: 'The pipeline that runs once the change is accepted: build, tests and automatic checks.',
     },
     cost: {
       time: { fr: '1 à 2 h', en: '1 to 2 h' },
-      who: { fr: 'vous et l’équipe qui attend main', en: 'you and the team waiting on main' },
+      who: { fr: 'le développeur et l’équipe qui attend', en: 'the developer and the team waiting' },
       story: {
-        fr: 'Le pipeline échoue après la fusion. La branche principale est rouge et les autres attendent votre correctif pour livrer.',
-        en: 'The pipeline fails after the merge. The main branch is red and everyone else waits for your fix before shipping.',
+        fr: 'Le pipeline échoue après l’acceptation du changement. Tant que ce n’est pas corrigé, les autres ne peuvent plus livrer.',
+        en: 'The pipeline fails after the change was accepted. Until it is fixed, nobody else can ship.',
       },
       impact: { fr: 'l’équipe est bloquée', en: 'the team is blocked' },
       level: 3,
@@ -76,20 +75,20 @@ export const spots: Spot[] = [
   },
   {
     key: 'staging',
-    name: { fr: 'Staging', en: 'Staging' },
+    name: { fr: 'Préprod', en: 'Staging' },
     role: { fr: 'répéter', en: 'rehearse' },
     detail: {
-      fr: 'La copie de la prod : l’application tourne vraiment, on peut l’attaquer comme le ferait un visiteur.',
-      en: 'The copy of production: the application really runs, and you can attack it the way a visitor would.',
+      fr: 'La répétition générale : l’application tourne vraiment, on peut l’attaquer comme le ferait un visiteur, sans vrais clients.',
+      en: 'The dress rehearsal: the application really runs, and you can attack it the way a visitor would, with no real customers.',
     },
     cost: {
       time: { fr: '1 jour', en: '1 day' },
-      who: { fr: 'dev, QA, responsable de release', en: 'dev, QA, release manager' },
+      who: { fr: 'développeurs, testeurs, responsable de la livraison', en: 'developers, testers, release manager' },
       story: {
-        fr: 'Un scan dynamique trouve la faille en staging. La release est bloquée : il faut corriger, reconstruire, redéployer et tout retester.',
-        en: 'A dynamic scan finds the flaw in staging. The release is on hold: fix, rebuild, redeploy and test everything again.',
+        fr: 'Un test d’attaque trouve la faille en préprod. La livraison est suspendue : il faut corriger, reconstruire, redéployer et tout retester.',
+        en: 'An attack test finds the flaw in staging. The release is on hold: fix, rebuild, redeploy and test everything again.',
       },
-      impact: { fr: 'la release prend du retard', en: 'the release is delayed' },
+      impact: { fr: 'la livraison prend du retard', en: 'the release is delayed' },
       level: 4,
     },
   },
@@ -114,6 +113,49 @@ export const spots: Spot[] = [
   },
 ]
 
+export type ToolKey = 'alert' | 'reviewer' | 'secretScan' | 'editor' | 'codeScan' | 'attack' | 'inventory' | 'watch'
+
+/** What can notice a problem at a station: a short tag for the diagram, a plain description, and the technical name. */
+export const tools: Record<ToolKey, { tag: Localized; name: Localized; tech?: string }> = {
+  alert: {
+    tag: { fr: 'alerte', en: 'alert' },
+    name: { fr: 'une alerte avant l’enregistrement du changement', en: 'an alert before the change is saved' },
+    tech: 'pre-commit hook',
+  },
+  reviewer: {
+    tag: { fr: 'relecteur', en: 'reviewer' },
+    name: { fr: 'le collègue qui relit', en: 'the colleague who reviews' },
+  },
+  secretScan: {
+    tag: { fr: 'détecteur', en: 'detector' },
+    name: { fr: 'le détecteur de mots de passe', en: 'the password detector' },
+    tech: 'secret scanning',
+  },
+  editor: {
+    tag: { fr: 'éditeur', en: 'editor' },
+    name: { fr: 'l’éditeur, qui souligne le passage', en: 'the editor, which underlines the part' },
+  },
+  codeScan: {
+    tag: { fr: 'analyse', en: 'analysis' },
+    name: { fr: 'l’analyse automatique du code', en: 'the automatic code analysis' },
+    tech: 'SAST',
+  },
+  attack: {
+    tag: { fr: 'attaque', en: 'attack' },
+    name: { fr: 'le test d’attaque sur l’application qui tourne', en: 'the attack test on the running application' },
+    tech: 'DAST',
+  },
+  inventory: {
+    tag: { fr: 'inventaire', en: 'inventory' },
+    name: { fr: 'le contrôle des composants', en: 'the component check' },
+    tech: 'SCA',
+  },
+  watch: {
+    tag: { fr: 'veille', en: 'watch' },
+    name: { fr: 'la veille sur ce qui tourne en ligne', en: 'ongoing watch on what runs live' },
+  },
+}
+
 export type ProblemKey = 'secret' | 'sqli' | 'dependency' | 'header'
 export const PROBLEMS: ProblemKey[] = ['secret', 'sqli', 'dependency', 'header']
 
@@ -121,8 +163,8 @@ export interface Problem {
   key: ProblemKey
   name: Localized
   short: Localized
-  /** Who can see it, station by station. Missing stations cannot. */
-  seenBy: Partial<Record<SpotKey, string>>
+  /** What can see it, station by station. Missing stations cannot. */
+  seenBy: Partial<Record<SpotKey, ToolKey>>
   explain: Localized
 }
 
@@ -131,40 +173,40 @@ export const problems: Problem[] = [
     key: 'secret',
     name: { fr: 'Mot de passe dans le code', en: 'Password in the code' },
     short: { fr: 'Secret', en: 'Secret' },
-    seenBy: { laptop: 'pre-commit', review: 'PR', ci: 'gitleaks' },
+    seenBy: { laptop: 'alert', review: 'reviewer', ci: 'secretScan' },
     explain: {
-      fr: 'Il se voit dans le code dès la première ligne. Le plus tôt est le mieux : une fois commité, il reste dans l’historique Git (chapitre 2.3).',
-      en: 'It shows in the code from the first line. The earlier the better: once committed, it stays in the Git history (chapter 2.3).',
+      fr: 'Il se voit dans le code dès qu’il est écrit. Le plus tôt est le mieux : une fois enregistré, il reste dans l’historique du projet, même effacé ensuite (chapitre 2.3).',
+      en: 'It shows in the code as soon as it is written. The earlier the better: once saved, it stays in the project history, even if deleted later (chapter 2.3).',
     },
   },
   {
     key: 'sqli',
     name: { fr: 'Injection SQL', en: 'SQL injection' },
-    short: { fr: 'SQLi', en: 'SQLi' },
-    seenBy: { laptop: 'IDE', review: 'PR', ci: 'SAST', staging: 'DAST' },
+    short: { fr: 'Injection', en: 'Injection' },
+    seenBy: { laptop: 'editor', review: 'reviewer', ci: 'codeScan', staging: 'attack' },
     explain: {
-      fr: 'Visible dans le code (analyse statique, chapitre 2.4) et aussi en attaquant l’application qui tourne (chapitre 2.8). Deux chances de l’attraper avant la prod.',
-      en: 'Visible in the code (static analysis, chapter 2.4) and also by attacking the running application (chapter 2.8). Two chances to catch it before production.',
+      fr: 'Elle se lit dans le code (chapitre 2.4) et se voit aussi en attaquant l’application qui tourne (chapitre 2.8). Deux chances de l’arrêter avant la prod.',
+      en: 'It can be read in the code (chapter 2.4) and also seen by attacking the running application (chapter 2.8). Two chances to stop it before production.',
     },
   },
   {
     key: 'dependency',
-    name: { fr: 'Dépendance vulnérable', en: 'Vulnerable dependency' },
-    short: { fr: 'Dépendance', en: 'Dependency' },
-    seenBy: { ci: 'SCA', prod: 'SCA' },
+    name: { fr: 'Composant vulnérable', en: 'Vulnerable component' },
+    short: { fr: 'Composant', en: 'Component' },
+    seenBy: { ci: 'inventory', prod: 'watch' },
     explain: {
-      fr: 'Le scan des dépendances la trouve en CI si la faille est déjà connue. Si elle est publiée après la mise en prod, seul un scan régulier de ce qui tourne la verra (chapitre 2.5).',
-      en: 'The dependency scan finds it in CI if the flaw is already known. If it is published after release, only a regular scan of what is running will see it (chapter 2.5).',
+      fr: 'Le contrôle des composants le trouve dans le pipeline si la faille est déjà connue. Si elle est découverte après la mise en ligne, seule une veille sur ce qui tourne la verra (chapitre 2.5).',
+      en: 'The component check finds it in the pipeline if the flaw is already known. If it is discovered after release, only ongoing watch on what runs will see it (chapter 2.5).',
     },
   },
   {
     key: 'header',
-    name: { fr: 'En-tête de sécurité manquant', en: 'Missing security header' },
-    short: { fr: 'En-tête', en: 'Header' },
-    seenBy: { staging: 'DAST', prod: 'scan' },
+    name: { fr: 'Protection du navigateur absente', en: 'Missing browser protection' },
+    short: { fr: 'Navigateur', en: 'Browser' },
+    seenBy: { staging: 'attack', prod: 'watch' },
     explain: {
-      fr: 'Les en-têtes HTTP sont souvent ajoutés par le serveur ou le proxy, pas par le code. On ne les voit qu’en interrogeant l’application qui tourne.',
-      en: 'HTTP headers are often added by the server or the proxy, not by the code. You only see them by querying the running application.',
+      fr: 'Le site doit envoyer au navigateur des consignes de sécurité. Elles sont souvent réglées sur le serveur, pas dans le code : on ne les voit qu’en interrogeant l’application qui tourne.',
+      en: 'The site has to send the browser some security instructions. They are often set on the server, not in the code: you only see them by querying the running application.',
     },
   },
 ]
@@ -176,90 +218,91 @@ export interface Check {
   key: CheckKey
   name: Localized
   /** Label drawn on the diagram once placed. */
-  short: string
+  short: Localized
+  tech: string
   /** Stations where this check belongs, and what placing it elsewhere would mean. */
   right: SpotKey[]
   right_why: Localized
   wrong: Partial<Record<SpotKey, Localized>>
 }
 
+const tooLateSecret: Localized = {
+  fr: 'Bien trop tard : le mot de passe a voyagé dans le projet, dans les journaux du pipeline et peut-être dans le paquet livré.',
+  en: 'Far too late: the password has travelled through the project, the pipeline logs and maybe the shipped package.',
+}
+
+const needsRunningApp: Localized = {
+  fr: 'Le test d’attaque a besoin d’une application installée qui répond, comme un vrai site.',
+  en: 'The attack test needs an installed application that answers, like a real site.',
+}
+
+const sastEarlier: Localized = {
+  fr: 'L’analyse lit le code : elle n’a pas besoin que l’application tourne. Plus tôt, elle coûte moins.',
+  en: 'The analysis reads the code: it does not need the application to run. Earlier costs less.',
+}
+
 export const checks: Check[] = [
   {
     key: 'secrets',
-    name: { fr: 'Scan de secrets', en: 'Secret scan' },
-    short: 'secrets',
+    name: { fr: 'Détecteur de mots de passe', en: 'Password detector' },
+    short: { fr: 'secrets', en: 'secrets' },
+    tech: 'secret scanning',
     right: ['laptop'],
     right_why: {
-      fr: 'Un hook pre-commit bloque le mot de passe avant qu’il entre dans l’historique Git. On le relance aussi en CI, au cas où le hook a été contourné.',
-      en: 'A pre-commit hook stops the password before it enters the Git history. You also run it in CI, in case the hook was skipped.',
+      fr: 'Sur le poste, il arrête le mot de passe avant qu’il entre dans l’historique du projet. On le relance aussi dans le pipeline, au cas où quelqu’un l’a désactivé chez lui.',
+      en: 'On the laptop, it stops the password before it enters the project history. You also run it again in the pipeline, in case someone turned it off on their machine.',
     },
     wrong: {
       review: {
-        fr: 'Utile, mais le commit existe déjà : le mot de passe est dans l’historique et doit être changé.',
-        en: 'Useful, but the commit already exists: the password is in the history and has to be changed.',
+        fr: 'Utile, mais le changement est déjà enregistré : le mot de passe est dans l’historique et doit être changé.',
+        en: 'Useful, but the change is already saved: the password is in the history and has to be changed.',
       },
       ci: {
-        fr: 'Utile en filet de sécurité, mais à ce stade le mot de passe est déjà poussé et doit être changé.',
-        en: 'Useful as a safety net, but by then the password has been pushed and has to be changed.',
+        fr: 'Utile en filet de sécurité, mais à ce stade le mot de passe est déjà partagé avec l’équipe et doit être changé.',
+        en: 'Useful as a safety net, but by then the password is already shared with the team and has to be changed.',
       },
-      staging: {
-        fr: 'Bien trop tard : le secret a voyagé dans le dépôt, les logs et peut-être l’artefact.',
-        en: 'Far too late: the secret has travelled through the repository, the logs and maybe the artifact.',
-      },
-      prod: {
-        fr: 'Bien trop tard : le secret a voyagé dans le dépôt, les logs et peut-être l’artefact.',
-        en: 'Far too late: the secret has travelled through the repository, the logs and maybe the artifact.',
-      },
+      staging: tooLateSecret,
+      prod: tooLateSecret,
     },
   },
   {
     key: 'sast',
-    name: { fr: 'SAST (analyse du code)', en: 'SAST (code analysis)' },
-    short: 'SAST',
+    name: { fr: 'Analyse du code', en: 'Code analysis' },
+    short: { fr: 'analyse', en: 'analysis' },
+    tech: 'SAST',
     right: ['review', 'ci'],
     right_why: {
-      fr: 'Lancé sur chaque pull request et sur main, il analyse le code de tout le monde, sans dépendre de ce que chacun a installé.',
-      en: 'Run on every pull request and on main, it analyses everyone’s code without depending on what each person installed.',
+      fr: 'Lancée à chaque relecture et dans le pipeline, elle analyse le code de tout le monde, sans dépendre de ce que chacun a installé.',
+      en: 'Run at every review and in the pipeline, it analyses everyone’s code without depending on what each person installed.',
     },
     wrong: {
       laptop: {
-        fr: 'Possible avec un plugin d’éditeur, mais rien n’oblige chacun à l’installer. Placez-le là où il tourne pour tout le monde.',
-        en: 'Possible with an editor plugin, but nothing forces everyone to install it. Put it where it runs for everyone.',
+        fr: 'Possible avec un module de l’éditeur, mais rien n’oblige chacun à l’installer. Placez-la là où elle tourne pour tout le monde.',
+        en: 'Possible with an editor add-on, but nothing forces everyone to install it. Put it where it runs for everyone.',
       },
-      staging: {
-        fr: 'Le SAST lit le code source : il n’a pas besoin de l’application qui tourne. Plus tôt, il coûte moins.',
-        en: 'SAST reads the source code: it does not need the running application. Earlier costs less.',
-      },
-      prod: {
-        fr: 'Le SAST lit le code source : il n’a pas besoin de l’application qui tourne. Plus tôt, il coûte moins.',
-        en: 'SAST reads the source code: it does not need the running application. Earlier costs less.',
-      },
+      staging: sastEarlier,
+      prod: sastEarlier,
     },
   },
   {
     key: 'dast',
-    name: { fr: 'DAST (attaque de l’app)', en: 'DAST (attack the app)' },
-    short: 'DAST',
+    name: { fr: 'Test d’attaque', en: 'Attack test' },
+    short: { fr: 'attaque', en: 'attack' },
+    tech: 'DAST',
     right: ['staging'],
     right_why: {
-      fr: 'Le DAST envoie de vraies requêtes à une application qui tourne. Staging est fait pour ça : même configuration que la prod, sans vrais clients.',
-      en: 'DAST sends real requests to a running application. Staging is made for that: same configuration as production, without real customers.',
+      fr: 'Le test d’attaque envoie de vraies requêtes à une application qui tourne. La préprod est faite pour ça : mêmes réglages que la prod, sans vrais clients.',
+      en: 'The attack test sends real requests to a running application. Staging is made for that: same settings as production, without real customers.',
     },
     wrong: {
-      laptop: {
-        fr: 'Le DAST a besoin d’une application déployée qui répond à des requêtes.',
-        en: 'DAST needs a deployed application that answers requests.',
-      },
-      review: {
-        fr: 'Le DAST a besoin d’une application déployée qui répond à des requêtes.',
-        en: 'DAST needs a deployed application that answers requests.',
-      },
+      laptop: needsRunningApp,
+      review: needsRunningApp,
       ci: {
-        fr: 'Il faudrait démarrer l’application dans le pipeline. Ça se fait, mais la configuration réelle (proxy, en-têtes) n’existe qu’en staging.',
-        en: 'You would have to start the application in the pipeline. It can be done, but the real configuration (proxy, headers) only exists in staging.',
+        fr: 'Il faudrait démarrer l’application dans le pipeline. Ça se fait, mais les vrais réglages du site n’existent qu’en préprod.',
+        en: 'You would have to start the application in the pipeline. It can be done, but the site’s real settings only exist in staging.',
       },
       prod: {
-        fr: 'Attaquer la prod, c’est faire porter le test aux vrais clients et aux vraies données. On vise staging.',
+        fr: 'Attaquer la prod, c’est faire porter le test aux vrais clients et aux vraies données. On vise la préprod.',
         en: 'Attacking production puts the test on real customers and real data. Aim for staging.',
       },
     },
@@ -271,8 +314,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Cinq stations', en: 'Five stations' },
     title: { fr: 'Le même bug, cinq endroits pour l’attraper', en: 'One bug, five places to catch it' },
     text: {
-      fr: 'Une développeuse écrit une recherche de produits vulnérable à l’injection SQL. Entre son clavier et les clients, le bug passe par cinq stations : son poste, la revue, la CI, staging et la prod. Chacune peut l’arrêter.',
-      en: 'A developer writes a product search that is open to SQL injection. Between her keyboard and the customers, the bug goes through five stations: her laptop, the review, CI, staging and production. Each one can stop it.',
+      fr: 'Une développeuse écrit une recherche de produits qui laisse passer une attaque. Entre son clavier et les clients, le bug passe par cinq stations : son poste, la relecture, le pipeline (CI), la préprod et la prod. Chacune peut l’arrêter.',
+      en: 'A developer writes a product search that lets an attack through. Between her keyboard and the customers, the bug goes through five stations: her laptop, the review, the pipeline (CI), staging and production. Each one can stop it.',
     },
     keyIdea: {
       fr: 'La sécurité d’un pipeline consiste à choisir où placer les contrôles le long de la ligne.',
@@ -297,12 +340,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Qui voit quoi', en: 'Who sees what' },
     title: { fr: 'Chaque station voit des problèmes différents', en: 'Each station sees different problems' },
     text: {
-      fr: 'Tout ne se voit pas sur le poste du développeur. Choisissez un type de problème : les stations capables de le détecter s’allument, avec l’outil qui le fait.',
-      en: 'Not everything shows on the developer’s laptop. Pick a type of problem: the stations able to detect it light up, with the tool that does it.',
+      fr: 'Tout ne se voit pas sur le poste du développeur. Choisissez un type de problème : les stations capables de le détecter s’allument, avec ce qui le repère.',
+      en: 'Not everything shows on the developer’s laptop. Pick a type of problem: the stations able to detect it light up, with what spots it.',
     },
     keyIdea: {
-      fr: 'On place des contrôles tôt pour ce qui se lit dans le code, et d’autres plus loin pour ce qui n’apparaît qu’à l’exécution ou après la mise en prod.',
-      en: 'Put checks early for what can be read in the code, and further along for what only shows at runtime or after release.',
+      fr: 'On place des contrôles tôt pour ce qui se lit dans le code, et d’autres plus loin pour ce qui n’apparaît que quand l’application tourne.',
+      en: 'Put checks early for what can be read in the code, and further along for what only shows once the application runs.',
     },
     kind: 'practice',
   },
@@ -325,16 +368,51 @@ export const objectives: Objective[] = [
   },
   {
     text: {
-      fr: 'Pourquoi certains problèmes ne se voient qu’à l’exécution ou en prod',
-      en: 'Why some problems only show at runtime or in production',
+      fr: 'Pourquoi certains problèmes ne se voient que quand l’application tourne',
+      en: 'Why some problems only show once the application runs',
     },
     step: STEP.visible,
   },
-  { text: { fr: 'Où placer scan de secrets, SAST et DAST', en: 'Where to put secret scanning, SAST and DAST' }, step: STEP.challenge },
+  {
+    text: {
+      fr: 'Où placer le détecteur de mots de passe, l’analyse du code et le test d’attaque',
+      en: 'Where to put the password detector, the code analysis and the attack test',
+    },
+    step: STEP.challenge,
+  },
+]
+
+export const ask: Localized[] = [
+  {
+    fr: 'Quels contrôles de sécurité tournent avant la mise en production, et à quelle étape ?',
+    en: 'Which security checks run before release, and at which stage?',
+  },
+  {
+    fr: 'Quand un problème de sécurité est trouvé en prod, combien de temps faut-il pour le corriger, et qui est mobilisé ?',
+    en: 'When a security problem is found in production, how long does the fix take, and who is pulled in?',
+  },
+  {
+    fr: 'Qu’est-ce qui surveille l’application une fois en ligne ?',
+    en: 'What keeps watch on the application once it is live?',
+  },
 ]
 
 export const text = {
-  qComment: { fr: 'q : le texte tapé par le visiteur dans la recherche', en: 'q: the text the visitor typed in the search box' },
+  bugTitle: { fr: 'Le bug', en: 'The bug' },
+  bugWhatLabel: { fr: 'Ce que fait la page', en: 'What the page does' },
+  bugWhat: {
+    fr: 'La recherche de produits colle le texte tapé par le visiteur dans la question envoyée à la base de données.',
+    en: 'The product search pastes the text the visitor typed into the question sent to the database.',
+  },
+  bugRiskLabel: { fr: 'Le risque', en: 'The risk' },
+  bugRisk: {
+    fr: 'Un visiteur tape une phrase piégée à la place d’un nom de produit, et la base lui renvoie autre chose, comme la liste des clients.',
+    en: 'A visitor types a rigged sentence instead of a product name, and the database sends back something else, such as the customer list.',
+  },
+  bugNameLabel: { fr: 'Son nom', en: 'Its name' },
+  bugName: { fr: 'injection SQL', en: 'SQL injection' },
+  trainLabel: { fr: 'bug', en: 'bug' },
+  componentCheck: { fr: 'Contrôle des composants', en: 'Component check' },
   catchHint: {
     fr: 'Cliquez une station pour y arrêter le bug.',
     en: 'Click a station to stop the bug there.',
@@ -344,8 +422,8 @@ export const text = {
   who: { fr: 'Qui', en: 'Who' },
   impact: { fr: 'Impact', en: 'Impact' },
   allTried: {
-    fr: 'Les cinq stations sont essayées : de 5 minutes pour vous seul à plusieurs jours pour toute l’entreprise.',
-    en: 'All five stations tried: from 5 minutes for you alone to several days for the whole company.',
+    fr: 'Les cinq stations sont essayées : de 5 minutes pour une personne à plusieurs jours pour toute l’entreprise.',
+    en: 'All five stations tried: from 5 minutes for one person to several days for the whole company.',
   },
   problem: { fr: 'Problème', en: 'Problem' },
   notSeen: { fr: 'invisible', en: 'invisible' },
@@ -358,12 +436,10 @@ export const text = {
     fr: 'Cliquez la station où ce contrôle doit tourner.',
     en: 'Click the station where this check should run.',
   },
-  placed: { fr: 'placé', en: 'placed' },
   solved: {
     fr: 'Défi réussi. Ce chapitre est terminé, la station est validée sur le plan.',
     en: 'Challenge solved. This chapter is complete and the station is checked on the map.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
     fr: 'Cliquez une station du schéma pour voir ce qui peut y attraper un problème.',
     en: 'Click a station on the diagram to see what can catch a problem there.',
@@ -376,11 +452,12 @@ export const text = {
     fr: 'Un chiffre circule souvent : corriger en prod coûterait 100 fois plus cher qu’en conception. L’étude d’origine est difficile à retrouver et les chiffres varient beaucoup selon les équipes. Retenez la tendance, pas le multiplicateur.',
     en: 'A figure often goes around: fixing in production would cost 100 times more than at design time. The original study is hard to find and the numbers vary a lot between teams. Keep the trend, not the multiplier.',
   },
+  whyText: {
+    fr: 'Chaque contrôle de sécurité a un endroit où il voit le plus et coûte le moins. Mal placé, il laisse passer des problèmes ou les trouve quand ils coûtent déjà cher.',
+    en: 'Each security check has a place where it sees the most and costs the least. Put in the wrong place, it lets problems through or finds them when they are already expensive.',
+  },
+  toolsText: {
+    fr: 'Gitleaks ou les alertes de GitHub et GitLab pour les mots de passe, Semgrep, SonarQube ou CodeQL pour l’analyse du code, OWASP ZAP pour le test d’attaque, Dependabot ou Snyk pour les composants.',
+    en: 'Gitleaks or the GitHub and GitLab alerts for passwords, Semgrep, SonarQube or CodeQL for code analysis, OWASP ZAP for the attack test, Dependabot or Snyk for components.',
+  },
 } satisfies Record<string, Localized>
-
-/** The vulnerable line the bug comes from, per stack. User input goes straight into the SQL string. */
-export const bugLine: Record<Stack, { file: string; line: string }> = {
-  node: { file: 'src/search.ts', line: "const rows = await db.query(`SELECT * FROM products WHERE name LIKE '%${q}%'`)" },
-  python: { file: 'app/search.py', line: "cursor.execute(f\"SELECT * FROM products WHERE name LIKE '%{q}%'\")" },
-  go: { file: 'search.go', line: "rows, err := db.Query(\"SELECT * FROM products WHERE name LIKE '%\" + q + \"%'\")" },
-}

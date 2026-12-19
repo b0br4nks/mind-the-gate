@@ -1,14 +1,13 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
-import { stacks, type LogLine } from '../../data/stacks'
 import type { Lang } from '../../i18n/strings'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useTrackMotion, type TrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import { deploySteps, STEP, text, tickets, type DeployStepKey } from './content'
@@ -84,7 +83,6 @@ function Servers({ states, cx, cy, scale }: { states: Srv[]; cx: number; cy: num
 export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g: Geometry = compact ? NARROW : WIDE
-  const stack = useStack()
   const manual = useTrackMotion()
   const pipe = useTrackMotion()
 
@@ -102,14 +100,12 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
   const [pSec, setPSec] = useState(0)
   const [mErr, setMErr] = useState(0)
   const [skipped, setSkipped] = useState<number[]>([])
-  const [log, setLog] = useState<LogLine[]>([])
   const [phase, setPhase] = useState<'idle' | 'running' | 'done'>('idle')
   const [game, setGame] = useState<Game>(freshGame)
   const [mReached, setMReached] = useState(-1)
   const [pReached, setPReached] = useState(-1)
 
   const runId = useRef(0)
-  const logBox = useRef<HTMLDivElement>(null)
 
   // Reset the scene when the step, a replay, the geometry or the server count changes.
   const scene = `${stepIndex}/${replayToken}/${compact}/${n}`
@@ -128,7 +124,6 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     setPSec(0)
     setMErr(0)
     setSkipped([])
-    setLog([])
     setPhase('idle')
     setGame(freshGame)
   }
@@ -137,9 +132,6 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
   // The train stops just before the servers so it never covers them.
   const endDist = g.stop - g.x0
   const alive = (id: number) => id === runId.current
-  const push = (...lines: LogLine[]) => setLog((l) => [...l, ...lines])
-  const you = lang === 'fr' ? 'vous' : 'you '
-  const command = (i: number, server = 'web-1') => deploySteps[i].commands[stack].replace('web-1', server)
 
   // Stations light up as each train reaches them.
   useEffect(() => {
@@ -163,20 +155,17 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
 
   async function runManual(
     id: number,
-    opts: { n: number; speed: Speed; verbose: boolean; skipRestart?: number[]; forget?: number[] },
+    opts: { n: number; speed: Speed; skipRestart?: number[]; forget?: number[] },
   ): Promise<boolean> {
     const { hop, dwell } = SPEEDS[opts.speed]
     for (let k = 0; k < opts.n; k++) {
       if (!alive(id)) return false
-      const server = `web-${k + 1}`
       if (opts.forget?.includes(k)) {
         setMSrv((a) => a.map((s, i) => (i === k ? 'broken' : s)))
         setMErr((e) => e + 1)
-        push({ text: `# ${server} : ${text.forgottenServer[lang]}`, tone: 'fail' })
         continue
       }
       manual.set(0)
-      if (!opts.verbose) push({ text: `${you} $ ssh deploy@${server} ...`, tone: 'cmd' })
       let slipped = false
       for (let i = 0; i < deploySteps.length; i++) {
         if (!(await manual.goTo(dist(i), { duration: hop })) || !alive(id)) return false
@@ -184,32 +173,26 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
           slipped = true
           setSkipped((a) => [...a, i])
           setMErr((e) => e + 1)
-          push({ text: `# ${text.forgot[lang]} : ${command(i)}`, tone: 'fail' })
           continue
         }
         setMMin((m) => m + deploySteps[i].manualMinutes)
-        if (opts.verbose) push({ text: `${you} $ ${command(i, server)}`, tone: 'cmd' })
         if (!(await manual.wait(dwell)) || !alive(id)) return false
       }
       if (!(await manual.goTo(endDist, { duration: hop })) || !alive(id)) return false
       setMSrv((a) => a.map((s, i) => (i === k ? (slipped ? 'broken' : 'new') : s)))
-      if (slipped) push({ text: `$ curl -s https://shop.example/version  ->  ${text.oldVersion[lang]}`, tone: 'fail' })
-      else if (opts.verbose) push({ text: `✓ ${server} ${text.upToDate[lang]} (v1.4.2)`, tone: 'ok' })
     }
     return true
   }
 
-  async function runPipe(id: number, opts: { n: number; verbose: boolean; hop: number }): Promise<boolean> {
+  async function runPipe(id: number, opts: { n: number; hop: number }): Promise<boolean> {
     pipe.set(0)
     for (let i = 0; i < deploySteps.length; i++) {
       if (!(await pipe.goTo(dist(i), { duration: opts.hop })) || !alive(id)) return false
       setPSec((s) => s + deploySteps[i].pipelineSeconds)
-      if (opts.verbose) push({ text: `ci   $ ${command(i)}`, tone: 'cmd' })
       if (!(await pipe.wait(60)) || !alive(id)) return false
     }
     if (!(await pipe.goTo(endDist, { duration: opts.hop })) || !alive(id)) return false
     setPSrv(Array.from({ length: opts.n }, () => 'new'))
-    push({ text: `ci   ✓ ${opts.n} ${text.serversUpdated[lang]}`, tone: 'ok' })
     return true
   }
 
@@ -217,10 +200,10 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     const id = ++runId.current
     manual.set(0)
     pipe.set(0)
-    if (stepIndex === STEP.manual) runManual(id, { n: 1, speed: 'slow', verbose: true })
-    else if (stepIndex === STEP.slip) runManual(id, { n: 1, speed: 'slow', verbose: true, skipRestart: [0] })
-    else if (stepIndex === STEP.pipeline) runPipe(id, { n: 1, verbose: true, hop: 420 })
-    else if (stepIndex === STEP.knight) runManual(id, { n: 8, speed: 'fast', verbose: false, forget: [7] })
+    if (stepIndex === STEP.manual) runManual(id, { n: 1, speed: 'slow' })
+    else if (stepIndex === STEP.slip) runManual(id, { n: 1, speed: 'slow', skipRestart: [0] })
+    else if (stepIndex === STEP.pipeline) runPipe(id, { n: 1, hop: 420 })
+    else if (stepIndex === STEP.knight) runManual(id, { n: 8, speed: 'fast', forget: [7] })
     else if (stepIndex === STEP.challenge) manual.set(endDist)
   })
 
@@ -235,11 +218,6 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     }
   }, [paused, manual, pipe])
 
-  useEffect(() => {
-    const el = logBox.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [log, phase])
-
   const race = async () => {
     const id = ++runId.current
     setMSrv(fresh())
@@ -248,13 +226,12 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     setPSec(0)
     setMErr(0)
     setSkipped([])
-    setLog([])
     setPhase('running')
     const c = Number(count)
     const plan = c === 3 ? { skipRestart: [1] } : c === 8 ? { skipRestart: [4], forget: [7] } : {}
     const [a, b] = await Promise.all([
-      runManual(id, { n: c, speed: c === 1 ? 'normal' : 'fast', verbose: c === 1, ...plan }),
-      runPipe(id, { n: c, verbose: false, hop: 260 }),
+      runManual(id, { n: c, speed: c === 1 ? 'normal' : 'fast', ...plan }),
+      runPipe(id, { n: c, hop: 260 }),
     ])
     if (a && b && alive(id)) setPhase('done')
   }
@@ -265,7 +242,7 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     const start = game.start ?? now
     if (game.start === null) {
       const id = runId.current
-      runPipe(id, { n: 1, verbose: false, hop: 220 }).then((ok) => {
+      runPipe(id, { n: 1, hop: 220 }).then((ok) => {
         if (ok && alive(id)) setGame((gm) => ({ ...gm, pipeEnd: performance.now() }))
       })
     }
@@ -289,7 +266,7 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     if (key !== ticket.answer) return
     const id = ++runId.current
     setPSec(0)
-    runPipe(id, { n: ticket.servers, verbose: false, hop: 260 })
+    runPipe(id, { n: ticket.servers, hop: 260 })
   }
 
   const nextTicket = () => {
@@ -297,7 +274,6 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
     pipe.set(0)
     setPSrv(fresh())
     setPSec(0)
-    setLog([])
     if (ch.t + 1 >= tickets.length) {
       setCh({ ...ch, done: true })
       onComplete()
@@ -336,8 +312,116 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
   // Without the pipeline track, crop the drawing just below the station names.
   const viewH = soloManual ? namesY + g.stagger + 24 : g.h
 
+  /** The gestures as a list, ticked as the train passes each station. */
+  const gestureList = (reached: number, missed: number[]) => (
+    <ol className="plain-steps is-two">
+      {deploySteps.map((st, i) => {
+        const miss = missed.includes(i)
+        return (
+          <li key={st.key} className={miss ? 'is-missed' : i <= reached ? 'is-done' : undefined}>
+            {st.gesture[lang]}
+            {miss && ` (${text.forgot[lang]})`}
+          </li>
+        )
+      })}
+    </ol>
+  )
+
+  /** Where the site stands: nothing yet, every server up to date, or some still on the old version. */
+  const siteChip = (srv: Srv[]) =>
+    srv.some((s) => s === 'broken') ? (
+      <span className="chip chip-block">{text.siteOld[lang]}</span>
+    ) : srv.every((s) => s === 'new') ? (
+      <span className="chip chip-pass">{text.siteNew[lang]}</span>
+    ) : (
+      <span className="chip">{text.waiting[lang]}</span>
+    )
+
+  const resultCard = (title: string, time: string, errors: number, srv: Srv[]) => (
+    <InfoCard title={title} chip={siteChip(srv)}>
+      <dl className="fact-list">
+        <dt>{text.time[lang]}</dt>
+        <dd>{time}</dd>
+        <dt>{text.mistakes[lang]}</dt>
+        <dd className={errors ? 'is-block' : undefined}>{errors}</dd>
+        <dt>{text.serversUpToDate[lang]}</dt>
+        <dd>
+          {srv.filter((s) => s === 'new').length} / {srv.length}
+        </dd>
+      </dl>
+    </InfoCard>
+  )
+
+  let cards: ReactNode = null
+  if (stepIndex === STEP.intro) {
+    cards = (
+      <InfoCard title={text.change[lang]}>
+        <dl className="fact-list">
+          <dt>{text.what[lang]}</dt>
+          <dd>{text.whatText[lang]}</dd>
+          <dt>{text.where[lang]}</dt>
+          <dd>{text.whereText[lang]}</dd>
+          <dt>{text.how[lang]}</dt>
+          <dd>{text.howText[lang]}</dd>
+        </dl>
+        <p className="info-note">{text.twoWays[lang]}</p>
+      </InfoCard>
+    )
+  } else if (stepIndex === STEP.manual || stepIndex === STEP.slip) {
+    const slipped = mSrv.some((s) => s === 'broken')
+    cards = (
+      <InfoCard title={text.checklist[lang]} chip={siteChip(mSrv)}>
+        {gestureList(mReached, skipped)}
+        {slipped && <p className="info-note is-warn">{text.slipNote[lang]}</p>}
+      </InfoCard>
+    )
+  } else if (stepIndex === STEP.pipeline) {
+    cards = (
+      <InfoCard title={text.recipe[lang]} chip={siteChip(pSrv)}>
+        {gestureList(pReached, [])}
+        <p className="info-note">{text.recipeNote[lang]}</p>
+      </InfoCard>
+    )
+  } else if (stepIndex === STEP.race) {
+    cards = (
+      <>
+        {phase === 'idle' && <Ask>{text.raceHint[lang]}</Ask>}
+        {resultCard(text.byHand[lang], `${mMin} min`, mErr, mSrv)}
+        {resultCard(text.pipeline[lang], fmtSec(pSec), 0, pSrv)}
+      </>
+    )
+  } else if (stepIndex === STEP.knight) {
+    const updated = mSrv.filter((s) => s === 'new').length
+    const over = mSrv[mSrv.length - 1] === 'broken'
+    cards = (
+      <>
+        <InfoCard title={text.knightTitle[lang]} chip={over ? <span className="chip chip-block">1 / 8</span> : undefined}>
+          <div className="progress" aria-hidden="true">
+            <span style={{ width: `${(updated / mSrv.length) * 100}%` }} />
+          </div>
+          <p className="info-note">
+            {updated} / {mSrv.length} {text.serversUpToDate[lang].toLowerCase()}
+          </p>
+          {over && <p className="verdict block">{text.knightForgotten[lang]}</p>}
+        </InfoCard>
+        {over && (
+          <InfoCard title={text.knightCost[lang]}>
+            <dl className="fact-list">
+              <dt>{text.duration[lang]}</dt>
+              <dd>{text.durationText[lang]}</dd>
+              <dt>{text.orders[lang]}</dt>
+              <dd>{text.ordersText[lang]}</dd>
+              <dt>{text.loss[lang]}</dt>
+              <dd className="is-block">{text.lossText[lang]}</dd>
+            </dl>
+          </InfoCard>
+        )}
+      </>
+    )
+  }
+
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       {stepIndex === STEP.race && (
         <div className="stage-actions">
           <span className="toolbar-cue">
@@ -451,9 +535,6 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
               <p className="verdict pass">
                 <Icon name="check" /> {text.solved[lang]}
               </p>
-              <button className="btn" onClick={() => setCh(freshChallenge)}>
-                {text.restart[lang]}
-              </button>
             </div>
           ) : (
             <div className="challenge-body">
@@ -501,7 +582,7 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
                     disabled={done || game.end !== null}
                   >
                     <span className="command-name">{st.name[lang]}</span>
-                    <code>{command(i)}</code>
+                    <span className="command-desc">{st.gesture[lang]}</span>
                   </button>
                 )
               })}
@@ -515,40 +596,7 @@ export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspect
           </div>
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="terminal" size={16} />
-            <span>
-              shop<span className="console-os"> · deploy@web-1</span> · {stacks[stack].runtime}
-            </span>
-            {phase === 'done' && <span className="chip chip-pass">{text.summary[lang]}</span>}
-          </div>
-          <div className="console-body" ref={logBox} role="log" aria-live="polite">
-            <pre>
-              {stepIndex === STEP.intro && (
-                <>
-                  <span className="log-line log-cmd">$ git log -1 --oneline</span>
-                  <span className="log-line log-ok">a1b2c3d {text.commit[lang]}</span>
-                  <span className="log-line log-muted">{text.twoWays[lang]}</span>
-                </>
-              )}
-              {stepIndex === STEP.race && log.length === 0 && (
-                <span className="log-line log-muted">{text.raceHint[lang]}</span>
-              )}
-              {log.map((line, i) => (
-                <span key={i} className={`log-line log-${line.tone ?? 'muted'}`}>
-                  {line.text}
-                </span>
-              ))}
-              {phase === 'done' && (
-                <span className="log-line log-ok">
-                  {text.summary[lang]} · {text.byHand[lang]} : {mMin} min, {errLabel(lang, mErr)} · {text.pipeline[lang]} :{' '}
-                  {fmtSec(pSec)}, {errLabel(lang, 0)}
-                </span>
-              )}
-            </pre>
-          </div>
-        </div>
+        <div className="card-panes">{cards}</div>
       )}
     </div>
   )

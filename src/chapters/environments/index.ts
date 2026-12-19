@@ -6,8 +6,8 @@ import { EnvironmentsStage } from './Stage'
 export const environments: ChapterDef = {
   id: '1-6',
   summary: {
-    fr: 'Le même artefact passe de dev à staging puis en prod. Quand la prod casse, on revient en arrière en secondes.',
-    en: 'The same artifact moves from dev to staging to production. When production breaks, you roll back in seconds.',
+    fr: 'Le même paquet passe de dev à la préprod puis en production. Quand la production casse, on revient en arrière en quelques secondes.',
+    en: 'The same package moves from dev to staging to production. When production breaks, you roll back in seconds.',
   },
   minutes: 7,
   steps,

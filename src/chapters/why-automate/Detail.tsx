@@ -1,38 +1,27 @@
-import { CommandBlock } from '../../components/ui/Code'
-import { Tabs } from '../../components/ui/Tabs'
-import { stacks } from '../../data/stacks'
-import { t } from '../../i18n/strings'
-import { STACKS, stackStore, useStack } from '../../lib/prefs'
+import { PlainNotes } from '../../components/ui/PlainNotes'
 import type { DetailProps } from '../types'
-import { deploySteps, text } from './content'
+import { ask, deploySteps, text } from './content'
 
-const stackOptions = STACKS.map((id) => ({ value: id, label: stacks[id].label }))
-
-/** Inspect pattern for chapter 1.1: the risk of each manual gesture, and the human's checklist. */
+/** Inspect pattern for chapter 1.1: what each manual gesture is, and what can go wrong with it. */
 export function WhyAutomateDetail({ lang, selected }: DetailProps) {
-  const stack = useStack()
   const step = deploySteps.find((s) => s.key === selected) ?? null
-
-  const stackTabs = <Tabs label={t('project', lang)} value={stack} options={stackOptions} onChange={stackStore.set} />
+  const notes = <PlainNotes lang={lang} why={text.whyText} ask={ask} tools={text.toolsText} />
 
   if (!step) {
     return (
       <div className="detail">
         <p className="detail-text">{text.inspectHint[lang]}</p>
         <section className="detail-section">
-          <div className="detail-row">
-            <h4>{text.runbook[lang]}</h4>
-            {stackTabs}
-          </div>
-          <ol className="runbook">
+          <h4 className="detail-label">{text.checklist[lang]}</h4>
+          <ol className="detail-list">
             {deploySteps.map((s) => (
               <li key={s.key}>
-                <span className="runbook-name">{s.name[lang]}</span>
-                <code>{s.commands[stack]}</code>
+                <strong>{s.name[lang]}</strong> · {s.gesture[lang]}
               </li>
             ))}
           </ol>
         </section>
+        {notes}
       </div>
     )
   }
@@ -47,20 +36,18 @@ export function WhyAutomateDetail({ lang, selected }: DetailProps) {
         </span>
       </header>
       <section className="detail-section">
-        <h4 className="detail-label">{text.whatCanGoWrong[lang]}</h4>
-        <p className="detail-risk">{step.risk[lang]}</p>
+        <h4 className="detail-label">{text.whatHumanDoes[lang]}</h4>
+        <p className="detail-text">{step.gesture[lang]}</p>
       </section>
       <section className="detail-section">
-        <div className="detail-row">
-          <h4>{text.byHandCmd[lang]}</h4>
-          {stackTabs}
-        </div>
-        <CommandBlock commands={[step.commands[stack]]} />
+        <h4 className="detail-label">{text.whatCanGoWrong[lang]}</h4>
+        <p className="detail-risk">{step.risk[lang]}</p>
       </section>
       <section className="detail-section">
         <h4 className="detail-label">{text.inPipeline[lang]}</h4>
         <p className="detail-note">{text.inPipelineText[lang]}</p>
       </section>
+      {notes}
     </div>
   )
 }

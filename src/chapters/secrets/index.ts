@@ -1,20 +1,18 @@
 import type { ChapterDef } from '../types'
-import { historyOf, objectives, STEP, steps } from './content'
+import { history, objectives, STEP, steps } from './content'
 import { SecretsDetail } from './Detail'
 import { SecretsStage } from './Stage'
-
-const ids = historyOf('node').map((c) => c.id)
 
 export const secrets: ChapterDef = {
   id: '2-3',
   summary: {
-    fr: 'Un mot de passe commité, supprimé, puis retrouvé dans l’historique Git et dans les logs de CI. Et comment l’arrêter avant le commit.',
-    en: 'A password committed, deleted, then found again in the Git history and the CI logs. And how to stop it before the commit.',
+    fr: 'Un mot de passe enregistré, retiré, puis retrouvé dans l’historique du projet et dans le journal du pipeline. Et comment l’arrêter avant l’enregistrement.',
+    en: 'A password saved, removed, then found again in the project history and the pipeline log. And how to stop it before the save.',
   },
   minutes: 8,
   steps,
   objectives,
   Stage: SecretsStage,
   Detail: SecretsDetail,
-  defaultSelection: (stepIndex) => (stepIndex === STEP.commit || stepIndex === STEP.remove ? ids[1] : null),
+  defaultSelection: (stepIndex) => (stepIndex === STEP.commit || stepIndex === STEP.remove ? history[1].id : null),
 }

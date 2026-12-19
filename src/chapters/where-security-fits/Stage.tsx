@@ -1,16 +1,15 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import {
-  bugLine,
   CHECKS,
   checks,
   PROBLEMS,
@@ -18,6 +17,7 @@ import {
   spots,
   STEP,
   text,
+  tools,
   type CheckKey,
   type ProblemKey,
   type SpotKey,
@@ -27,8 +27,8 @@ const COLOR = 'var(--line-2)'
 const LAST = spots.length - 1
 
 /** One line, five stations, and under each station a zone for cost bars or detection tags. */
-const WIDE = { w: 820, h: 280, y: 74, x0: 40, xs: [120, 270, 420, 570, 720], font: 18, roles: true, scale: 0.85, base: 262, barMax: 84, barW: 64, tagW: 96 }
-const NARROW = { w: 540, h: 270, y: 70, x0: 18, xs: [66, 168, 270, 372, 474], font: 15, roles: false, scale: 0.6, base: 254, barMax: 110, barW: 46, tagW: 84 }
+const WIDE = { w: 820, h: 280, y: 74, x0: 40, xs: [120, 270, 420, 570, 720], font: 18, roles: true, scale: 0.85, base: 262, barMax: 84, barW: 64, tagW: 112 }
+const NARROW = { w: 540, h: 270, y: 70, x0: 18, xs: [66, 168, 270, 372, 474], font: 15, roles: false, scale: 0.6, base: 254, barMax: 110, barW: 46, tagW: 96 }
 
 interface Challenge {
   selected: CheckKey | null
@@ -43,7 +43,6 @@ const freshChallenge: Challenge = { selected: null, placed: {}, feedback: null }
 export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g = compact ? NARROW : WIDE
-  const stack = useStack()
   const motion = useTrackMotion()
   const dist = (i: number) => g.xs[i] - g.x0
 
@@ -129,11 +128,58 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
   }
 
   const spot = caught !== null ? spots[caught] : null
-  const sep = lang === 'fr' ? ' : ' : ': '
-  const bug = bugLine[stack]
+
+  let cards: ReactNode = null
+  if (stepIndex === STEP.intro) {
+    cards = (
+      <InfoCard title={text.bugTitle[lang]}>
+        <dl className="fact-list">
+          <dt>{text.bugWhatLabel[lang]}</dt>
+          <dd>{text.bugWhat[lang]}</dd>
+          <dt>{text.bugRiskLabel[lang]}</dt>
+          <dd className="is-block">{text.bugRisk[lang]}</dd>
+          <dt>{text.bugNameLabel[lang]}</dt>
+          <dd>{text.bugName[lang]}</dd>
+        </dl>
+      </InfoCard>
+    )
+  } else if (isCatch) {
+    cards = spot ? (
+      <InfoCard title={`${text.caughtAt[lang]} ${spot.name[lang]}`}>
+        <dl className="fact-list">
+          <dt>{text.time[lang]}</dt>
+          <dd>{spot.cost.time[lang]}</dd>
+          <dt>{text.who[lang]}</dt>
+          <dd>{spot.cost.who[lang]}</dd>
+          <dt>{text.impact[lang]}</dt>
+          <dd className={spot.cost.level >= 4 ? 'is-block' : undefined}>{spot.cost.impact[lang]}</dd>
+        </dl>
+        <p className="info-note">{spot.cost.story[lang]}</p>
+        {tried.length === spots.length && <p className="verdict pass">{text.allTried[lang]}</p>}
+      </InfoCard>
+    ) : (
+      <InfoCard title={text.bugTitle[lang]}>
+        <Ask active={!moving}>{text.catchHint[lang]}</Ask>
+      </InfoCard>
+    )
+  } else if (isVisible) {
+    cards = (
+      <InfoCard title={shown.name[lang]}>
+        <dl className="fact-list">
+          {spots
+            .filter((s) => shown.seenBy[s.key])
+            .map((s) => [
+              <dt key={`t-${s.key}`}>{s.name[lang]}</dt>,
+              <dd key={`d-${s.key}`}>{tools[shown.seenBy[s.key]!].name[lang]}</dd>,
+            ])}
+        </dl>
+        <p className="info-note">{shown.explain[lang]}</p>
+      </InfoCard>
+    )
+  }
 
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       {isVisible && (
         <div className="stage-actions">
           <Tabs
@@ -163,7 +209,7 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
                 onClick={() => setCh({ ...ch, selected: c, feedback: null })}
               >
                 <span className="label-long">{checks.find((x) => x.key === c)!.name[lang]}</span>
-                <span className="label-short">{capitalize(checks.find((x) => x.key === c)!.short)}</span>
+                <span className="label-short">{capitalize(checks.find((x) => x.key === c)!.short[lang])}</span>
               </button>
             ))}
           </div>
@@ -234,7 +280,7 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
                 <g className={`seen-tag${tag ? ' is-seen' : ''}`} aria-hidden="true" key={`${problem}-${s.key}`}>
                   <rect x={x - g.tagW / 2} y={g.base - 64} width={g.tagW} height="34" rx="17" />
                   <text x={x} y={g.base - 42} textAnchor="middle">
-                    {tag ?? text.notSeen[lang]}
+                    {tag ? tools[tag].tag[lang] : text.notSeen[lang]}
                   </text>
                 </g>
               )}
@@ -243,7 +289,7 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
                 <g className="seen-tag is-placed" aria-hidden="true" key={c}>
                   <rect x={x - g.tagW / 2} y={g.base - 64 - k * 40} width={g.tagW} height="34" rx="17" />
                   <text x={x} y={g.base - 42 - k * 40} textAnchor="middle">
-                    {checks.find((x) => x.key === c)!.short}
+                    {checks.find((x) => x.key === c)!.short[lang]}
                   </text>
                 </g>
               ))}
@@ -253,7 +299,7 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
 
         <Train
           bindRef={motion.bindTrain}
-          label="SQLi"
+          label={text.trainLabel[lang]}
           color={COLOR}
           tone={caught !== null && isCatch ? 'block' : 'line'}
           scale={g.scale}
@@ -264,14 +310,9 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
         <div className="console challenge">
           <div className="challenge-body">
             {solved ? (
-              <>
-                <p className="verdict pass">
-                  <Icon name="check" /> {text.solved[lang]}
-                </p>
-                <button className="btn" onClick={() => setCh(freshChallenge)}>
-                  {text.restart[lang]}
-                </button>
-              </>
+              <p className="verdict pass">
+                <Icon name="check" /> {text.solved[lang]}
+              </p>
             ) : (
               <>
                 <Ask step={1} done={!!ch.selected}>
@@ -290,43 +331,8 @@ export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, i
           </div>
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="terminal" size={16} />
-            <span>{bug.file}</span>
-            {isCatch && spot && <span className="chip chip-block">{spot.name[lang]}</span>}
-          </div>
-          <div className="console-body" aria-live="polite">
-            <pre key={scene}>
-              {stepIndex === STEP.intro && (
-                <>
-                  <span className="log-line log-cmd">$ git diff</span>
-                  <span className="log-line log-fail">+ {bug.line}</span>
-                  <span className="log-line log-muted"># {text.qComment[lang]}</span>
-                </>
-              )}
-              {isCatch && !spot && <span className="log-line log-muted">{moving ? '…' : text.catchHint[lang]}</span>}
-              {isCatch && spot && (
-                <>
-                  <span className="log-line log-fail">
-                    {text.caughtAt[lang]} {spot.name[lang]} · {text.time[lang]}
-                    {sep}
-                    {spot.cost.time[lang]} · {text.who[lang]}
-                    {sep}
-                    {spot.cost.who[lang]}
-                  </span>
-                  <span className="log-line log-cmd">{spot.cost.story[lang]}</span>
-                  <span className="log-line log-warn">
-                    {text.impact[lang]}
-                    {sep}
-                    {spot.cost.impact[lang]}
-                  </span>
-                  {tried.length === spots.length && <span className="log-line log-ok">{text.allTried[lang]}</span>}
-                </>
-              )}
-              {isVisible && <span className="log-line log-cmd">{shown.explain[lang]}</span>}
-            </pre>
-          </div>
+        <div className="card-panes" aria-live="polite">
+          {cards}
         </div>
       )}
     </div>

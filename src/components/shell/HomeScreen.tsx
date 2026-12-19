@@ -36,9 +36,7 @@ export function HomeScreen({ lang }: { lang: Lang }) {
                 <span className="preview-num">{preview.chapter.id.replace('-', '.')}</span> {preview.chapter.title[lang]}
               </h2>
               <p>{preview.chapter.pitch[lang]}</p>
-              <span className={`chip ${preview.chapter.available ? 'chip-pass' : ''}`}>
-                {preview.chapter.available ? t('open', lang) : t('soon', lang)}
-              </span>
+              {!preview.chapter.available && <span className="chip">{t('soon', lang)}</span>}
             </div>
           ) : (
             <div className="preview-card is-empty">

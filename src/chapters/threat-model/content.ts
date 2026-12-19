@@ -1,4 +1,3 @@
-import type { LogLine } from '../../data/stacks'
 import type { Localized } from '../../i18n/strings'
 import type { ChapterStep, Objective } from '../types'
 
@@ -9,6 +8,8 @@ export type PieceKey = 'repo' | 'deps' | 'tools' | 'runner' | 'secrets' | 'regis
 export interface Piece {
   key: PieceKey
   name: Localized
+  /** The name the team uses, shown muted in the Detail tab. */
+  tech?: string
   threat: Localized
   incident?: { text: Localized; label: Localized; url: string }
   defense: Localized
@@ -25,90 +26,94 @@ const SOURCES = {
 export const pieces: Piece[] = [
   {
     key: 'repo',
-    name: { fr: 'Dépôt', en: 'Repository' },
+    name: { fr: 'Code', en: 'Code' },
+    tech: 'repository (Git)',
     threat: {
-      fr: 'Pousser du code malveillant avec un compte volé ou un serveur Git compromis. Si la branche principale n’exige pas de revue, ce code part en prod comme n’importe quel commit.',
-      en: 'Push malicious code with a stolen account or a compromised Git server. If the main branch requires no review, that code ships like any other commit.',
+      fr: 'Ajouter du code malveillant avec le compte volé d’un développeur, ou en piratant le serveur qui garde le code. Si personne n’est obligé de relire, ce code part en prod comme n’importe quel changement.',
+      en: 'Add malicious code with a developer’s stolen account, or by hacking the server that holds the code. If nobody has to review it, that code ships like any other change.',
     },
     incident: {
       text: {
-        fr: 'En mars 2021, deux commits contenant une porte dérobée sont apparus dans le dépôt de PHP, sous les noms de deux mainteneurs. Ils ont été repérés et retirés avant toute version publiée.',
-        en: 'In March 2021, two commits containing a backdoor appeared in the PHP repository, under the names of two maintainers. They were spotted and reverted before any release.',
+        fr: 'En mars 2021, deux changements contenant une porte dérobée sont apparus dans le code du langage PHP, sous les noms de deux responsables du projet. Ils ont été repérés et retirés avant toute version publiée.',
+        en: 'In March 2021, two changes containing a backdoor appeared in the code of the PHP language, under the names of two project maintainers. They were spotted and removed before any release.',
       },
       label: { fr: 'ESET, 30 mars 2021', en: 'ESET, 30 March 2021' },
       url: SOURCES.php,
     },
     defense: {
-      fr: 'Revue obligatoire sur la branche principale, double authentification, commits signés. Lignes 3 et 4.',
-      en: 'Required review on the main branch, two-factor authentication, signed commits. Lines 3 and 4.',
+      fr: 'Relecture obligatoire de chaque changement, double authentification pour les comptes, changements signés par leur auteur. Lignes 3 et 4.',
+      en: 'Required review of every change, two-factor authentication on accounts, changes signed by their author. Lines 3 and 4.',
     },
   },
   {
     key: 'deps',
-    name: { fr: 'Dépendances', en: 'Dependencies' },
+    name: { fr: 'Composants', en: 'Components' },
+    tech: 'dependencies',
     threat: {
-      fr: 'Publier une version piégée d’un paquet que vous utilisez, ou d’un paquet au nom très proche. Le code entre à l’installation, sans passer par votre revue.',
-      en: 'Publish a trapped version of a package you use, or of one with a very similar name. The code comes in at install time, without going through your review.',
+      fr: 'Publier une version piégée d’un composant que vous utilisez, ou d’un composant au nom très proche. Il entre dans votre produit à l’installation, sans passer par votre relecture.',
+      en: 'Publish a trapped version of a component you use, or of one with a very similar name. It enters your product at install time, without going through your review.',
     },
     incident: {
       text: {
-        fr: 'En 2018, le nouveau mainteneur du paquet npm event-stream lui a ajouté une dépendance qui cherchait à voler les portefeuilles bitcoin d’une application précise, Copay.',
-        en: 'In 2018, the new maintainer of the npm package event-stream added a dependency that tried to steal the bitcoin wallets of one specific application, Copay.',
+        fr: 'En 2018, le nouveau responsable d’un composant très utilisé, event-stream, y a glissé du code qui cherchait à voler les portefeuilles bitcoin d’une application précise, Copay.',
+        en: 'In 2018, the new maintainer of a widely used component, event-stream, slipped in code that tried to steal the bitcoin wallets of one specific application, Copay.',
       },
       label: { fr: 'npm, novembre 2018', en: 'npm, November 2018' },
       url: SOURCES.eventStream,
     },
     defense: {
-      fr: 'Fichier de verrouillage, scan des dépendances, vérification des noms de paquets. Chapitres 2.5, 3.1 et 3.2.',
-      en: 'Lock file, dependency scanning, checking package names. Chapters 2.5, 3.1 and 3.2.',
+      fr: 'Figer les versions utilisées, contrôler les composants, vérifier leurs noms. Chapitres 2.5, 3.1 et 3.2.',
+      en: 'Freeze the versions in use, check the components, verify their names. Chapters 2.5, 3.1 and 3.2.',
     },
   },
   {
     key: 'tools',
-    name: { fr: 'Outils tiers', en: 'Third-party tools' },
+    name: { fr: 'Outils externes', en: 'Outside tools' },
+    tech: 'CI actions, plugins, install scripts',
     threat: {
-      fr: 'Modifier un outil que le pipeline télécharge à chaque exécution : une action, un script d’installation, un plugin. Il tourne avec tous les droits du job.',
-      en: 'Tamper with a tool the pipeline downloads on every run: an action, an install script, a plugin. It runs with all the rights of the job.',
+      fr: 'Modifier un outil que le pipeline télécharge à chaque passage. Il tourne avec tous les droits du pipeline, clés comprises.',
+      en: 'Tamper with a tool the pipeline downloads on every run. It runs with all the pipeline’s rights, keys included.',
     },
     incident: {
       text: {
-        fr: 'De janvier à avril 2021, le script d’upload de Codecov, utilisé dans des milliers de pipelines, a été modifié pour envoyer leurs variables d’environnement vers un serveur de l’attaquant.',
-        en: 'From January to April 2021, the Codecov upload script, used in thousands of pipelines, was modified to send their environment variables to an attacker’s server.',
+        fr: 'De janvier à avril 2021, un outil de Codecov utilisé dans des milliers de pipelines a été modifié pour envoyer leurs clés et mots de passe vers un serveur de l’attaquant.',
+        en: 'From January to April 2021, a Codecov tool used in thousands of pipelines was modified to send their keys and passwords to an attacker’s server.',
       },
       label: { fr: 'Codecov, 15 avril 2021', en: 'Codecov, 15 April 2021' },
       url: SOURCES.codecov,
     },
     defense: {
-      fr: 'Épingler les outils sur une version exacte et vérifier leur empreinte. Chapitre 3.3.',
-      en: 'Pin tools to an exact version and check their checksum. Chapter 3.3.',
+      fr: 'Fixer chaque outil sur une version exacte et vérifier son empreinte. Chapitre 3.3.',
+      en: 'Lock each tool to an exact version and check its fingerprint. Chapter 3.3.',
     },
   },
   {
     key: 'runner',
-    name: { fr: 'Runner', en: 'Runner' },
+    name: { fr: 'Machine de build', en: 'Build machine' },
+    tech: 'CI runner',
     threat: {
-      fr: 'Prendre la main sur la machine qui construit et modifier le code au moment de la compilation. Le dépôt reste propre, la relecture ne voit rien.',
-      en: 'Take over the machine that builds and change the code at compile time. The repository stays clean, and the review sees nothing.',
+      fr: 'Prendre la main sur la machine qui fabrique le paquet et modifier le code pendant la fabrication. Le code relu reste propre, la relecture ne voit rien.',
+      en: 'Take over the machine that makes the package and change the code while it is being built. The reviewed code stays clean, and the review sees nothing.',
     },
     incident: {
       text: {
-        fr: 'En 2020, un programme caché sur un serveur de build de SolarWinds remplaçait un fichier source pendant la compilation du logiciel Orion. Les mises à jour, signées par l’éditeur, contenaient une porte dérobée installée par des milliers de clients.',
-        en: 'In 2020, a hidden program on a SolarWinds build server swapped a source file while the Orion software was being compiled. The updates, signed by the vendor, contained a backdoor installed by thousands of customers.',
+        fr: 'En 2020, un programme caché sur une machine de build de SolarWinds remplaçait un fichier pendant la fabrication du logiciel Orion. Les mises à jour, signées par l’éditeur, contenaient une porte dérobée installée par des milliers de clients.',
+        en: 'In 2020, a hidden program on a SolarWinds build machine swapped a file while the Orion software was being built. The updates, signed by the vendor, contained a backdoor installed by thousands of customers.',
       },
       label: { fr: 'CrowdStrike, janvier 2021', en: 'CrowdStrike, January 2021' },
       url: SOURCES.sunspot,
     },
     defense: {
-      fr: 'Runners éphémères recréés à chaque job, et provenance du build vérifiable. Chapitre 4.3.',
-      en: 'Ephemeral runners recreated for every job, and verifiable build provenance. Chapter 4.3.',
+      fr: 'Une machine neuve pour chaque fabrication, et une preuve vérifiable de l’endroit où le paquet a été fabriqué. Chapitre 4.3.',
+      en: 'A fresh machine for every build, and verifiable proof of where the package was made. Chapter 4.3.',
     },
   },
   {
     key: 'secrets',
     name: { fr: 'Secrets', en: 'Secrets' },
     threat: {
-      fr: 'Lire les clés que le pipeline utilise : accès au cloud, à la base de données, jetons de déploiement. L’attaquant n’a pas besoin de modifier le code, il se sert directement.',
-      en: 'Read the keys the pipeline uses: cloud access, database access, deploy tokens. The attacker does not need to change any code, they help themselves.',
+      fr: 'Lire les clés et mots de passe que le pipeline utilise : accès à l’hébergement, à la base de données, droit d’installer en prod. L’attaquant n’a pas besoin de modifier le code, il se sert directement.',
+      en: 'Read the keys and passwords the pipeline uses: access to the hosting, to the database, the right to install in production. The attacker does not need to change any code, they help themselves.',
     },
     incident: {
       text: {
@@ -119,28 +124,29 @@ export const pieces: Piece[] = [
       url: SOURCES.circleci,
     },
     defense: {
-      fr: 'Secrets à durée de vie courte et limités au strict nécessaire. Chapitres 2.3 et 4.1.',
-      en: 'Short-lived secrets limited to what is strictly needed. Chapters 2.3 and 4.1.',
+      fr: 'Des clés qui expirent vite et n’ouvrent que le strict nécessaire. Chapitres 2.3 et 4.1.',
+      en: 'Keys that expire quickly and open only what is strictly needed. Chapters 2.3 and 4.1.',
     },
   },
   {
     key: 'registry',
-    name: { fr: 'Registre', en: 'Registry' },
+    name: { fr: 'Entrepôt', en: 'Package store' },
+    tech: 'artifact registry',
     threat: {
-      fr: 'Remplacer un artefact déjà testé par une version modifiée, entre le build et le déploiement. Le déploiement installe ce qu’il trouve sous ce nom.',
-      en: 'Replace an already tested artifact with a modified one, between the build and the deploy. The deploy installs whatever it finds under that name.',
+      fr: 'Remplacer un paquet déjà testé par une version modifiée, entre la fabrication et l’installation. L’installation prend ce qu’elle trouve sous ce nom.',
+      en: 'Replace an already tested package with a modified one, between the build and the install. The install takes whatever it finds under that name.',
     },
     defense: {
-      fr: 'Signer l’artefact au build et vérifier la signature avant de déployer. Chapitre 4.3.',
-      en: 'Sign the artifact at build time and check the signature before deploying. Chapter 4.3.',
+      fr: 'Signer le paquet à sa fabrication et vérifier la signature avant de l’installer. Chapitre 4.3.',
+      en: 'Sign the package when it is built and check the signature before installing it. Chapter 4.3.',
     },
   },
   {
     key: 'prod',
     name: { fr: 'Prod', en: 'Prod' },
     threat: {
-      fr: 'La cible finale : les données et l’argent des clients. Elle est atteinte dès que l’attaquant peut faire déployer son code ou utiliser les droits de déploiement du pipeline.',
-      en: 'The final target: customer data and money. It is reached as soon as the attacker can get their code deployed or use the pipeline’s deploy rights.',
+      fr: 'La cible finale : les données et l’argent des clients. Elle est atteinte dès que l’attaquant peut faire installer son code ou utiliser les droits d’installation du pipeline.',
+      en: 'The final target: customer data and money. It is reached as soon as the attacker can get their code installed or use the pipeline’s install rights.',
     },
     defense: {
       fr: 'Donner au pipeline le moins de droits possible sur la prod. Chapitre 4.1.',
@@ -156,54 +162,47 @@ export const attacksOfStep: Record<number, { piece: PieceKey; exfil?: boolean }[
   [STEP.secrets]: [{ piece: 'secrets', exfil: true }],
 }
 
-/** Console story of each step. */
-export const storyOfStep: Record<number, { fr: LogLine[]; en: LogLine[] }> = {
-  [STEP.intro]: {
-    fr: [
-      { text: 'pipeline : accès au code, aux secrets et aux droits de déploiement', tone: 'cmd' },
-      { text: 'attaquant : veut faire tourner son code en prod, ou repartir avec les secrets', tone: 'warn' },
-    ],
-    en: [
-      { text: 'pipeline: access to the code, the secrets and the deploy rights', tone: 'cmd' },
-      { text: 'attacker: wants their code running in prod, or to leave with the secrets', tone: 'warn' },
-    ],
-  },
-  [STEP.code]: {
-    fr: [
-      { text: 'attaquant → main : commit 9f3e1c2 « fix typo » (compte volé, pas de revue exigée)', tone: 'fail' },
-      { text: 'pipeline  : build ✓  tests ✓', tone: 'ok' },
-      { text: 'prod      : le code de l’attaquant est en ligne', tone: 'fail' },
-    ],
-    en: [
-      { text: 'attacker → main: commit 9f3e1c2 "fix typo" (stolen account, no review required)', tone: 'fail' },
-      { text: 'pipeline : build ✓  tests ✓', tone: 'ok' },
-      { text: 'prod     : the attacker’s code is live', tone: 'fail' },
-    ],
-  },
-  [STEP.tooling]: {
-    fr: [
-      { text: 'dépôt     : code relu, propre', tone: 'ok' },
-      { text: 'runner    : un fichier source est remplacé pendant la compilation, puis restauré', tone: 'fail' },
-      { text: 'prod      : l’artefact signé contient une porte dérobée', tone: 'fail' },
-    ],
-    en: [
-      { text: 'repo     : reviewed code, clean', tone: 'ok' },
-      { text: 'runner   : a source file is swapped during the build, then restored', tone: 'fail' },
-      { text: 'prod     : the signed artifact contains a backdoor', tone: 'fail' },
-    ],
-  },
-  [STEP.secrets]: {
-    fr: [
-      { text: 'secrets   : AWS_ACCESS_KEY_ID, DATABASE_URL envoyés vers un serveur inconnu', tone: 'fail' },
-      { text: 'pipeline  : build ✓  tests ✓  déploiement ✓', tone: 'ok' },
-      { text: 'prod      : rien n’a changé, mais l’attaquant a les clés', tone: 'warn' },
-    ],
-    en: [
-      { text: 'secrets  : AWS_ACCESS_KEY_ID, DATABASE_URL sent to an unknown server', tone: 'fail' },
-      { text: 'pipeline : build ✓  tests ✓  deploy ✓', tone: 'ok' },
-      { text: 'prod     : nothing changed, but the attacker has the keys', tone: 'warn' },
-    ],
-  },
+export interface StoryLine {
+  text: Localized
+  tone: 'ok' | 'fail' | 'warn' | 'muted'
+}
+
+/** What happens at each step, line by line. */
+export const storyOfStep: Record<number, StoryLine[]> = {
+  [STEP.intro]: [
+    {
+      text: { fr: 'Le pipeline a accès au code, aux clés et au droit d’installer en prod.', en: 'The pipeline has access to the code, the keys and the right to install in production.' },
+      tone: 'muted',
+    },
+    {
+      text: { fr: 'L’attaquant veut faire tourner son code en prod, ou repartir avec les clés.', en: 'The attacker wants their code running in production, or to leave with the keys.' },
+      tone: 'warn',
+    },
+  ],
+  [STEP.code]: [
+    {
+      text: { fr: 'Un changement « correction de faute de frappe » arrive, envoyé avec un compte volé. Personne n’est obligé de le relire.', en: 'A "typo fix" change comes in, sent with a stolen account. Nobody has to review it.' },
+      tone: 'fail',
+    },
+    { text: { fr: 'Le pipeline construit et teste : tout est vert.', en: 'The pipeline builds and tests: all green.' }, tone: 'ok' },
+    { text: { fr: 'Le code de l’attaquant est en ligne.', en: 'The attacker’s code is live.' }, tone: 'fail' },
+  ],
+  [STEP.tooling]: [
+    { text: { fr: 'Le code a été relu, il est propre.', en: 'The code was reviewed, it is clean.' }, tone: 'ok' },
+    {
+      text: { fr: 'Sur la machine de build, un fichier est remplacé pendant la fabrication, puis remis en place.', en: 'On the build machine, a file is swapped during the build, then put back.' },
+      tone: 'fail',
+    },
+    { text: { fr: 'Le paquet signé et livré contient une porte dérobée.', en: 'The signed, shipped package contains a backdoor.' }, tone: 'fail' },
+  ],
+  [STEP.secrets]: [
+    {
+      text: { fr: 'Un outil envoie la clé de l’hébergement et le mot de passe de la base vers un serveur inconnu.', en: 'A tool sends the hosting key and the database password to an unknown server.' },
+      tone: 'fail',
+    },
+    { text: { fr: 'Le pipeline construit, teste et installe : tout est vert.', en: 'The pipeline builds, tests and installs: all green.' }, tone: 'ok' },
+    { text: { fr: 'Rien n’a changé en prod, mais l’attaquant a les clés.', en: 'Nothing changed in production, but the attacker has the keys.' }, tone: 'warn' },
+  ],
 }
 
 export interface Scenario {
@@ -215,35 +214,35 @@ export interface Scenario {
 export const scenarios: Scenario[] = [
   {
     text: {
-      fr: 'Un paquet très utilisé change de mainteneur. Sa nouvelle version ajoute du code qui s’exécute à l’installation, dans votre build.',
-      en: 'A widely used package gets a new maintainer. Its new version adds code that runs at install time, inside your build.',
+      fr: 'Un composant très utilisé change de responsable. Sa nouvelle version ajoute du code qui se lance à l’installation, pendant la fabrication de votre produit.',
+      en: 'A widely used component gets a new maintainer. Its new version adds code that runs at install time, while your product is being built.',
     },
     answer: 'deps',
     explain: {
-      fr: 'L’attaquant est entré par une dépendance : votre code n’a pas changé, mais ce que vous installez, si.',
-      en: 'The attacker came in through a dependency: your code did not change, but what you install did.',
+      fr: 'L’attaquant est entré par un composant : votre code n’a pas changé, mais ce que vous installez, si.',
+      en: 'The attacker came in through a component: your code did not change, but what you install did.',
     },
   },
   {
     text: {
-      fr: 'Après les tests, quelqu’un remplace l’image validée par une image modifiée, en gardant exactement le même nom et le même tag.',
-      en: 'After the tests, someone replaces the validated image with a modified one, keeping exactly the same name and tag.',
+      fr: 'Après les tests, quelqu’un remplace le paquet validé par un paquet modifié, en gardant exactement le même nom et le même numéro de version.',
+      en: 'After the tests, someone replaces the approved package with a modified one, keeping exactly the same name and version number.',
     },
     answer: 'registry',
     explain: {
-      fr: 'Le registre : le déploiement récupère l’image par son nom, sans vérifier que c’est bien celle qui a été testée.',
-      en: 'The registry: the deploy fetches the image by name, without checking it is the one that was tested.',
+      fr: 'L’entrepôt : l’installation récupère le paquet par son nom, sans vérifier que c’est bien celui qui a été testé.',
+      en: 'The package store: the install fetches the package by name, without checking it is the one that was tested.',
     },
   },
   {
     text: {
-      fr: 'Un runner auto-hébergé est partagé entre plusieurs projets et n’est jamais nettoyé. Un job laisse un programme qui modifie les builds suivants.',
-      en: 'A self-hosted runner is shared between several projects and never cleaned. One job leaves a program behind that alters the next builds.',
+      fr: 'Une machine de build, installée par l’entreprise, sert à plusieurs projets et n’est jamais remise à zéro. Un passage y laisse un programme qui modifie les fabrications suivantes.',
+      en: 'A build machine set up by the company serves several projects and is never wiped. One run leaves a program behind that alters the next builds.',
     },
     answer: 'runner',
     explain: {
-      fr: 'Le runner : la machine de build garde un état d’un job à l’autre. Un runner recréé à chaque job aurait effacé le programme.',
-      en: 'The runner: the build machine keeps state from one job to the next. A runner recreated for every job would have wiped the program.',
+      fr: 'La machine de build : elle garde des traces d’un passage à l’autre. Une machine neuve à chaque fabrication aurait effacé le programme.',
+      en: 'The build machine: it keeps traces from one run to the next. A fresh machine for every build would have wiped the program.',
     },
   },
 ]
@@ -253,8 +252,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les pièces', en: 'The parts' },
     title: { fr: 'Le pipeline vu par un attaquant', en: 'The pipeline as an attacker sees it' },
     text: {
-      fr: 'Un pipeline a accès au code, aux secrets et aux droits de déploiement. Pour un attaquant, c’est un chemin vers la prod. Le modèle de menace consiste à passer chaque pièce en revue et à se demander ce qu’on pourrait en faire. Cliquez les pièces pour le voir.',
-      en: 'A pipeline has access to the code, the secrets and the deploy rights. For an attacker, it is a road to production. A threat model means going through each part and asking what could be done with it. Click the parts to see.',
+      fr: 'Un pipeline a accès au code, aux clés et au droit d’installer en prod. Pour un attaquant, c’est un chemin vers la prod. Le modèle de menace consiste à passer chaque pièce en revue et à se demander ce qu’on pourrait en faire. Cliquez les pièces pour le voir.',
+      en: 'A pipeline has access to the code, the keys and the right to install in production. For an attacker, it is a road to production. A threat model means going through each part and asking what could be done with it. Click the parts to see.',
     },
     keyIdea: {
       fr: 'Un attaquant vise deux choses : faire tourner son code en prod, ou repartir avec les secrets.',
@@ -266,8 +265,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Par le code', en: 'Via the code' },
     title: { fr: 'Entrer par le code', en: 'Getting in through the code' },
     text: {
-      fr: 'Première porte : ce qui entre dans le build. Un commit poussé avec un compte volé, ou une dépendance piégée. Le pipeline fait son travail normalement et livre le code de l’attaquant.',
-      en: 'First door: what goes into the build. A commit pushed with a stolen account, or a trapped dependency. The pipeline does its job as usual and ships the attacker’s code.',
+      fr: 'Première porte : ce qui entre dans la fabrication. Un changement envoyé avec un compte volé, ou un composant piégé. Le pipeline fait son travail normalement et livre le code de l’attaquant.',
+      en: 'First door: what goes into the build. A change sent with a stolen account, or a trapped component. The pipeline does its job as usual and ships the attacker’s code.',
     },
     keyIdea: {
       fr: 'Le pipeline ne sait pas qui a écrit le code. Il construit et déploie ce qu’on lui donne.',
@@ -283,16 +282,16 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Par l’outillage', en: 'Via the tooling' },
     title: { fr: 'Entrer par l’outillage', en: 'Getting in through the tooling' },
     text: {
-      fr: 'Deuxième porte : les outils qui fabriquent l’artefact. Si le runner ou un outil téléchargé pendant le build est compromis, le code relu peut être propre et l’artefact modifié quand même.',
-      en: 'Second door: the tools that make the artifact. If the runner or a tool downloaded during the build is compromised, the reviewed code can be clean and the artifact still be modified.',
+      fr: 'Deuxième porte : ce qui fabrique le paquet. Si la machine de build ou un outil téléchargé pendant la fabrication est piraté, le code relu peut être propre et le paquet modifié quand même.',
+      en: 'Second door: what makes the package. If the build machine or a tool downloaded during the build is hacked, the reviewed code can be clean and the package still be modified.',
     },
     keyIdea: {
-      fr: 'Relire le code ne suffit pas à garantir l’artefact : il faut aussi pouvoir faire confiance à la machine qui le construit.',
-      en: 'Reviewing the code does not guarantee the artifact: you also need to trust the machine that builds it.',
+      fr: 'Relire le code ne suffit pas à garantir le paquet : il faut aussi pouvoir faire confiance à la machine qui le fabrique.',
+      en: 'Reviewing the code does not guarantee the package: you also need to trust the machine that builds it.',
     },
     kind: 'concept',
     source: {
-      label: { fr: 'CrowdStrike : SUNSPOT, l’implant du build SolarWinds', en: 'CrowdStrike: SUNSPOT, the SolarWinds build implant' },
+      label: { fr: 'CrowdStrike : SUNSPOT, le programme caché dans le build de SolarWinds', en: 'CrowdStrike: SUNSPOT, the program hidden in the SolarWinds build' },
       url: SOURCES.sunspot,
     },
   },
@@ -300,8 +299,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les secrets', en: 'The secrets' },
     title: { fr: 'Repartir avec les secrets', en: 'Leaving with the secrets' },
     text: {
-      fr: 'Troisième porte : le pipeline détient des clés. Ici, la rame arrive en prod sans problème, tout est vert. Mais pendant le build, un outil a envoyé les variables d’environnement ailleurs.',
-      en: 'Third door: the pipeline holds keys. Here the train reaches production without trouble, everything is green. But during the build, a tool sent the environment variables somewhere else.',
+      fr: 'Troisième porte : le pipeline détient des clés. Ici, la rame arrive en prod sans problème, tout est vert. Mais pendant la fabrication, un outil a envoyé les clés ailleurs.',
+      en: 'Third door: the pipeline holds keys. Here the train reaches production without trouble, everything is green. But during the build, a tool sent the keys somewhere else.',
     },
     keyIdea: {
       fr: 'Un pipeline tout vert peut quand même avoir fuité ses secrets. Il faut les limiter, et savoir les changer vite.',
@@ -331,7 +330,7 @@ export const objectives: Objective[] = [
     step: STEP.code,
   },
   {
-    text: { fr: 'Pourquoi le build lui-même doit être protégé', en: 'Why the build itself must be protected' },
+    text: { fr: 'Pourquoi la fabrication elle-même doit être protégée', en: 'Why the build itself must be protected' },
     step: STEP.tooling,
   },
   {
@@ -343,7 +342,7 @@ export const objectives: Objective[] = [
 export const text = {
   attacker: { fr: 'attaquant', en: 'attacker' },
   unknownServer: { fr: 'serveur inconnu', en: 'unknown server' },
-  story: { fr: 'déroulé', en: 'timeline' },
+  story: { fr: 'Ce qui se passe', en: 'What happens' },
   attack: { fr: 'Attaque', en: 'Attack' },
   pickPiece: {
     fr: 'Cliquez sur le schéma la pièce par laquelle l’attaquant est entré.',
@@ -359,7 +358,6 @@ export const text = {
     fr: 'Défi réussi. Ce chapitre est terminé, la station est validée sur le plan.',
     en: 'Challenge solved. This chapter is complete and the station is checked on the map.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
     fr: 'Cliquez une pièce du schéma pour voir ce qu’un attaquant pourrait en faire.',
     en: 'Click a part of the diagram to see what an attacker could do with it.',
@@ -367,4 +365,27 @@ export const text = {
   threat: { fr: 'Ce qu’un attaquant peut faire', en: 'What an attacker can do' },
   incident: { fr: 'C’est arrivé', en: 'It happened' },
   defense: { fr: 'Comment s’en protéger', en: 'How to protect it' },
+  whyText: {
+    fr: 'Le pipeline détient les clés de la prod. Celui qui le contrôle peut livrer son propre code à vos clients, avec votre signature, sans toucher à vos serveurs.',
+    en: 'The pipeline holds the keys to production. Whoever controls it can ship their own code to your customers, under your signature, without touching your servers.',
+  },
+  toolsText: {
+    fr: 'Le cadre SLSA et l’OWASP Top 10 CI/CD Security Risks servent de liste de contrôle. GitHub, GitLab et les outils de sécurité du code proposent des réglages par défaut plus stricts.',
+    en: 'The SLSA framework and the OWASP Top 10 CI/CD Security Risks serve as checklists. GitHub, GitLab and code security tools offer stricter default settings.',
+  },
 } satisfies Record<string, Localized>
+
+export const ask: Localized[] = [
+  {
+    fr: 'Qui peut modifier le code qui part en prod, et un changement peut-il passer sans relecture ?',
+    en: 'Who can change the code that goes to production, and can a change get through without review?',
+  },
+  {
+    fr: 'Quels outils externes le pipeline télécharge-t-il, et sont-ils fixés sur une version précise ?',
+    en: 'Which outside tools does the pipeline download, and are they locked to an exact version?',
+  },
+  {
+    fr: 'Si une clé du pipeline fuit demain, combien de temps faut-il pour la changer partout ?',
+    en: 'If a pipeline key leaks tomorrow, how long does it take to change it everywhere?',
+  },
+]

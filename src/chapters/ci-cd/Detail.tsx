@@ -1,95 +1,12 @@
-import { useState } from 'react'
-import { CodeFile } from '../../components/ui/Code'
-import { Tabs } from '../../components/ui/Tabs'
-import { ciLabel, pipelineFileName, stacks, type FileLine } from '../../data/stacks'
+import { PlainNotes } from '../../components/ui/PlainNotes'
 import { t } from '../../i18n/strings'
-import { CI_SYSTEMS, ciStore, useCi, useStack, type CiSystem } from '../../lib/prefs'
 import type { DetailProps } from '../types'
-import {
-  MODES,
-  modeName,
-  modeOfStep,
-  modeShort,
-  stations,
-  text,
-  whoLabel,
-  whoRuns,
-  type Mode,
-} from './content'
+import { ask, MODES, modeName, modeOfStep, modeShort, stations, text, whoLabel, whoRuns } from './content'
 
-const ciOptions = CI_SYSTEMS.map((id) => ({ value: id, label: ciLabel[id] }))
-
-/** The release jobs of a pipeline file for each practice. Highlighted lines carry the human decision. */
-function releaseJobs(mode: Mode, ci: CiSystem, artifact: string): FileLine[] {
-  const hl = (...texts: string[]): FileLine[] => texts.map((t) => ({ text: t, station: 'deploy' }))
-  const plain = (...texts: string[]): FileLine[] => texts.map((t) => ({ text: t }))
-  if (ci === 'github') {
-    if (mode === 'ci')
-      return [
-        ...plain('jobs:', '  build-and-test:', '    runs-on: ubuntu-latest', '    steps: [...]', ''),
-        ...hl('# no release job: packaging and deploying', '# are done by hand, outside the pipeline'),
-      ]
-    return [
-      ...plain(
-        'jobs:',
-        '  build-and-test: [...]',
-        '  staging:',
-        '    needs: build-and-test',
-        '    environment: staging',
-        `    steps: [./deploy.sh ${artifact} --env staging]`,
-        '',
-        '  production:',
-        '    needs: staging',
-      ),
-      ...(mode === 'delivery'
-        ? hl(
-            '    environment: production',
-            '    # Settings > Environments > production:',
-            '    # "Required reviewers" pauses this job',
-            '    # until someone approves it',
-          )
-        : plain('    environment: production')),
-      ...plain(`    steps: [./deploy.sh ${artifact} --env production]`),
-    ]
-  }
-  if (mode === 'ci')
-    return [
-      ...plain('stages: [build, test]', ''),
-      ...hl('# no deploy stage: packaging and deploying', '# are done by hand, outside the pipeline'),
-    ]
-  return [
-    ...plain(
-      'stages: [build, test, package, staging, production]',
-      '',
-      'deploy-staging:',
-      '  stage: staging',
-      '  environment: staging',
-      `  script: [./deploy.sh ${artifact} --env staging]`,
-      '',
-      'deploy-production:',
-      '  stage: production',
-      '  environment: production',
-    ),
-    ...(mode === 'delivery' ? hl('  when: manual   # waits for a click') : []),
-    ...plain(`  script: [./deploy.sh ${artifact} --env production]`),
-  ]
-}
-
-/** Inspect pattern for chapter 1.3: who triggers each station, and how the approval is written. */
+/** Inspect pattern for chapter 1.3: who triggers each station in each practice. */
 export function CiCdDetail({ lang, stepIndex, selected }: DetailProps) {
-  const stack = useStack()
-  const ci = useCi()
-  const stepMode = modeOfStep(stepIndex) ?? 'delivery'
-  const [own, setOwn] = useState<Mode>(stepMode)
-  const [prevStep, setPrevStep] = useState(stepIndex)
-  if (prevStep !== stepIndex) {
-    setPrevStep(stepIndex)
-    setOwn(stepMode)
-  }
-  const mode = own
-  const setMode = setOwn
+  const mode = modeOfStep(stepIndex)
   const station = stations.find((s) => s.key === selected) ?? null
-  const file = releaseJobs(mode, ci, stacks[stack].artifact)
 
   return (
     <div className="detail">
@@ -134,22 +51,7 @@ export function CiCdDetail({ lang, stepIndex, selected }: DetailProps) {
           </tbody>
         </table>
       </section>
-
-      <section className="detail-section">
-        <div className="detail-row">
-          <h4>{text.inTheFile[lang]}</h4>
-          <Tabs label={t('ciSyntax', lang)} value={ci} options={ciOptions} onChange={ciStore.set} />
-        </div>
-        <Tabs
-          label={text.practice[lang]}
-          value={mode}
-          options={MODES.map((m) => ({ value: m, label: modeShort[m][lang] }))}
-          onChange={setMode}
-          className="detail-tabs"
-        />
-        <div className="file-name">{pipelineFileName[ci]}</div>
-        <CodeFile lines={file} highlight="deploy" label={`${pipelineFileName[ci]} (${modeName[mode][lang]})`} />
-      </section>
+      <PlainNotes lang={lang} why={text.whyText} ask={ask} />
     </div>
   )
 }

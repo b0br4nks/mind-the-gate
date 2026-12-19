@@ -1,10 +1,19 @@
+import { PlainNotes } from '../../components/ui/PlainNotes'
+import { t } from '../../i18n/strings'
 import type { DetailProps } from '../types'
-import { pieces, text } from './content'
+import { ask, pieces, text } from './content'
 
 /** Inspect pattern for chapter 2.2: what an attacker could do with a part of the pipeline, a real case, and the defense. */
 export function ThreatModelDetail({ lang, selected }: DetailProps) {
   const piece = pieces.find((p) => p.key === selected) ?? null
-  if (!piece) return <p className="detail-text">{text.inspectHint[lang]}</p>
+  const notes = <PlainNotes lang={lang} why={text.whyText} ask={ask} tools={text.toolsText} />
+  if (!piece)
+    return (
+      <div className="detail">
+        <p className="detail-text">{text.inspectHint[lang]}</p>
+        {notes}
+      </div>
+    )
 
   return (
     <div className="detail">
@@ -12,6 +21,13 @@ export function ThreatModelDetail({ lang, selected }: DetailProps) {
         <span className="detail-dot" aria-hidden="true" />
         <h3>{piece.name[lang]}</h3>
       </header>
+      {piece.tech && (
+        <p className="detail-muted">
+          {t('technicalName', lang)}
+          {lang === 'fr' ? ' : ' : ': '}
+          {piece.tech}
+        </p>
+      )}
 
       <section className="detail-section">
         <h4 className="detail-label">{text.threat[lang]}</h4>
@@ -34,6 +50,7 @@ export function ThreatModelDetail({ lang, selected }: DetailProps) {
         <h4 className="detail-label">{text.defense[lang]}</h4>
         <p className="detail-text">{piece.defense[lang]}</p>
       </section>
+      {notes}
     </div>
   )
 }

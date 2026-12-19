@@ -4,6 +4,7 @@ import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { useCompact } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
@@ -160,12 +161,12 @@ export function ThreatModelStage({ lang, stepIndex, replayToken, paused, inspect
 
   const at = g.at
   const branch = (from: Pt, to: Pt) => `M ${from.x} ${from.y} L ${to.x} ${to.y}`
-  const story = storyOfStep[stepIndex]?.[lang] ?? []
+  const story = storyOfStep[stepIndex] ?? []
   const storyAt = STORY_AT[stepIndex] ?? []
   const server = g.server
 
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       <svg
         className="stage-svg"
         viewBox={`0 0 ${g.w} ${g.h}`}
@@ -246,14 +247,9 @@ export function ThreatModelStage({ lang, stepIndex, replayToken, paused, inspect
         <div className="console challenge">
           <div className="challenge-body">
             {ch.solved ? (
-              <>
-                <p className="verdict pass">
-                  <Icon name="check" /> {text.solved[lang]}
-                </p>
-                <button className="btn" onClick={() => setCh(freshChallenge)}>
-                  {text.restart[lang]}
-                </button>
-              </>
+              <p className="verdict pass">
+                <Icon name="check" /> {text.solved[lang]}
+              </p>
             ) : (
               <>
                 <div className="console-title">
@@ -277,23 +273,19 @@ export function ThreatModelStage({ lang, stepIndex, replayToken, paused, inspect
           </div>
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="terminal" size={16} />
-            <span>{text.story[lang]}</span>
-          </div>
-          <div className="console-body" aria-live="polite">
-            <pre key={scene}>
+        <div className="card-panes" aria-live="polite">
+          <InfoCard title={text.story[lang]}>
+            <ol className="plain-steps is-story" key={scene}>
               {story.map(
                 (line, i) =>
                   reached >= (storyAt[i] ?? -1) && (
-                    <span key={i} className={`log-line log-${line.tone ?? 'muted'}`}>
-                      {line.text}
-                    </span>
+                    <li key={i} className={`is-${line.tone}`}>
+                      {line.text[lang]}
+                    </li>
                   ),
               )}
-            </pre>
-          </div>
+            </ol>
+          </InfoCard>
         </div>
       )}
     </div>

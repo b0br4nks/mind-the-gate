@@ -1,5 +1,4 @@
 import type { Localized } from '../../i18n/strings'
-import type { Stack } from '../../lib/prefs'
 import type { ChapterStep, Objective } from '../types'
 
 export type DeployStepKey = 'connect' | 'pull' | 'install' | 'build' | 'copy' | 'restart'
@@ -12,10 +11,9 @@ export interface DeployStep {
   /** Simulated duration by hand (minutes) and in a pipeline (seconds). */
   manualMinutes: number
   pipelineSeconds: number
-  commands: Record<Stack, string>
+  /** What the human actually does, in plain words. */
+  gesture: Localized
 }
-
-const same = (command: string): Record<Stack, string> => ({ node: command, python: command, go: command })
 
 /** The six gestures of a classic deploy to one server. */
 export const deploySteps: DeployStep[] = [
@@ -23,45 +21,57 @@ export const deploySteps: DeployStep[] = [
     key: 'connect',
     name: { fr: 'Connexion', en: 'Connect' },
     risk: {
-      fr: 'Se connecter au mauvais serveur : la prod au lieu de la préproduction, ou l’inverse.',
-      en: 'Connecting to the wrong server: production instead of staging, or the other way round.',
+      fr: 'Se connecter au mauvais serveur : la production au lieu du serveur de test, ou l’inverse.',
+      en: 'Connecting to the wrong server: production instead of the test server, or the other way round.',
     },
     manualMinutes: 1,
     pipelineSeconds: 4,
-    commands: same('ssh deploy@web-1'),
+    gesture: {
+      fr: 'Ouvrir une session sur le serveur de production.',
+      en: 'Open a session on the production server.',
+    },
   },
   {
     key: 'pull',
     name: { fr: 'Récupérer', en: 'Pull' },
     risk: {
-      fr: 'Récupérer la mauvaise branche, ou un commit que personne n’a testé.',
-      en: 'Pulling the wrong branch, or a commit nobody tested.',
+      fr: 'Récupérer une version de travail que personne n’a testée.',
+      en: 'Pulling a work-in-progress version nobody tested.',
     },
     manualMinutes: 1,
     pipelineSeconds: 6,
-    commands: same('cd /srv/shop && git pull origin main'),
+    gesture: {
+      fr: 'Télécharger la dernière version validée du code.',
+      en: 'Download the latest approved version of the code.',
+    },
   },
   {
     key: 'install',
     name: { fr: 'Installer', en: 'Install' },
     risk: {
-      fr: 'Oublier une dépendance, ou installer d’autres versions que sur votre machine.',
-      en: 'Missing a dependency, or installing different versions than on your laptop.',
+      fr: 'Oublier un composant, ou en installer d’autres versions que celles testées.',
+      en: 'Missing a component, or installing different versions than the tested ones.',
     },
     manualMinutes: 4,
     pipelineSeconds: 35,
-    commands: { node: 'npm ci', python: 'pip install -r requirements.txt', go: 'go mod download' },
+    gesture: {
+      fr: 'Installer les composants dont l’application a besoin.',
+      en: 'Install the components the application needs.',
+    },
   },
   {
     key: 'build',
     name: { fr: 'Construire', en: 'Build' },
     risk: {
-      fr: 'Construire avec la configuration de développement au lieu de celle de production.',
-      en: 'Building with the development settings instead of the production ones.',
+      fr: 'Assembler avec les réglages de test au lieu de ceux de production.',
+      en: 'Assembling with the test settings instead of the production ones.',
     },
     manualMinutes: 3,
     pipelineSeconds: 30,
-    commands: { node: 'npm run build', python: 'python -m compileall -q src', go: 'go build -o bin/shop ./cmd/shop' },
+    gesture: {
+      fr: 'Assembler l’application, prête à tourner.',
+      en: 'Assemble the application, ready to run.',
+    },
   },
   {
     key: 'copy',
@@ -72,22 +82,24 @@ export const deploySteps: DeployStep[] = [
     },
     manualMinutes: 2,
     pipelineSeconds: 15,
-    commands: {
-      node: 'cp -r dist/* /var/www/shop/',
-      python: 'cp -r src/* /srv/shop/app/',
-      go: 'sudo cp bin/shop /usr/local/bin/shop',
+    gesture: {
+      fr: 'Mettre les nouveaux fichiers à la place des anciens.',
+      en: 'Put the new files in place of the old ones.',
     },
   },
   {
     key: 'restart',
     name: { fr: 'Redémarrer', en: 'Restart' },
     risk: {
-      fr: 'Oublier de redémarrer : les nouveaux fichiers sont là, mais l’ancien code tourne toujours.',
-      en: 'Forgetting to restart: the new files are there, but the old code keeps running.',
+      fr: 'Oublier de redémarrer : les nouveaux fichiers sont là, mais l’ancienne version tourne toujours.',
+      en: 'Forgetting to restart: the new files are there, but the old version keeps running.',
     },
     manualMinutes: 1,
     pipelineSeconds: 10,
-    commands: same('sudo systemctl restart shop'),
+    gesture: {
+      fr: 'Relancer l’application pour qu’elle utilise la nouvelle version.',
+      en: 'Restart the application so it uses the new version.',
+    },
   },
 ]
 
@@ -96,10 +108,10 @@ export const STEP = { intro: 0, manual: 1, slip: 2, pipeline: 3, race: 4, knight
 export const steps: ChapterStep[] = [
   {
     short: { fr: 'Vendredi', en: 'Friday' },
-    title: { fr: 'Vendredi, 18 h : on met en prod', en: 'Friday, 6 pm: time to ship' },
+    title: { fr: 'Vendredi, 18 h : on met en production', en: 'Friday, 6 pm: time to ship' },
     text: {
-      fr: "Votre correctif est prêt. Il faut maintenant l'installer sur le serveur de production. Deux façons de faire : à la main, comme on l'a longtemps fait, ou avec un pipeline. Les deux voies partent du même commit.",
-      en: 'Your fix is ready. Now it has to go onto the production server. Two ways to do it: by hand, the way it was done for years, or with a pipeline. Both tracks start from the same commit.',
+      fr: "Votre correctif est prêt. Il faut maintenant l'installer sur le serveur de production, celui que voient les clients. Deux façons de faire : à la main, comme on l'a longtemps fait, ou avec un pipeline. Les deux voies partent de la même version.",
+      en: 'Your fix is ready. Now it has to go onto the production server, the one customers see. Two ways to do it: by hand, the way it was done for years, or with a pipeline. Both tracks start from the same version.',
     },
     keyIdea: {
       fr: 'Déployer, c’est répéter les mêmes gestes à chaque version. À force de répéter, un humain finit par se tromper.',
@@ -111,8 +123,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'À la main', en: 'By hand' },
     title: { fr: 'Déployer à la main', en: 'Deploying by hand' },
     text: {
-      fr: 'Un humain se connecte au serveur et tape six commandes, dans le bon ordre. Ça marche. Ça prend une douzaine de minutes, et toute son attention.',
-      en: 'A human logs into the server and types six commands, in the right order. It works. It takes about twelve minutes, and their full attention.',
+      fr: 'Un humain se connecte au serveur et enchaîne six gestes, dans le bon ordre. Ça marche. Ça prend une douzaine de minutes, et toute son attention.',
+      en: 'A human logs into the server and goes through six gestures, in the right order. It works. It takes about twelve minutes, and their full attention.',
     },
     keyIdea: {
       fr: 'Chaque étape manuelle peut être oubliée, inversée ou mal tapée.',
@@ -124,8 +136,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Un oubli', en: 'A slip' },
     title: { fr: 'Un oubli suffit', en: 'One slip is enough' },
     text: {
-      fr: "Même déploiement, un soir de fatigue : la dernière commande, le redémarrage, est oubliée. Les fichiers sont là, mais le serveur fait tourner l'ancien code. Personne ne s'en rend compte tout de suite.",
-      en: 'Same deploy, on a tired evening: the last command, the restart, is skipped. The files are there, but the server keeps running the old code. Nobody notices right away.',
+      fr: "Même déploiement, un soir de fatigue : le dernier geste, le redémarrage, est oublié. Les nouveaux fichiers sont là, mais le site continue de tourner sur l'ancienne version. Personne ne s'en rend compte tout de suite.",
+      en: 'Same deploy, on a tired evening: the last gesture, the restart, is skipped. The new files are there, but the site keeps running the old version. Nobody notices right away.',
     },
     keyIdea: {
       fr: 'Une erreur qui ne casse rien tout de suite est dangereuse, car personne ne la remarque.',
@@ -137,8 +149,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Pipeline', en: 'Pipeline' },
     title: { fr: 'La même chose, en pipeline', en: 'The same thing, as a pipeline' },
     text: {
-      fr: 'Le pipeline exécute exactement les mêmes commandes, écrites une fois pour toutes dans un fichier. Il ne saute rien, ne se trompe pas de serveur et ne se fatigue pas.',
-      en: 'The pipeline runs exactly the same commands, written once and for all in a file. It skips nothing, never picks the wrong server and never gets tired.',
+      fr: 'Le pipeline fait exactement les mêmes gestes, décrits une fois pour toutes. Il ne saute rien, ne se trompe pas de serveur et ne se fatigue pas.',
+      en: 'The pipeline makes exactly the same gestures, described once and for all. It skips nothing, never picks the wrong server and never gets tired.',
     },
     keyIdea: {
       fr: 'Le premier gain de l’automatisation est la régularité : les mêmes étapes à chaque fois. La vitesse vient en plus.',
@@ -163,8 +175,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Knight', en: 'Knight' },
     title: { fr: 'Une vraie histoire : Knight Capital', en: 'A true story: Knight Capital' },
     text: {
-      fr: "Le 1er août 2012, Knight Capital déploie à la main un nouveau code sur ses 8 serveurs de trading. Un technicien oublie de le copier sur l'un d'eux, et personne ne relit le déploiement. Le serveur oublié fait tourner du vieux code : en 45 minutes, 4 millions d'ordres sont exécutés par erreur. Perte : plus de 460 millions de dollars.",
-      en: 'On August 1, 2012, Knight Capital deploys new code by hand to its 8 trading servers. A technician fails to copy it to one of them, and nobody reviews the deploy. The forgotten server runs old code: in 45 minutes, 4 million orders are executed by mistake. Loss: more than 460 million dollars.',
+      fr: "Le 1er août 2012, Knight Capital installe à la main une nouvelle version de son logiciel sur ses 8 serveurs de trading. Un technicien oublie de la copier sur l'un d'eux, et personne ne relit le déploiement. Le serveur oublié fait tourner un vieux programme : en 45 minutes, 4 millions d'ordres sont exécutés par erreur. Perte : plus de 460 millions de dollars.",
+      en: 'On August 1, 2012, Knight Capital installs a new version of its software by hand on its 8 trading servers. A technician fails to copy it to one of them, and nobody reviews the deploy. The forgotten server runs an old program: in 45 minutes, 4 million orders are executed by mistake. Loss: more than 460 million dollars.',
     },
     keyIdea: {
       fr: 'Un déploiement identique sur chaque serveur, vérifié par la machine, aurait évité cet oubli.',
@@ -183,12 +195,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'À vous', en: 'Your turn' },
     title: { fr: 'À vous d’être l’humain', en: 'Your turn to be the human' },
     text: {
-      fr: 'Déployez à la main : cliquez les six commandes dans le bon ordre, le plus vite possible. Le pipeline part en même temps que vous.',
-      en: 'Deploy by hand: click the six commands in the right order, as fast as you can. The pipeline starts at the same time as you.',
+      fr: 'Déployez à la main : cliquez les six gestes dans le bon ordre, le plus vite possible. Le pipeline part en même temps que vous.',
+      en: 'Deploy by hand: click the six gestures in the right order, as fast as you can. The pipeline starts at the same time as you.',
     },
     keyIdea: {
-      fr: 'Même concentré, un humain reste plus lent et moins régulier qu’un script.',
-      en: 'Even when focused, a human stays slower and less consistent than a script.',
+      fr: 'Même concentré, un humain reste plus lent et moins régulier qu’une machine.',
+      en: 'Even when focused, a human stays slower and less consistent than a machine.',
     },
     kind: 'practice',
   },
@@ -251,14 +263,14 @@ export const tickets: Ticket[] = [
     servers: 1,
     stale: [0],
     explain: {
-      fr: 'Le redémarrage a été oublié : l’ancien code tourne encore en mémoire. Le pipeline redémarre le service à chaque déploiement.',
-      en: 'The restart was skipped: the old code is still running in memory. The pipeline restarts the service on every deploy.',
+      fr: 'Le redémarrage a été oublié : l’ancienne version tourne encore. Le pipeline relance l’application à chaque déploiement.',
+      en: 'The restart was skipped: the old version is still running. The pipeline restarts the application on every deploy.',
     },
   },
   {
     symptom: {
-      fr: 'Sur les 4 serveurs, web-3 répond encore en v1.4.1. Les trois autres sont en v1.4.2.',
-      en: 'Out of 4 servers, web-3 still answers with v1.4.1. The other three run v1.4.2.',
+      fr: 'Sur les 4 serveurs, le troisième affiche encore l’ancienne version du site. Les trois autres sont à jour.',
+      en: 'Out of 4 servers, the third one still shows the old version of the site. The other three are up to date.',
     },
     answer: 'copy',
     servers: 4,
@@ -270,15 +282,15 @@ export const tickets: Ticket[] = [
   },
   {
     symptom: {
-      fr: 'La v1.4.2 tourne bien, mais sur la préproduction. Le serveur de production n’a pas bougé.',
-      en: 'v1.4.2 is running, but on staging. The production server has not changed.',
+      fr: 'La nouvelle version tourne bien, mais sur le serveur de test. Le serveur de production n’a pas bougé.',
+      en: 'The new version is running, but on the test server. The production server has not changed.',
     },
     answer: 'connect',
     servers: 1,
     stale: [0],
     explain: {
-      fr: 'L’humain s’est connecté au mauvais serveur. Dans un pipeline, la cible est écrite dans le fichier et ne dépend pas de qui déploie ce soir-là.',
-      en: 'The human logged into the wrong server. In a pipeline, the target is written in the file and does not depend on who deploys that evening.',
+      fr: 'L’humain s’est connecté au mauvais serveur. Dans un pipeline, la cible est écrite une fois pour toutes et ne dépend pas de qui déploie ce soir-là.',
+      en: 'The human logged into the wrong server. In a pipeline, the target is written down once and does not depend on who deploys that evening.',
     },
   },
 ]
@@ -291,31 +303,62 @@ export const text = {
   servers: { fr: 'Serveurs', en: 'Servers' },
   deploy: { fr: 'Déployer', en: 'Deploy' },
   forgot: { fr: 'oublié', en: 'skipped' },
-  forgottenServer: { fr: 'serveur oublié, il garde l’ancien code', en: 'server forgotten, it keeps the old code' },
-  oldVersion: { fr: 'v1.4.1 tourne encore (ancien code)', en: 'v1.4.1 still running (old code)' },
-  upToDate: { fr: 'à jour', en: 'up to date' },
-  serversUpdated: { fr: 'serveur(s) à jour, en parallèle', en: 'server(s) up to date, in parallel' },
-  commit: { fr: 'Corrige l’arrondi du panier', en: 'Fix cart total rounding' },
-  twoWays: { fr: '# deux façons de livrer ce commit', en: '# two ways to ship this commit' },
+  change: { fr: 'Le changement', en: 'The change' },
+  what: { fr: 'Quoi', en: 'What' },
+  whatText: { fr: 'corrige l’arrondi du total du panier', en: 'fixes the cart total rounding' },
+  where: { fr: 'Où', en: 'Where' },
+  whereText: { fr: 'le serveur de production, celui des clients', en: 'the production server, the one customers use' },
+  how: { fr: 'Comment', en: 'How' },
+  howText: { fr: 'à la main, ou avec un pipeline', en: 'by hand, or with a pipeline' },
+  twoWays: {
+    fr: 'Les deux voies livrent exactement le même changement. Seule la façon de faire diffère.',
+    en: 'Both tracks ship exactly the same change. Only the way of doing it differs.',
+  },
+  checklist: { fr: 'La checklist de l’humain', en: 'The human’s checklist' },
+  recipe: { fr: 'La recette du pipeline', en: 'The pipeline’s recipe' },
+  recipeNote: {
+    fr: 'Écrite une fois, rejouée à l’identique à chaque déploiement.',
+    en: 'Written once, replayed identically on every deploy.',
+  },
+  time: { fr: 'Temps', en: 'Time' },
+  mistakes: { fr: 'Erreurs', en: 'Mistakes' },
+  site: { fr: 'Le site', en: 'The site' },
+  waiting: { fr: 'en attente', en: 'waiting' },
+  siteNew: { fr: 'nouvelle version en ligne', en: 'new version live' },
+  siteOld: { fr: 'toujours l’ancienne version', en: 'still the old version' },
+  slipNote: {
+    fr: 'Tout a l’air terminé. Il faudra qu’un client se plaigne pour que quelqu’un regarde.',
+    en: 'Everything looks finished. It will take a customer complaint for someone to look.',
+  },
+  serversUpToDate: { fr: 'Serveurs à jour', en: 'Servers up to date' },
   raceHint: {
     fr: 'Choisissez un nombre de serveurs puis cliquez Déployer.',
     en: 'Pick a number of servers, then click Deploy.',
   },
-  summary: { fr: 'Bilan', en: 'Result' },
+  knightTitle: { fr: 'Knight Capital, 1er août 2012', en: 'Knight Capital, August 1, 2012' },
+  knightForgotten: {
+    fr: 'Le 8e serveur n’a pas reçu la nouvelle version. Il exécute un vieux programme de trading.',
+    en: 'The 8th server did not get the new version. It runs an old trading program.',
+  },
+  knightCost: { fr: 'Ce que ça a coûté', en: 'What it cost' },
+  duration: { fr: 'Durée', en: 'Duration' },
+  durationText: { fr: '45 minutes', en: '45 minutes' },
+  orders: { fr: 'Ordres passés par erreur', en: 'Orders placed by mistake' },
+  ordersText: { fr: 'environ 4 millions', en: 'about 4 million' },
+  loss: { fr: 'Perte', en: 'Loss' },
+  lossText: { fr: 'plus de 460 millions de dollars', en: 'more than 460 million dollars' },
   gameStart: {
-    fr: 'Cliquez les commandes dans l’ordre du déploiement. Le chrono part au premier clic.',
-    en: 'Click the commands in deploy order. The timer starts on the first click.',
+    fr: 'Cliquez les gestes dans l’ordre du déploiement. Le chrono part au premier clic.',
+    en: 'Click the gestures in deploy order. The timer starts on the first click.',
   },
   you: { fr: 'Vous', en: 'You' },
   retry: { fr: 'Rejouer', en: 'Play again' },
-  yourTerminal: { fr: 'votre terminal', en: 'your terminal' },
-  runbook: { fr: 'La checklist de l’humain', en: 'The human’s checklist' },
-  byHandCmd: { fr: 'À la main, sur chaque serveur', en: 'By hand, on every server' },
   whatCanGoWrong: { fr: 'Ce qui peut mal tourner', en: 'What can go wrong' },
+  whatHumanDoes: { fr: 'Ce que fait l’humain', en: 'What the human does' },
   inPipeline: { fr: 'Dans un pipeline', en: 'In a pipeline' },
   inPipelineText: {
-    fr: 'La même commande, écrite une fois dans le fichier du pipeline. Elle tourne à chaque déploiement, sur chaque serveur, dans le même ordre.',
-    en: 'The same command, written once in the pipeline file. It runs on every deploy, on every server, in the same order.',
+    fr: 'Le même geste, décrit une fois pour toutes. Il est refait à chaque déploiement, sur chaque serveur, dans le même ordre.',
+    en: 'The same gesture, described once and for all. It is redone on every deploy, on every server, in the same order.',
   },
   ticket: { fr: 'Ticket', en: 'Ticket' },
   pickHint: {
@@ -323,8 +366,8 @@ export const text = {
     en: 'On the “By hand” line, click the gesture that went wrong.',
   },
   wrongPick: {
-    fr: 'Cette étape ne produit pas ce symptôme. L’onglet Détail montre le risque de chaque station.',
-    en: 'This step does not cause this symptom. The Detail tab shows the risk of each station.',
+    fr: 'Ce geste ne produit pas ce symptôme. L’onglet Détail montre le risque de chaque station.',
+    en: 'This gesture does not cause this symptom. The Detail tab shows the risk of each station.',
   },
   nextTicket: { fr: 'Ticket suivant', en: 'Next ticket' },
   finish: { fr: 'Terminer', en: 'Finish' },
@@ -332,9 +375,31 @@ export const text = {
     fr: 'Trois incidents, trois gestes manuels différents. Le pipeline les a tous rejoués sans erreur.',
     en: 'Three incidents, three different manual gestures. The pipeline replayed all of them without a mistake.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
-    fr: 'Cliquez une station du schéma pour voir le risque à chaque étape.',
-    en: 'Click a station on the diagram to see the risk at each step.',
+    fr: 'Cliquez une station du schéma pour voir le risque de chaque geste.',
+    en: 'Click a station on the diagram to see the risk of each gesture.',
+  },
+  whyText: {
+    fr: 'Une équipe qui livre à la main livre moins souvent, car chaque mise en ligne prend du temps et fait peur. Les corrections attendent, et les erreurs restent plus longtemps chez les clients.',
+    en: 'A team that ships by hand ships less often, because every release takes time and feels risky. Fixes wait, and mistakes stay longer with customers.',
+  },
+  toolsText: {
+    fr: 'GitHub Actions, GitLab CI, Jenkins, CircleCI ou Azure Pipelines. Ils font tous la même chose : rejouer une recette écrite à chaque changement.',
+    en: 'GitHub Actions, GitLab CI, Jenkins, CircleCI or Azure Pipelines. They all do the same thing: replay a written recipe on every change.',
   },
 } satisfies Record<string, Localized>
+
+export const ask: Localized[] = [
+  {
+    fr: 'Combien de gestes manuels faut-il aujourd’hui pour mettre une version en production ?',
+    en: 'How many manual gestures does it take today to put a release into production?',
+  },
+  {
+    fr: 'Qui sait déployer, et que se passe-t-il quand cette personne est absente ?',
+    en: 'Who knows how to deploy, and what happens when that person is away?',
+  },
+  {
+    fr: 'Comment vérifie-t-on que tous les serveurs ont bien reçu la nouvelle version ?',
+    en: 'How do we check that every server really got the new version?',
+  },
+]

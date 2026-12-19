@@ -5,28 +5,32 @@ import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import { stations } from '../what-is-a-pipeline/content'
 import type { StageProps } from '../types'
 import {
+  afterTests,
+  failingReport,
   FIXES,
   fixHint,
   fixLabel,
   fixOutcome,
+  greenTests,
   REACTIONS,
   reactionLabel,
   redRuns,
   roleFeedback,
+  skippedTests,
   STEP,
   text,
   type Fix,
   type Reaction,
+  type ReportLine,
 } from './content'
-import { afterTests, breakStacks, type LogEntry, type Snippet } from './stacks'
 
 const COLOR = 'var(--line-1)'
 const TESTS = 2
@@ -48,54 +52,9 @@ interface Challenge {
 }
 const freshChallenge: Challenge = { s: 0, picked: null, done: false }
 
-interface CodeRow {
-  n: number | null
-  text: string
-  kind: 'plain' | 'mark' | 'del' | 'add'
-}
-
-/** A snippet as rows, with a fix applied as a small diff. */
-function rows(snippet: Snippet, change: { at: number; line: string; insert: boolean } | null): CodeRow[] {
-  const out: CodeRow[] = []
-  snippet.lines.forEach((line, i) => {
-    const n = snippet.start + i
-    if (change && i === change.at) {
-      if (change.insert) out.push({ n: null, text: change.line, kind: 'add' })
-      else {
-        out.push({ n, text: line, kind: 'del' })
-        out.push({ n: null, text: change.line, kind: 'add' })
-        return
-      }
-    }
-    out.push({ n, text: line, kind: i === snippet.mark ? 'mark' : 'plain' })
-  })
-  return out
-}
-
-function CodeBlock({ snippet, rows: list, marked }: { snippet: Snippet; rows: CodeRow[]; marked: boolean }) {
-  return (
-    <div className="snippet">
-      <div className="snippet-file">{snippet.file}</div>
-      <pre className="snippet-code">
-        {list.map((r, i) => (
-          <span key={i} className={`snippet-row row-${r.kind}${marked && r.kind === 'mark' ? ' is-marked' : ''}`}>
-            <span className="snippet-n" aria-hidden="true">
-              {r.kind === 'add' ? '+' : r.kind === 'del' ? '-' : r.n}
-            </span>
-            {r.text.replace(/\t/g, '    ') || ' '}
-            {'\n'}
-          </span>
-        ))}
-      </pre>
-    </div>
-  )
-}
-
 export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g = compact ? NARROW : WIDE
-  const stack = useStack()
-  const data = breakStacks[stack]
   const motion = useTrackMotion()
   const dists = g.xs.map((x) => x - g.x0)
   const reached = useReached(motion, dists)
@@ -117,7 +76,7 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
   const runId = useRef(0)
   const logBox = useRef<HTMLDivElement>(null)
 
-  const scene = `${stepIndex}/${replayToken}/${compact}/${stack}`
+  const scene = `${stepIndex}/${replayToken}/${compact}`
   const [prevScene, setPrevScene] = useState(scene)
   if (prevScene !== scene) {
     setPrevScene(scene)
@@ -191,36 +150,35 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
     setCh({ s: ch.s + 1, picked: null, done: false })
   }
 
-  // The log of the current run: the failing one, or the re-run with the applied fix.
-  const entries: LogEntry[] =
+  // The report of the current run: the failing one, or the re-run with the applied fix.
+  const entries: ReportLine[] =
     applied === 'code' || applied === 'skip'
       ? [
-          ...data.failing.filter((e) => e.station !== 'test'),
-          ...(applied === 'code' ? data.testGreen : data.testSkipped),
-          ...afterTests(stack),
+          ...failingReport.filter((e) => e.station !== 'test'),
+          ...(applied === 'code' ? greenTests : skippedTests),
+          ...afterTests,
         ]
-      : data.failing
-  const stationIndex = (e: LogEntry) => stations.findIndex((s) => s.key === e.station)
+      : failingReport
+  const stationIndex = (e: ReportLine) => stations.findIndex((s) => s.key === e.station)
   const visible = run === 'running' || run === 'idle' ? entries.filter((e) => stationIndex(e) <= reached) : entries
 
   const isFind = stepIndex === STEP.find
-  const emphasis = stepIndex === STEP.read ? ['name', 'cause', 'location', 'summary', 'exit'] : stepIndex === STEP.code ? ['cause', 'location'] : []
+  const emphasis = stepIndex === STEP.read ? ['name', 'cause', 'location', 'summary', 'exit'] : stepIndex === STEP.code ? ['name', 'cause'] : []
 
-  // Keep the interesting part of the log in view.
+  // Keep the interesting part of the report in view.
   useEffect(() => {
     const box = logBox.current
     if (!box) return
-    const target =
-      emphasis.length > 0 ? box.querySelector<HTMLElement>('.log-row.is-em') : null
+    const target = emphasis.length > 0 ? box.querySelector<HTMLElement>('.log-row.is-em') : null
     if (target) box.scrollTop = Math.max(target.offsetTop - 40, 0)
     else box.scrollTop = box.scrollHeight
   }, [visible.length, stepIndex, emphasis.length, view])
 
   const clickLine = (i: number) => {
-    if (!isFind || (picked !== null && data.failing[picked].role === 'cause')) return
+    if (!isFind || (picked !== null && failingReport[picked].role === 'cause')) return
     setPicked(i)
   }
-  const pickedEntry = picked !== null ? data.failing[picked] : null
+  const pickedEntry = picked !== null ? failingReport[picked] : null
   const pickedRole = pickedEntry ? (pickedEntry.role ?? 'noise') : null
 
   const failedNow = run === 'failed'
@@ -232,7 +190,7 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
   }
   const gateTone: GateTone = failedNow && failAt === TESTS ? 'block' : run === 'wrong' ? 'warn' : run === 'passed' ? 'pass' : 'idle'
   const live = run === 'passed' || run === 'wrong'
-  const commit = isChallenge ? red.commit : applied === 'code' ? 'b7e4f21' : applied === 'skip' ? 'c9d0e12' : 'a1b2c3d'
+  const version = isChallenge ? red.version : 'v1.4.2'
   const status =
     run === 'running'
       ? { tone: 'warn', label: text.running[lang] }
@@ -245,10 +203,9 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
             : null
 
   const shownFix = stepIndex === STEP.fix ? (run === 'running' ? applied : fix) : null
-  const showCodeMarks =
-    stepIndex === STEP.code || (isFind && pickedRole === 'cause') || (stepIndex === STEP.fix && !shownFix)
-  const sourceRows = rows(data.source, shownFix === 'code' ? { at: data.source.mark, line: data.fixLine, insert: false } : null)
-  const testRows = rows(data.test, shownFix === 'skip' ? data.skip : null)
+  // The gap between rule and program is pointed out once the learner is looking for it.
+  const showGap =
+    stepIndex === STEP.code || (isFind && pickedRole === 'cause') || (stepIndex === STEP.fix && shownFix !== 'code')
 
   const rerunButton = (
     <button className={`btn primary${fix && run === 'failed' ? ' is-cta' : ''}`} onClick={rerun} disabled={!fix || run === 'running'}>
@@ -258,12 +215,9 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
   )
 
   const logPane = (
-    <section className="pane" aria-label={text.log[lang]}>
-      <header className="pane-head">
-        <Icon name="terminal" size={16} />
-        <span>
-          {text.log[lang]} · {commit}
-        </span>
+    <section className="pane" aria-label={text.report[lang]}>
+      <header className="pane-head is-plain">
+        <span>{text.report[lang]}</span>
         {status && <span className={`chip chip-${status.tone}`}>{status.label}</span>}
       </header>
       {isFind && !pickedRole && <Ask className="pane-note">{text.findPrompt[lang]}</Ask>}
@@ -272,7 +226,7 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
           {roleFeedback[pickedRole][lang]}
         </p>
       )}
-      <div className="pane-body log-rows" ref={logBox} role="log">
+      <div className="pane-body log-rows is-plain" ref={logBox} role="log">
         {visible.map((e, i) => {
           const em = e.role && emphasis.includes(e.role)
           const cls = [
@@ -287,11 +241,11 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
             .join(' ')
           return isFind ? (
             <button key={i} className={cls} onClick={() => clickLine(i)}>
-              {e.text}
+              {e.text[lang]}
             </button>
           ) : (
             <div key={i} className={cls}>
-              {e.text}
+              {e.text[lang]}
             </div>
           )
         })}
@@ -299,30 +253,39 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
     </section>
   )
 
-  const codePane = (
-    <section className="pane" aria-label={text.code[lang]}>
-      <header className="pane-head">
-        <Icon name="steps" size={16} />
-        <span>{text.code[lang]}</span>
-      </header>
-      <div className="pane-body">
-        <CodeBlock snippet={data.test} rows={testRows} marked={showCodeMarks} />
-        <CodeBlock snippet={data.source} rows={sourceRows} marked={showCodeMarks} />
-      </div>
-    </section>
+  const skipped = shownFix === 'skip'
+  const fixed = shownFix === 'code'
+  const rulePane = (
+    <div className="card-panes is-stacked">
+      <InfoCard
+        title={text.testTitle[lang]}
+        chip={skipped ? <span className="chip chip-warn">{text.testOff[lang]}</span> : undefined}
+        className={skipped ? 'is-off' : undefined}
+      >
+        <p>{text.testRule[lang]}</p>
+      </InfoCard>
+      <InfoCard
+        title={text.programTitle[lang]}
+        chip={fixed ? <span className="chip chip-pass">{text.fixed[lang]}</span> : undefined}
+        className={showGap ? 'is-flagged' : undefined}
+      >
+        <p>{fixed ? text.programFixed[lang] : text.programBug[lang]}</p>
+        {showGap && <p className="info-note is-block">{text.gap[lang]}</p>}
+      </InfoCard>
+    </div>
   )
 
   return (
-    <div className="pipeline-stage break-stage">
+    <div className="pipeline-stage break-stage is-plain">
       <svg
         className="break-track"
         viewBox={`0 0 ${g.w} ${g.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="group"
-        aria-label={status?.label ?? text.log[lang]}
+        aria-label={status?.label ?? text.report[lang]}
       >
         <Track d={`M ${g.x0} ${g.y} H ${dockX(g)}`} color={COLOR} bindPath={motion.bindPath} bindFill={motion.bindFill} />
-        {/* Platform stretch under the docked train, filled once the commit is live. */}
+        {/* Platform stretch under the docked train, filled once the version is live. */}
         <path d={`M ${dockX(g)} ${g.y} H ${g.prod}`} stroke={live ? COLOR : 'var(--track)'} strokeWidth="10" aria-hidden="true" />
         <rect x={g.x0 - 9} y={g.y - 9} width="18" height="18" rx="4" fill="var(--text)" aria-hidden="true" />
         <g className={`terminus${live ? ' is-live' : ''}`} aria-hidden="true">
@@ -347,7 +310,7 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
         ))}
         <Train
           bindRef={motion.bindTrain}
-          label={commit}
+          label={version}
           color={COLOR}
           tone={failedNow ? 'block' : run === 'passed' ? 'pass' : 'line'}
           scale={g.scale}
@@ -361,27 +324,17 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
               <p className="verdict pass">
                 <Icon name="check" /> {text.solved[lang]}
               </p>
-              <button
-                className="btn"
-                onClick={() => {
-                  motion.set(dists[stations.findIndex((s) => s.key === redRuns[0].at)])
-                  setRun('failed')
-                  setCh(freshChallenge)
-                }}
-              >
-                {text.restart[lang]}
-              </button>
             </div>
           ) : (
             <div className="challenge-body">
               <span className="console-title">
-                {text.redRun[lang]} {ch.s + 1} / {redRuns.length} · {red.commit}
+                {text.redRun[lang]} {ch.s + 1} / {redRuns.length} · {red.version}
               </span>
               <p className="challenge-prompt">{red.context[lang]}</p>
-              <div className="mini-log log-rows" role="log" aria-label={text.log[lang]}>
-                {red.log[stack].map((l, i) => (
+              <div className="mini-log log-rows is-plain" role="log" aria-label={text.report[lang]}>
+                {red.report.map((l, i) => (
                   <div key={i} className={`log-row log-${l.tone ?? 'muted'}`}>
-                    {l.text}
+                    {l.text[lang]}
                   </div>
                 ))}
               </div>
@@ -434,11 +387,7 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
                 className={`fix-outcome is-${applied && run !== 'running' ? run : 'hint'}${fix ? '' : ' is-empty'}`}
                 aria-live="polite"
               >
-                {applied && run !== 'running'
-                  ? fixOutcome[applied][lang]
-                  : fix
-                    ? fixHint[fix][lang]
-                    : text.chooseFix[lang]}
+                {applied && run !== 'running' ? fixOutcome[applied][lang] : fix ? fixHint[fix][lang] : text.chooseFix[lang]}
               </p>
             </div>
           )}
@@ -449,19 +398,19 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
                   label={text.views[lang]}
                   value={view}
                   options={[
-                    { value: 'log' as View, label: text.log[lang] },
-                    { value: 'code' as View, label: text.code[lang] },
+                    { value: 'log' as View, label: text.report[lang] },
+                    { value: 'code' as View, label: text.ruleSide[lang] },
                   ]}
                   onChange={setView}
                 />
                 {stepIndex === STEP.fix && rerunButton}
               </div>
-              {view === 'log' ? logPane : codePane}
+              {view === 'log' ? logPane : rulePane}
             </div>
           ) : (
             <div className="break-panes">
               {logPane}
-              {codePane}
+              {rulePane}
             </div>
           )}
         </>

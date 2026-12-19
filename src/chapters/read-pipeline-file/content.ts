@@ -1,6 +1,5 @@
-import type { FileLine, StationKey } from '../../data/stacks'
+import type { StationKey } from '../../data/stations'
 import type { Localized } from '../../i18n/strings'
-import type { CiSystem } from '../../lib/prefs'
 import type { ChapterStep, Objective } from '../types'
 
 export const STEP = { overview: 0, trigger: 1, jobs: 2, order: 3, challenge: 4 } as const
@@ -9,284 +8,211 @@ export const STATIONS: StationKey[] = ['trigger', 'build', 'test', 'artifact', '
 
 export const stationName: Record<StationKey, Localized> = {
   trigger: { fr: 'Déclencheur', en: 'Trigger' },
-  build: { fr: 'Build', en: 'Build' },
+  build: { fr: 'Construction', en: 'Build' },
   test: { fr: 'Tests', en: 'Tests' },
-  artifact: { fr: 'Artefact', en: 'Artifact' },
-  deploy: { fr: 'Déploiement', en: 'Deploy' },
+  artifact: { fr: 'Paquet', en: 'Package' },
+  deploy: { fr: 'Livraison', en: 'Delivery' },
 }
 
-const ORDER = /^\s*(needs:|stages:|stage:)/
-
-/** Lines a concept step points at. */
-export function stepFocus(stepIndex: number, line: FileLine): boolean {
-  if (stepIndex === STEP.trigger) return line.station === 'trigger'
-  if (stepIndex === STEP.jobs) return line.station === 'build'
-  if (stepIndex === STEP.order) return ORDER.test(line.text)
-  return false
+/** One line of the recipe: plain words in place of the real file's syntax. */
+export interface RecipeLine {
+  /** "Key: value", or a title. Empty for a blank line. */
+  text: Localized
+  /** Indentation level: 1 means the line belongs to the block above. */
+  indent?: number
+  station?: StationKey
+  /** The concept step that points at this line. */
+  focus?: 'trigger' | 'jobs' | 'order'
+  explain?: Localized
+  /** Index of the challenge question this line answers. */
+  answers?: number
 }
 
-type Rule = { re: RegExp; ci?: CiSystem; say: (m: RegExpExecArray) => Localized }
-
-const job = (m: RegExpExecArray): Localized => ({
-  fr: `Début du job « ${m[1]} ». Tout ce qui est indenté dessous lui appartient. Chaque job tourne sur sa propre machine, neuve et jetable.`,
-  en: `Start of the "${m[1]}" job. Everything indented below belongs to it. Each job runs on its own fresh, disposable machine.`,
-})
-
-function command(cmd: string): Localized {
-  if (/deploy\.sh/.test(cmd))
-    return {
-      fr: 'Le déploiement lui-même : le script envoie l’artefact sur les serveurs de prod.',
-      en: 'The deploy itself: the script sends the artifact to the production servers.',
-    }
-  if (/npm test|pytest|go test/.test(cmd))
-    return {
-      fr: 'Lance les tests. Si un seul échoue, la commande renvoie une erreur et le job s’arrête : rien après cette ligne ne s’exécute.',
-      en: 'Runs the tests. If a single one fails, the command returns an error and the job stops: nothing after this line runs.',
-    }
-  if (/npm ci|pip install -r/.test(cmd))
-    return {
-      fr: 'Installe les dépendances du projet, aux versions exactes du fichier de verrouillage.',
-      en: 'Installs the project dependencies, at the exact versions of the lock file.',
-    }
-  if (/^tar /.test(cmd))
-    return {
-      fr: 'Emballe le résultat du build dans une archive : c’est l’artefact.',
-      en: 'Packs the build output into an archive: that is the artifact.',
-    }
-  if (/pip install build/.test(cmd))
-    return {
-      fr: 'Installe l’outil qui fabrique le paquet Python.',
-      en: 'Installs the tool that makes the Python package.',
-    }
-  if (/build/.test(cmd))
-    return {
-      fr: 'Construit l’application. Une erreur de compilation arrête le job ici.',
-      en: 'Builds the app. A compile error stops the job here.',
-    }
-  return { fr: 'Une commande shell, comme dans votre terminal.', en: 'A shell command, as in your terminal.' }
+const blank: RecipeLine = { text: { fr: '', en: '' } }
+const freshMachine: Localized = {
+  fr: 'La machine qui fait le travail. Elle part de zéro à chaque fois, puis elle est effacée : rien ne traîne d’une fois sur l’autre.',
+  en: 'The machine that does the work. It starts from scratch every time, then it is wiped: nothing lingers from one run to the next.',
+}
+const jobStart: Localized = {
+  fr: 'Début d’une tâche. Tout ce qui est en retrait dessous lui appartient. Chaque tâche tourne sur sa propre machine.',
+  en: 'Start of a job. Everything indented below belongs to it. Each job runs on its own machine.',
 }
 
-const RULES: Rule[] = [
-  // GitHub Actions
+/**
+ * The pipeline of the shop, written as a recipe. Real files say the same things in a stricter
+ * syntax (YAML for GitHub Actions and GitLab CI); the Detail tab names them.
+ */
+export const recipe: RecipeLine[] = [
   {
-    re: /^name: (.+)$/,
-    ci: 'github',
-    say: () => ({
-      fr: 'Le nom du workflow, affiché dans l’onglet Actions du dépôt.',
-      en: 'The workflow name, shown in the repository’s Actions tab.',
-    }),
+    text: { fr: 'Recette : mise en production de la boutique', en: 'Recipe: shipping the shop' },
+    explain: {
+      fr: 'Le nom de la recette, affiché dans l’historique des exécutions.',
+      en: 'The recipe’s name, shown in the run history.',
+    },
   },
   {
-    re: /^on:$/,
-    say: () => ({
-      fr: 'Quand lancer le workflow. Les lignes indentées dessous listent les événements.',
-      en: 'When to run the workflow. The indented lines below list the events.',
-    }),
+    text: { fr: 'Quand : à chaque changement enregistré', en: 'When: on every saved change' },
+    station: 'trigger',
+    focus: 'trigger',
+    explain: {
+      fr: 'L’événement qui lance le pipeline. On pourrait aussi choisir : à chaque demande de relecture, ou chaque nuit.',
+      en: 'The event that starts the pipeline. It could also be: on every review request, or every night.',
+    },
   },
   {
-    re: /^\s+push:$/,
-    say: () => ({
-      fr: 'L’événement : un push de commits. On pourrait aussi écouter pull_request, un tag ou un horaire.',
-      en: 'The event: a push of commits. It could also listen to pull_request, a tag or a schedule.',
-    }),
+    text: { fr: 'Seulement : sur la version principale', en: 'Only: on the main version' },
+    indent: 1,
+    station: 'trigger',
+    focus: 'trigger',
+    answers: 0,
+    explain: {
+      fr: 'Un filtre : un changement sur une version de travail ne lance rien. Seule la version principale part vers la production.',
+      en: 'A filter: a change on a work-in-progress version starts nothing. Only the main version heads to production.',
+    },
+  },
+  blank,
+  {
+    text: { fr: 'Tâche 1 : construire et tester', en: 'Job 1: build and test' },
+    station: 'build',
+    focus: 'jobs',
+    explain: jobStart,
   },
   {
-    re: /branches: \[(.+)\]/,
-    say: (m) => ({
-      fr: `Seulement pour la branche ${m[1]}. Un push sur une autre branche ne déclenche rien.`,
-      en: `Only for the ${m[1]} branch. A push to any other branch triggers nothing.`,
-    }),
+    text: { fr: 'Machine : neuve, effacée à la fin', en: 'Machine: fresh, wiped at the end' },
+    indent: 1,
+    station: 'build',
+    focus: 'jobs',
+    explain: freshMachine,
   },
   {
-    re: /^jobs:$/,
-    say: () => ({
-      fr: 'La liste des jobs. Sans indication, ils démarrent tous en même temps.',
-      en: 'The list of jobs. Unless told otherwise, they all start at the same time.',
-    }),
-  },
-  { re: /^ {2}([\w-]+):$/, ci: 'github', say: job },
-  {
-    re: /runs-on: (.+)$/,
-    say: (m) => ({
-      fr: `La machine qui exécute le job (le runner) : ici ${m[1]}, une VM fournie par GitHub.`,
-      en: `The machine that runs the job (the runner): here ${m[1]}, a VM provided by GitHub.`,
-    }),
+    text: { fr: 'Étape : récupérer le code', en: 'Step: fetch the code' },
+    indent: 1,
+    station: 'build',
+    focus: 'jobs',
+    explain: {
+      fr: 'La machine est vide au départ. Sans cette étape, elle n’a rien à construire.',
+      en: 'The machine starts empty. Without this step, it has nothing to build.',
+    },
   },
   {
-    re: /^\s+steps:$/,
-    say: () => ({
-      fr: 'Les étapes du job, exécutées dans l’ordre sur la même machine. Une étape en échec arrête le job.',
-      en: 'The job’s steps, run in order on the same machine. A failing step stops the job.',
-    }),
+    text: { fr: 'Étape : installer les composants', en: 'Step: install the components' },
+    indent: 1,
+    station: 'build',
+    focus: 'jobs',
+    explain: {
+      fr: 'Installe les composants dont l’application a besoin, aux versions exactes notées par l’équipe.',
+      en: 'Installs the components the application needs, at the exact versions the team wrote down.',
+    },
   },
   {
-    re: /uses: actions\/checkout/,
-    say: () => ({
-      fr: 'Une action toute faite qui récupère le code du dépôt. Sans elle, la machine est vide.',
-      en: 'A ready-made action that fetches the repository code. Without it, the machine is empty.',
-    }),
+    text: { fr: 'Étape : assembler l’application', en: 'Step: assemble the application' },
+    indent: 1,
+    station: 'build',
+    focus: 'jobs',
+    explain: {
+      fr: 'Assemble l’application. Une erreur ici arrête la tâche.',
+      en: 'Assembles the application. An error here stops the job.',
+    },
   },
   {
-    re: /uses: actions\/setup-(\w+)/,
-    say: (m) => ({
-      fr: `Installe le langage (${m[1]}) dans la version demandée juste dessous.`,
-      en: `Installs the language (${m[1]}) at the version given just below.`,
-    }),
+    text: { fr: 'Étape : lancer les tests', en: 'Step: run the tests' },
+    indent: 1,
+    station: 'test',
+    answers: 1,
+    explain: {
+      fr: 'Lance les vérifications automatiques. Si une seule échoue, la tâche s’arrête : rien après cette ligne ne se fait.',
+      en: 'Runs the automatic checks. If a single one fails, the job stops: nothing after this line happens.',
+    },
   },
   {
-    re: /uses: actions\/upload-artifact/,
-    say: () => ({
-      fr: 'Range l’artefact pour que d’autres jobs puissent le récupérer : les machines ne partagent rien.',
-      en: 'Stores the artifact so other jobs can fetch it: machines share nothing.',
-    }),
+    text: { fr: 'Étape : emballer le paquet', en: 'Step: pack the package' },
+    indent: 1,
+    station: 'artifact',
+    explain: {
+      fr: 'Emballe l’application dans un paquet numéroté.',
+      en: 'Packs the application into a numbered package.',
+    },
   },
   {
-    re: /uses: actions\/download-artifact/,
-    say: () => ({
-      fr: 'Récupère l’artefact rangé par le job build. On déploie ce fichier-là, sans reconstruire.',
-      en: 'Fetches the artifact stored by the build job. That file gets deployed, without rebuilding.',
-    }),
+    text: { fr: 'Garder : le paquet, pour la tâche suivante', en: 'Keep: the package, for the next job' },
+    indent: 1,
+    station: 'artifact',
+    explain: {
+      fr: 'Les machines ne partagent rien. Il faut dire ce qu’on garde pour la suite, sinon tout disparaît avec la machine.',
+      en: 'Machines share nothing. You have to say what to keep for later, or everything disappears with the machine.',
+    },
+  },
+  blank,
+  {
+    text: { fr: 'Tâche 2 : livrer', en: 'Job 2: deliver' },
+    station: 'deploy',
+    explain: jobStart,
   },
   {
-    re: /^\s+with:$/,
-    say: () => ({ fr: 'Les paramètres de l’action juste au-dessus.', en: 'The settings of the action just above.' }),
+    text: { fr: 'Après : la tâche 1 réussie', en: 'After: job 1 succeeded' },
+    indent: 1,
+    station: 'deploy',
+    focus: 'order',
+    answers: 2,
+    explain: {
+      fr: 'Cette tâche attend que la tâche 1 réussisse. Si la tâche 1 échoue, la livraison ne démarre jamais.',
+      en: 'This job waits for job 1 to succeed. If job 1 fails, the delivery never starts.',
+    },
   },
   {
-    re: /-version: (.+)$/,
-    say: (m) => ({
-      fr: `La version du langage : ${m[1]}. La fixer évite les surprises le jour où une nouvelle version sort.`,
-      en: `The language version: ${m[1]}. Pinning it avoids surprises the day a new version ships.`,
-    }),
+    text: { fr: 'Machine : neuve, effacée à la fin', en: 'Machine: fresh, wiped at the end' },
+    indent: 1,
+    station: 'deploy',
+    explain: freshMachine,
   },
   {
-    re: /^\s+name: (.+)$/,
-    say: (m) => ({
-      fr: `Le nom sous lequel l’artefact est rangé (« ${m[1]} »), pour le retrouver plus tard.`,
-      en: `The name the artifact is stored under ("${m[1]}"), to find it later.`,
-    }),
+    text: { fr: 'Où : production', en: 'Where: production' },
+    indent: 1,
+    station: 'deploy',
+    explain: {
+      fr: 'La destination. La plateforme garde l’historique des livraisons et peut exiger une approbation (chapitre 1.3).',
+      en: 'The destination. The platform keeps a delivery history and can require an approval (chapter 1.3).',
+    },
   },
   {
-    re: /^\s+path: (.+)$/,
-    say: (m) => ({ fr: `Le fichier à ranger : ${m[1]}.`, en: `The file to store: ${m[1]}.` }),
+    text: { fr: 'Étape : récupérer le paquet de la tâche 1', en: 'Step: fetch the package from job 1' },
+    indent: 1,
+    station: 'deploy',
+    explain: {
+      fr: 'On livre le paquet qui a été testé, sans le refabriquer.',
+      en: 'The tested package is delivered, without making it again.',
+    },
   },
   {
-    re: /needs: (\w+)/,
-    say: (m) => ({
-      fr: `Ce job attend que « ${m[1]} » réussisse. Si ${m[1]} échoue, il ne démarre jamais.`,
-      en: `This job waits for "${m[1]}" to succeed. If ${m[1]} fails, it never starts.`,
-    }),
-  },
-  {
-    re: /^\s+- run: (.+)$/,
-    say: (m) => command(m[1]),
-  },
-  // GitLab CI
-  {
-    re: /^stages: \[(.+)\]$/,
-    say: (m) => ({
-      fr: `L’ordre des étapes : ${m[1]}. Une étape ne démarre que si tous les jobs de la précédente ont réussi.`,
-      en: `The order of the stages: ${m[1]}. A stage only starts once every job of the previous one has passed.`,
-    }),
-  },
-  {
-    re: /^workflow:$/,
-    say: () => ({
-      fr: 'Les règles qui décident si un pipeline est créé pour ce commit.',
-      en: 'The rules that decide whether a pipeline is created for this commit.',
-    }),
-  },
-  {
-    re: /^\s+rules:$/,
-    say: () => ({ fr: 'La liste des conditions, testées dans l’ordre.', en: 'The list of conditions, checked in order.' }),
-  },
-  {
-    re: /if: \$CI_COMMIT_BRANCH == "(.+)"/,
-    say: (m) => ({
-      fr: `Seulement pour les commits sur la branche ${m[1]}. Ailleurs, aucun pipeline.`,
-      en: `Only for commits on the ${m[1]} branch. Anywhere else, no pipeline.`,
-    }),
-  },
-  {
-    re: /^default:$/,
-    say: () => ({ fr: 'Les réglages communs à tous les jobs.', en: 'Settings shared by every job.' }),
-  },
-  {
-    re: /image: (.+)$/,
-    say: (m) => ({
-      fr: `L’image de conteneur où tournent les jobs (${m[1]}) : le langage y est déjà installé.`,
-      en: `The container image the jobs run in (${m[1]}): the language is already installed there.`,
-    }),
-  },
-  { re: /^([\w-]+):$/, ci: 'gitlab', say: job },
-  {
-    re: /^\s+stage: (\w+)$/,
-    say: (m) => ({
-      fr: `Ce job appartient à l’étape « ${m[1]} », qui fixe sa place dans l’ordre.`,
-      en: `This job belongs to the "${m[1]}" stage, which sets its place in the order.`,
-    }),
-  },
-  {
-    re: /^\s+script:$/,
-    say: () => ({
-      fr: 'Les commandes du job, exécutées dans l’ordre. Une commande en échec arrête le job.',
-      en: 'The job’s commands, run in order. A failing command stops the job.',
-    }),
-  },
-  {
-    re: /^\s+artifacts:$/,
-    say: () => ({
-      fr: 'Les fichiers à garder après le job, pour les jobs suivants. Chaque job démarre sur une machine vide.',
-      en: 'Files to keep after the job, for the next jobs. Every job starts on an empty machine.',
-    }),
-  },
-  {
-    re: /paths: \[(.+)\]/,
-    say: (m) => ({ fr: `Ce qu’il faut garder : ${m[1]}.`, en: `What to keep: ${m[1]}.` }),
-  },
-  {
-    re: /^\s+- (?!if:)(.+)$/,
-    ci: 'gitlab',
-    say: (m) => command(m[1]),
-  },
-  // Both
-  {
-    re: /environment: (\w+)/,
-    say: (m) => ({
-      fr: `Ce job déploie dans l’environnement « ${m[1]} ». La plateforme garde l’historique des déploiements et peut exiger une approbation (chapitre 1.3).`,
-      en: `This job deploys to the "${m[1]}" environment. The platform keeps a deploy history and can require an approval (chapter 1.3).`,
-    }),
+    text: { fr: 'Étape : l’installer sur les serveurs', en: 'Step: install it on the servers' },
+    indent: 1,
+    station: 'deploy',
+    explain: {
+      fr: 'La livraison elle-même : les clients voient la nouvelle version.',
+      en: 'The delivery itself: customers see the new version.',
+    },
   },
 ]
 
-/** Plain-language explanation of one line of the pipeline file, or null for blank lines. */
-export function explain(text: string, ci: CiSystem): Localized | null {
-  if (!text.trim()) return null
-  for (const rule of RULES) {
-    if (rule.ci && rule.ci !== ci) continue
-    const m = rule.re.exec(text)
-    if (m) return rule.say(m)
-  }
-  return null
-}
-
-/** The YAML key a line sets, shown as a label next to its explanation. */
-export function keyOf(text: string, ci: CiSystem): string {
-  const m = /^\s*(?:- )?([\w$.-]+):/.exec(text)
-  if (m && !/^\s*- (?!run:|uses:|if:)/.test(text)) return m[1]
-  return ci === 'github' ? 'run' : 'script'
+/** Lines a concept step points at. */
+export function stepFocus(stepIndex: number, line: RecipeLine): boolean {
+  if (stepIndex === STEP.trigger) return line.focus === 'trigger'
+  if (stepIndex === STEP.jobs) return line.focus === 'jobs'
+  if (stepIndex === STEP.order) return line.focus === 'order'
+  return false
 }
 
 export const steps: ChapterStep[] = [
   {
-    short: { fr: 'Le fichier', en: 'The file' },
-    title: { fr: 'Un fichier dans le dépôt', en: 'A file in the repository' },
+    short: { fr: 'La recette', en: 'The recipe' },
+    title: { fr: 'Une recette écrite, rangée avec le code', en: 'A written recipe, kept with the code' },
     text: {
-      fr: 'Le pipeline ne se règle pas dans une interface : c’est un fichier texte en YAML, rangé dans le dépôt avec le code. Le serveur CI le relit à chaque push. Survolez une ligne pour qu’elle s’explique.',
-      en: 'A pipeline is not set up in a web form: it is a YAML text file stored in the repository next to the code. The CI server reads it again on every push. Hover a line to get it explained.',
+      fr: 'Un pipeline ne se règle pas dans un écran : il est décrit dans une recette écrite, rangée avec le code du produit. Le pipeline la relit à chaque changement. Survolez une ligne pour qu’elle s’explique.',
+      en: 'A pipeline is not set up in a screen: it is described in a written recipe, kept with the product’s code. The pipeline reads it again on every change. Hover a line to get it explained.',
     },
     keyIdea: {
-      fr: 'Le pipeline est du code : il se versionne, se relit en pull request et se corrige comme le reste.',
-      en: 'The pipeline is code: it is versioned, reviewed in pull requests and fixed like everything else.',
+      fr: 'La recette se garde avec le code : chaque modification est datée, signée et relue comme le reste. On sait toujours qui a changé quoi.',
+      en: 'The recipe is kept with the code: every change to it is dated, signed and reviewed like the rest. You always know who changed what.',
     },
     kind: 'concept',
   },
@@ -294,25 +220,25 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Déclencheur', en: 'Trigger' },
     title: { fr: 'Quand démarrer', en: 'When to start' },
     text: {
-      fr: 'Les premières lignes disent quand le pipeline démarre. Ici : à chaque push sur main. GitHub l’écrit avec on:, GitLab avec des règles.',
-      en: 'The first lines say when the pipeline starts. Here: on every push to main. GitHub writes it with on:, GitLab with rules.',
+      fr: 'Les premières lignes disent quand le pipeline démarre. Ici : à chaque changement enregistré, mais seulement sur la version principale.',
+      en: 'The first lines say when the pipeline starts. Here: on every saved change, but only on the main version.',
     },
     keyIdea: {
-      fr: 'Dans un fichier inconnu, lisez d’abord le déclencheur : il dit quels événements lancent le pipeline.',
-      en: 'In an unknown file, read the trigger first: it says which events start the pipeline.',
+      fr: 'Devant une recette inconnue, lisez d’abord le déclencheur : il dit ce qui lance le pipeline.',
+      en: 'In an unknown recipe, read the trigger first: it says what starts the pipeline.',
     },
     kind: 'concept',
   },
   {
-    short: { fr: 'Jobs', en: 'Jobs' },
-    title: { fr: 'Jobs et étapes', en: 'Jobs and steps' },
+    short: { fr: 'Tâches', en: 'Jobs' },
+    title: { fr: 'Tâches et étapes', en: 'Jobs and steps' },
     text: {
-      fr: 'Un job est une machine neuve qui exécute une liste de commandes, dans l’ordre. Ce sont les commandes que vous taperiez à la main, écrites une fois pour toutes.',
-      en: 'A job is a fresh machine that runs a list of commands, in order. They are the commands you would type by hand, written down once and for all.',
+      fr: 'Une tâche est une machine neuve qui suit une liste d’étapes, dans l’ordre. Ce sont les gestes qu’un humain ferait à la main, écrits une fois pour toutes.',
+      en: 'A job is a fresh machine that follows a list of steps, in order. They are the gestures a human would make by hand, written down once and for all.',
     },
     keyIdea: {
-      fr: 'Chaque job tourne sur sa propre machine, et ses étapes sont les commandes qu’elle exécute dans l’ordre.',
-      en: 'Each job runs on its own machine, and its steps are the commands that machine runs in order.',
+      fr: 'Chaque tâche a sa propre machine. Si une étape échoue, la tâche s’arrête là.',
+      en: 'Each job has its own machine. If a step fails, the job stops there.',
     },
     kind: 'concept',
   },
@@ -320,12 +246,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Ordre', en: 'Order' },
     title: { fr: 'Dans quel ordre', en: 'In what order' },
     text: {
-      fr: 'Par défaut, les jobs démarrent tous en même temps. Pour qu’un déploiement attende la fin du build, il faut l’écrire : needs côté GitHub, stages côté GitLab.',
-      en: 'By default, jobs all start at the same time. For a deploy to wait for the build, you have to write it: needs on GitHub, stages on GitLab.',
+      fr: 'Par défaut, les tâches démarrent toutes en même temps. Pour que la livraison attende la fin des tests, il faut l’écrire dans la recette.',
+      en: 'By default, jobs all start at the same time. For the delivery to wait for the tests, it has to be written in the recipe.',
     },
     keyIdea: {
-      fr: 'Sans needs ou stages, le déploiement peut démarrer avant la fin des tests.',
-      en: 'Without needs or stages, the deploy can start before the tests are done.',
+      fr: 'Sans cette ligne, la livraison peut démarrer avant la fin des tests.',
+      en: 'Without this line, the delivery can start before the tests are done.',
     },
     kind: 'concept',
   },
@@ -333,8 +259,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : trouvez la ligne', en: 'Challenge: find the line' },
     text: {
-      fr: 'Trois questions. Pour chacune, cliquez la bonne ligne dans le fichier.',
-      en: 'Three questions. For each one, click the right line in the file.',
+      fr: 'Trois questions. Pour chacune, cliquez la bonne ligne dans la recette.',
+      en: 'Three questions. For each one, click the right line in the recipe.',
     },
     kind: 'challenge',
   },
@@ -342,85 +268,75 @@ export const steps: ChapterStep[] = [
 
 export const objectives: Objective[] = [
   {
-    text: { fr: 'Où vit un fichier de pipeline, et pourquoi c’est du code', en: 'Where a pipeline file lives, and why it is code' },
+    text: { fr: 'Où vit la recette d’un pipeline, et pourquoi on la garde avec le code', en: 'Where a pipeline’s recipe lives, and why it is kept with the code' },
     step: STEP.overview,
   },
   { text: { fr: 'Lire un déclencheur', en: 'Read a trigger' }, step: STEP.trigger },
-  { text: { fr: 'Distinguer un job d’une étape', en: 'Tell a job from a step' }, step: STEP.jobs },
-  { text: { fr: 'Imposer un ordre avec needs ou stages', en: 'Set the order with needs or stages' }, step: STEP.order },
-  {
-    text: {
-      fr: 'Lire le même pipeline en GitHub Actions et en GitLab CI',
-      en: 'Read the same pipeline in GitHub Actions and GitLab CI',
-    },
-    step: STEP.overview,
-  },
+  { text: { fr: 'Distinguer une tâche d’une étape', en: 'Tell a job from a step' }, step: STEP.jobs },
+  { text: { fr: 'Repérer la ligne qui impose l’ordre', en: 'Spot the line that sets the order' }, step: STEP.order },
 ]
 
 export interface LineQuestion {
   prompt: Localized
-  /** Does this line answer the question? `test` is the stack's test command. */
-  match: (line: FileLine, ci: CiSystem, test: string) => boolean
   explain: Localized
   hint: Localized
 }
 
+/** The answer to question i is the recipe line whose `answers` is i. */
 export const lineQuestions: LineQuestion[] = [
   {
     prompt: {
-      fr: 'Quelle ligne limite le pipeline à la branche main ?',
-      en: 'Which line limits the pipeline to the main branch?',
+      fr: 'Quelle ligne limite le pipeline à la version principale ?',
+      en: 'Which line limits the pipeline to the main version?',
     },
-    match: (l, ci) => (ci === 'github' ? /branches:/ : /CI_COMMIT_BRANCH/).test(l.text),
     explain: {
-      fr: 'C’est le filtre du déclencheur. Sans lui, chaque branche lancerait le pipeline.',
-      en: 'That is the trigger’s filter. Without it, every branch would start the pipeline.',
+      fr: 'C’est le filtre du déclencheur. Sans lui, chaque version de travail lancerait le pipeline.',
+      en: 'That is the trigger’s filter. Without it, every work-in-progress version would start the pipeline.',
     },
     hint: { fr: 'Indice : regardez tout en haut, dans le déclencheur.', en: 'Hint: look at the very top, in the trigger.' },
   },
   {
     prompt: { fr: 'Quelle ligne lance les tests ?', en: 'Which line runs the tests?' },
-    match: (l, _ci, test) => l.station === 'test' && l.text.includes(test),
     explain: {
-      fr: 'Si cette commande échoue, le job s’arrête et rien ne part en prod.',
-      en: 'If this command fails, the job stops and nothing goes to production.',
+      fr: 'Si cette étape échoue, la tâche s’arrête et rien ne part en production.',
+      en: 'If this step fails, the job stops and nothing goes to production.',
     },
     hint: {
-      fr: 'Indice : c’est une commande, celle que vous lanceriez pour tester sur votre poste.',
-      en: 'Hint: it is a command, the one you would run to test on your laptop.',
+      fr: 'Indice : c’est une étape de la tâche 1.',
+      en: 'Hint: it is a step of job 1.',
     },
   },
   {
     prompt: {
-      fr: 'Quelle ligne empêche le déploiement de démarrer avant la fin du build ?',
-      en: 'Which line stops the deploy from starting before the build is done?',
+      fr: 'Quelle ligne empêche la livraison de démarrer avant la fin des tests ?',
+      en: 'Which line stops the delivery from starting before the tests are done?',
     },
-    match: (l, ci) => (ci === 'github' ? /needs:/.test(l.text) : /^stages:|stage: deploy/.test(l.text)),
     explain: {
-      fr: 'C’est elle qui fixe l’ordre. Sans elle, le déploiement partirait en même temps que le build.',
-      en: 'That line sets the order. Without it, the deploy would start at the same time as the build.',
+      fr: 'C’est elle qui fixe l’ordre. Sans elle, la livraison partirait en même temps que la construction.',
+      en: 'That line sets the order. Without it, the delivery would start at the same time as the build.',
     },
     hint: {
-      fr: 'Indice : cherchez needs côté GitHub, stages côté GitLab.',
-      en: 'Hint: look for needs on GitHub, stages on GitLab.',
+      fr: 'Indice : cherchez dans la tâche 2 ce qu’elle attend.',
+      en: 'Hint: look in job 2 for what it waits for.',
     },
   },
 ]
 
 export const text = {
+  recipeName: { fr: 'Recette du pipeline', en: 'Pipeline recipe' },
   hover: {
-    fr: 'Survolez ou cliquez une ligne du fichier pour qu’elle s’explique.',
-    en: 'Hover or click a line of the file to get it explained.',
+    fr: 'Survolez ou cliquez une ligne de la recette pour qu’elle s’explique.',
+    en: 'Hover or click a line of the recipe to get it explained.',
   },
   blank: {
-    fr: 'Ligne vide : elle sépare les blocs pour la lecture, la machine l’ignore.',
-    en: 'Blank line: it separates blocks for humans, the machine ignores it.',
+    fr: 'Ligne vide : elle sépare les blocs pour la lecture.',
+    en: 'Blank line: it separates the blocks for reading.',
   },
-  line: { fr: 'ligne', en: 'line' },
-  fileLabel: { fr: 'Fichier de pipeline, une ligne par option', en: 'Pipeline file, one line per option' },
-  diagram: { fr: 'Les stations décrites par le fichier', en: 'The stations the file describes' },
+  line: { fr: 'Ligne', en: 'Line' },
+  fileLabel: { fr: 'Recette du pipeline, une ligne par réglage', en: 'Pipeline recipe, one line per setting' },
+  diagram: { fr: 'Les stations décrites par la recette', en: 'The stations the recipe describes' },
   question: { fr: 'Question', en: 'Question' },
-  clickLine: { fr: 'Cliquez la ligne dans le fichier.', en: 'Click the line in the file.' },
+  clickLine: { fr: 'Cliquez la ligne dans la recette.', en: 'Click the line in the recipe.' },
   right: { fr: 'Exact.', en: 'Correct.' },
   wrong: { fr: 'Pas celle-ci.', en: 'Not this one.' },
   nextQuestion: { fr: 'Question suivante', en: 'Next question' },
@@ -429,33 +345,32 @@ export const text = {
     fr: 'Défi réussi. Ce chapitre est terminé, la station est validée sur le plan.',
     en: 'Challenge solved. This chapter is complete and the station is checked on the map.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
-    fr: 'Cliquez une station du petit schéma pour voir ses lignes dans les deux syntaxes.',
-    en: 'Click a station on the small diagram to see its lines in both syntaxes.',
+    fr: 'Cliquez une station du petit schéma pour voir ses lignes dans la recette.',
+    en: 'Click a station on the small diagram to see its lines in the recipe.',
   },
-  rosetta: { fr: 'Même idée, deux syntaxes', en: 'Same idea, two syntaxes' },
-  idea: { fr: 'Idée', en: 'Idea' },
   itsLines: { fr: 'Ses lignes', en: 'Its lines' },
+  whyText: {
+    fr: 'Comme la recette est écrite et rangée avec le code, on peut la relire, voir qui l’a modifiée et revenir en arrière. Un réglage fait à la main dans un écran ne laisse pas de trace.',
+    en: 'Because the recipe is written down and kept with the code, it can be reviewed, you can see who changed it and roll it back. A setting changed by hand in a screen leaves no trace.',
+  },
+  toolsText: {
+    fr: 'Chaque outil écrit la recette à sa façon : GitHub Actions et GitLab CI dans un format appelé YAML, Jenkins dans un fichier appelé Jenkinsfile. Les idées restent les mêmes.',
+    en: 'Each tool writes the recipe its own way: GitHub Actions and GitLab CI in a format called YAML, Jenkins in a file called a Jenkinsfile. The ideas stay the same.',
+  },
 } satisfies Record<string, Localized>
 
-export interface RosettaRow {
-  idea: Localized
-  github: string
-  gitlab: string
-  stations: StationKey[]
-}
-
-export const rosetta: RosettaRow[] = [
-  { idea: { fr: 'Quand démarrer', en: 'When to start' }, github: 'on:', gitlab: 'workflow: rules:', stations: ['trigger'] },
-  { idea: { fr: 'Sur quelle machine', en: 'On which machine' }, github: 'runs-on:', gitlab: 'image:', stations: ['build'] },
-  { idea: { fr: 'Les commandes', en: 'The commands' }, github: 'steps: - run:', gitlab: 'script:', stations: ['build', 'test'] },
-  { idea: { fr: 'Dans quel ordre', en: 'In what order' }, github: 'needs:', gitlab: 'stages:', stations: ['deploy'] },
+export const ask: Localized[] = [
   {
-    idea: { fr: 'Passer des fichiers', en: 'Pass files along' },
-    github: 'upload-artifact',
-    gitlab: 'artifacts: paths:',
-    stations: ['artifact'],
+    fr: 'La recette du pipeline est-elle rangée avec le code, et qui peut la modifier ?',
+    en: 'Is the pipeline recipe kept with the code, and who can change it?',
   },
-  { idea: { fr: 'Où déployer', en: 'Where to deploy' }, github: 'environment:', gitlab: 'environment:', stations: ['deploy'] },
+  {
+    fr: 'Une modification de la recette est-elle relue par une deuxième personne ?',
+    en: 'Is a change to the recipe reviewed by a second person?',
+  },
+  {
+    fr: 'La livraison attend-elle bien la fin des tests ?',
+    en: 'Does the delivery really wait for the tests to finish?',
+  },
 ]

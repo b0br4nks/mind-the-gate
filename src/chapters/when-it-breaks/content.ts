@@ -1,24 +1,69 @@
-import type { LogLine } from '../../data/stacks'
+import type { StationKey } from '../../data/stations'
 import type { Localized } from '../../i18n/strings'
-import type { Stack } from '../../lib/prefs'
 import type { ChapterStep, Objective } from '../types'
-import type { LogRole } from './stacks'
 
 export const STEP = { red: 0, read: 1, code: 2, find: 3, fix: 4, challenge: 5 } as const
+
+/** What a report line is to someone hunting the failure. Unmarked lines are noise. */
+export type LogRole = 'name' | 'cause' | 'location' | 'summary' | 'exit'
+
+/** One line of the pipeline's report, in plain words. */
+export interface ReportLine {
+  text: Localized
+  station: StationKey
+  tone?: 'ok' | 'fail' | 'warn' | 'muted'
+  role?: LogRole
+}
+
+const R = (station: StationKey, fr: string, en: string, tone?: ReportLine['tone'], role?: LogRole): ReportLine => ({
+  text: { fr, en },
+  station,
+  tone,
+  role,
+})
+
+/** The red run: everything goes fine until one check fails. */
+export const failingReport: ReportLine[] = [
+  R('trigger', 'Changement reçu : « Ajoute une remise de 10 % sur le panier »', 'Change received: “Add a 10% cart discount”'),
+  R('build', 'Machine neuve prête', 'Fresh machine ready'),
+  R('build', '214 composants installés', '214 components installed', 'ok'),
+  R('build', 'Application assemblée', 'Application assembled', 'ok'),
+  R('test', '24 vérifications lancées', '24 checks started'),
+  R('test', '✗ Échec : « le code SAVE10 donne 10 % de remise »', '✗ Failed: “the SAVE10 code gives a 10% discount”', 'fail', 'name'),
+  R('test', '   Attendu : 81 €   Obtenu : 90 €', '   Expected: 81 €   Got: 90 €', 'fail', 'cause'),
+  R('test', '   Où : vérifications du panier, ligne 14', '   Where: cart checks, line 14', 'muted', 'location'),
+  R('test', 'Bilan : 1 échec, 23 réussies', 'Summary: 1 failed, 23 passed', 'fail', 'summary'),
+  R('test', 'Arrêt : une vérification a échoué, rien ne part en production', 'Stopped: a check failed, nothing goes to production', 'fail', 'exit'),
+]
+
+export const greenTests: ReportLine[] = [
+  R('test', '24 vérifications lancées', '24 checks started'),
+  R('test', '✓ 24 vérifications réussies', '✓ 24 checks passed', 'ok'),
+]
+
+export const skippedTests: ReportLine[] = [
+  R('test', '23 vérifications lancées, 1 désactivée', '23 checks started, 1 switched off', 'warn'),
+  R('test', '✓ 23 vérifications réussies', '✓ 23 checks passed', 'ok'),
+]
+
+export const afterTests: ReportLine[] = [
+  R('artifact', 'Paquet v1.4.2 emballé', 'Package v1.4.2 packed', 'ok'),
+  R('deploy', 'Installé sur les serveurs : les clients voient la nouvelle version', 'Installed on the servers: customers see the new version', 'ok'),
+]
 
 export type Fix = 'code' | 'skip' | 'rerun'
 export const FIXES: Fix[] = ['code', 'skip', 'rerun']
 
 export const fixLabel: Record<Fix, Localized> = {
-  code: { fr: 'Corriger le code', en: 'Fix the code' },
-  skip: { fr: 'Désactiver le test', en: 'Skip the test' },
+  code: { fr: 'Corriger le programme', en: 'Fix the program' },
+  skip: { fr: 'Désactiver le test', en: 'Switch the test off' },
   rerun: { fr: 'Relancer tel quel', en: 'Re-run as is' },
 }
 
 export const fixHint: Record<Fix, Localized> = {
   code: {
-    fr: 'Comparer le code promo sans tenir compte des majuscules.',
-    en: 'Compare the coupon code ignoring upper and lower case.',
+    fr: 'Accepter le code promo en majuscules comme en minuscules.',
+    en: 'Accept the coupon code in upper or lower case.',
   },
   skip: { fr: 'Le pipeline repassera au vert.', en: 'The pipeline will go green again.' },
   rerun: { fr: 'Parfois, ça passe au deuxième essai.', en: 'Sometimes it passes on the second try.' },
@@ -26,44 +71,44 @@ export const fixHint: Record<Fix, Localized> = {
 
 export const fixOutcome: Record<Fix, Localized> = {
   code: {
-    fr: 'Vert, et pour la bonne raison : SAVE10 donne bien 81. La version part en prod avec un test qui la protège.',
-    en: 'Green, for the right reason: SAVE10 now gives 81. The version ships with a test guarding it.',
+    fr: 'Vert, et pour la bonne raison : SAVE10 donne bien 81 €. La version part en production avec un test qui la protège.',
+    en: 'Green, for the right reason: SAVE10 now gives 81 €. The version ships with a test guarding it.',
   },
   skip: {
-    fr: 'Le pipeline est vert, mais le bug est parti en prod : les clients qui tapent SAVE10 paient plein tarif, et plus aucun test ne le dira.',
+    fr: 'Le pipeline est vert, mais le bug est parti en production : les clients qui tapent SAVE10 paient plein tarif, et plus aucun test ne le dira.',
     en: 'The pipeline is green, but the bug shipped: customers typing SAVE10 pay full price, and no test will say so anymore.',
   },
   rerun: {
-    fr: 'Le code n’a pas changé, donc le test échoue encore. Relancer n’aide que pour un test instable, celui qui échoue au hasard. Ici, le bug est réel.',
-    en: 'The code has not changed, so the test fails again. Re-running only helps with a flaky test, one that fails at random. Here the bug is real.',
+    fr: 'Rien n’a changé, donc le test échoue encore. Relancer n’aide que pour un test instable, celui qui échoue au hasard. Ici, le bug est réel.',
+    en: 'Nothing has changed, so the test fails again. Re-running only helps with a flaky test, one that fails at random. Here the bug is real.',
   },
 }
 
-/** Feedback when the learner clicks a log line while hunting the cause. */
+/** Feedback when the learner clicks a report line while hunting the cause. */
 export const roleFeedback: Record<LogRole | 'noise', Localized> = {
   cause: {
-    fr: 'Exact. Attendu 81, obtenu 90 : la remise ne s’est pas appliquée.',
-    en: 'Correct. Expected 81, got 90: the discount was not applied.',
+    fr: 'Exact. Attendu 81 €, obtenu 90 € : la remise ne s’est pas appliquée.',
+    en: 'Correct. Expected 81 €, got 90 €: the discount was not applied.',
   },
   name: {
-    fr: 'Presque : c’est le nom du test qui échoue. Il dit où chercher, pas ce qui ne va pas. Cherchez attendu et obtenu.',
-    en: 'Close: that is the name of the failing test. It says where to look, not what is wrong. Look for expected and got.',
+    fr: 'Presque : c’est le nom de la vérification qui échoue. Il dit où chercher, pas ce qui ne va pas. Cherchez attendu et obtenu.',
+    en: 'Close: that is the name of the failing check. It says where to look, not what is wrong. Look for expected and got.',
   },
   location: {
-    fr: 'Utile : le fichier et la ligne du test. Mais quelle valeur était attendue, et laquelle est arrivée ?',
-    en: 'Useful: the file and line of the test. But which value was expected, and which one came out?',
+    fr: 'Utile : l’endroit où se trouve la vérification. Mais quelle valeur était attendue, et laquelle est arrivée ?',
+    en: 'Useful: where the check lives. But which value was expected, and which one came out?',
   },
   summary: {
-    fr: 'C’est le bilan : un test a échoué. Il dit combien, pas pourquoi. Remontez un peu.',
-    en: 'That is the summary: one test failed. It says how many, not why. Go up a little.',
+    fr: 'C’est le bilan : une vérification a échoué. Il dit combien, pas pourquoi. Remontez un peu.',
+    en: 'That is the summary: one check failed. It says how many, not why. Go up a little.',
   },
   exit: {
-    fr: 'C’est la conséquence : le job s’arrête parce qu’une commande a échoué. La cause est plus haut.',
-    en: 'That is the consequence: the job stops because a command failed. The cause is higher up.',
+    fr: 'C’est la conséquence : tout s’arrête parce qu’une vérification a échoué. La cause est plus haut.',
+    en: 'That is the consequence: everything stops because a check failed. The cause is higher up.',
   },
   noise: {
-    fr: 'Ligne normale : elle s’est bien passée. Un log est surtout du bruit, la cause est en rouge, plus bas.',
-    en: 'A normal line: it went fine. A log is mostly noise, the cause is in red, further down.',
+    fr: 'Ligne normale : elle s’est bien passée. Un rapport est surtout fait de lignes normales, la cause est en rouge, plus bas.',
+    en: 'A normal line: it went fine. A report is mostly normal lines, the cause is in red, further down.',
   },
 }
 
@@ -72,21 +117,21 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Rouge', en: 'Red' },
     title: { fr: 'Le pipeline est rouge', en: 'The pipeline is red' },
     text: {
-      fr: 'Vous poussez la remise de 10 %, et quelques minutes plus tard : rouge. La rame s’arrête aux tests, ce qui garde le bug hors de la prod. Reste à comprendre pourquoi.',
-      en: 'You push the 10% discount, and a few minutes later: red. The train stops at the tests, which keeps the bug out of production. Now to find out why.',
+      fr: 'L’équipe envoie la remise de 10 %, et quelques minutes plus tard : rouge. La rame s’arrête aux tests, ce qui garde le bug hors de la production. Reste à comprendre pourquoi.',
+      en: 'The team sends the 10% discount, and a few minutes later: red. The train stops at the tests, which keeps the bug out of production. Now to find out why.',
     },
     keyIdea: {
-      fr: 'Corriger un test rouge en CI prend quelques minutes. Le même bug en prod toucherait des clients.',
-      en: 'Fixing a red test in CI takes a few minutes. The same bug in production would hit customers.',
+      fr: 'Corriger un test rouge prend quelques minutes. Le même bug en production toucherait des clients.',
+      en: 'Fixing a red test takes a few minutes. The same bug in production would hit customers.',
     },
     kind: 'concept',
   },
   {
-    short: { fr: 'Le log', en: 'The log' },
-    title: { fr: 'Lire le log, de bas en haut', en: 'Read the log, bottom up' },
+    short: { fr: 'Le rapport', en: 'The report' },
+    title: { fr: 'Lire le rapport, de bas en haut', en: 'Read the report, bottom up' },
     text: {
-      fr: 'Un log de CI est long et bavard. La méthode : partir de la fin, ignorer le message de sortie, et remonter jusqu’au premier bloc rouge. On y cherche trois choses : le test, la valeur attendue, la valeur obtenue.',
-      en: 'A CI log is long and chatty. The method: start at the end, skip the exit message, and go up to the first red block. Look for three things there: the test, the expected value, the actual value.',
+      fr: 'Le rapport d’un pipeline est long et bavard. La méthode : partir de la fin, ignorer le message d’arrêt, et remonter jusqu’au premier bloc rouge. On y cherche trois choses : la vérification, la valeur attendue, la valeur obtenue.',
+      en: 'A pipeline report is long and chatty. The method: start at the end, skip the stop message, and go up to the first red block. Look for three things there: the check, the expected value, the actual value.',
     },
     keyIdea: {
       fr: 'La dernière ligne dit que ça a échoué. La cause est juste au-dessus.',
@@ -95,15 +140,15 @@ export const steps: ChapterStep[] = [
     kind: 'concept',
   },
   {
-    short: { fr: 'Le code', en: 'The code' },
-    title: { fr: 'Remonter au code', en: 'Back to the code' },
+    short: { fr: 'La règle', en: 'The rule' },
+    title: { fr: 'Comparer la règle et le programme', en: 'Compare the rule and the program' },
     text: {
-      fr: 'Le log donne le fichier et la ligne. Le test applique le code SAVE10 à un panier de 90 et attend 81. Le code compare avec save10 en minuscules : la remise ne s’applique jamais.',
-      en: 'The log gives the file and line. The test applies the code SAVE10 to a cart of 90 and expects 81. The code compares with lowercase save10: the discount never applies.',
+      fr: 'La vérification applique le code SAVE10 à un panier de 90 € et attend 81 €. Le programme, lui, ne reconnaît le code que s’il est tapé en minuscules : la remise ne s’applique jamais.',
+      en: 'The check applies the SAVE10 code to a 90 € cart and expects 81 €. The program only recognizes the code when it is typed in lower case: the discount never applies.',
     },
     keyIdea: {
-      fr: 'Comparez ce que le test attend avec ce que fait le code : le bug se trouve là où ils divergent.',
-      en: 'Compare what the test expects with what the code does: the bug is where they differ.',
+      fr: 'Comparez ce que la vérification attend avec ce que fait le programme : le bug se trouve là où ils divergent.',
+      en: 'Compare what the check expects with what the program does: the bug is where they differ.',
     },
     kind: 'concept',
   },
@@ -111,12 +156,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Chercher', en: 'Hunt' },
     title: { fr: 'À vous : trouvez la cause', en: 'Your turn: find the cause' },
     text: {
-      fr: 'Le log est complet, sans surlignage. Cliquez la ligne qui explique vraiment l’échec. Changez de langage : le format du log change, la méthode reste valable.',
-      en: 'The log is complete, with no highlighting. Click the line that really explains the failure. Switch language: the log format changes, the method still works.',
+      fr: 'Le rapport est complet, sans surlignage. Cliquez la ligne qui explique vraiment l’échec.',
+      en: 'The report is complete, with no highlighting. Click the line that really explains the failure.',
     },
     keyIdea: {
-      fr: 'Nom du test, attendu, obtenu, fichier et ligne : avec ces quatre indices, le bug se trouve vite.',
-      en: 'Test name, expected, actual, file and line: with these four clues, the bug is quick to find.',
+      fr: 'Nom de la vérification, attendu, obtenu, endroit : avec ces quatre indices, le bug se trouve vite.',
+      en: 'Name of the check, expected, actual, location: with these four clues, the bug is quick to find.',
     },
     kind: 'practice',
   },
@@ -124,12 +169,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Réparer', en: 'Fix' },
     title: { fr: 'À vous : réparez et relancez', en: 'Your turn: fix and re-run' },
     text: {
-      fr: 'Trois réactions possibles, et deux mènent au vert. Choisissez-en une, relancez, et regardez ce qui arrive vraiment en prod. Essayez les trois.',
+      fr: 'Trois réactions possibles, et deux mènent au vert. Choisissez-en une, relancez, et regardez ce qui arrive vraiment en production. Essayez les trois.',
       en: 'Three possible reactions, and two lead to green. Pick one, re-run, and see what actually reaches production. Try all three.',
     },
     keyIdea: {
-      fr: 'Un pipeline vert ne suffit pas : il faut que le code soit correct et qu’un test le vérifie.',
-      en: 'A green pipeline is not enough: the code has to be correct, with a test that checks it.',
+      fr: 'Un pipeline vert ne suffit pas : il faut que le programme soit correct et qu’un test le vérifie.',
+      en: 'A green pipeline is not enough: the program has to be correct, with a test that checks it.',
     },
     kind: 'practice',
   },
@@ -137,12 +182,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : les bons réflexes', en: 'Challenge: the right reflexes' },
     text: {
-      fr: 'Trois runs rouges, chacun avec son contexte et son log. Lisez, puis choisissez la réaction qui convient. La rame repart si vous avez vu juste.',
-      en: 'Three red runs, each with its context and log. Read, then pick the reaction that fits. The train sets off again if you got it right.',
+      fr: 'Trois pipelines rouges, chacun avec son contexte et son rapport. Lisez, puis choisissez la réaction qui convient. La rame repart si vous avez vu juste.',
+      en: 'Three red pipelines, each with its context and report. Read, then pick the reaction that fits. The train sets off again if you got it right.',
     },
     keyIdea: {
-      fr: 'Un rouge n’appelle pas toujours la même réaction : le log et le contexte disent s’il faut corriger le code, le test, ou simplement relancer.',
-      en: 'A red run does not always call for the same reaction: the log and the context tell you whether to fix the code, the test, or just re-run.',
+      fr: 'Un rouge n’appelle pas toujours la même réaction : le rapport et le contexte disent s’il faut corriger le programme, le test, ou simplement relancer.',
+      en: 'A red run does not always call for the same reaction: the report and the context tell you whether to fix the program, the test, or just re-run.',
     },
     kind: 'challenge',
   },
@@ -150,15 +195,15 @@ export const steps: ChapterStep[] = [
 
 export const objectives: Objective[] = [
   {
-    text: { fr: 'Voir un échec en CI comme une protection', en: 'See a CI failure as protection' },
+    text: { fr: 'Voir un pipeline rouge comme une protection', en: 'See a red pipeline as protection' },
     step: STEP.red,
   },
   {
-    text: { fr: 'Lire un log de bas en haut et isoler la cause', en: 'Read a log bottom up and isolate the cause' },
+    text: { fr: 'Lire un rapport d’échec de bas en haut et isoler la cause', en: 'Read a failure report bottom up and isolate the cause' },
     step: STEP.read,
   },
   {
-    text: { fr: 'Passer du log au fichier et à la ligne du bug', en: 'Go from the log to the file and line of the bug' },
+    text: { fr: 'Comparer ce que le test attend avec ce que fait le programme', en: 'Compare what the test expects with what the program does' },
     step: STEP.code,
   },
   {
@@ -174,19 +219,19 @@ export type Reaction = 'code' | 'test' | 'rerun' | 'skip'
 export const REACTIONS: Reaction[] = ['code', 'test', 'rerun', 'skip']
 
 export const reactionLabel: Record<Reaction, Localized> = {
-  code: { fr: 'Corriger le code', en: 'Fix the code' },
+  code: { fr: 'Corriger le programme', en: 'Fix the program' },
   test: { fr: 'Mettre à jour le test', en: 'Update the test' },
   rerun: { fr: 'Relancer', en: 'Re-run' },
-  skip: { fr: 'Désactiver le test', en: 'Skip the test' },
+  skip: { fr: 'Désactiver le test', en: 'Switch the test off' },
 }
 
-/** End challenge: a red run, its context and log, and the reaction that fits. */
+/** End challenge: a red run, its context and report, and the reaction that fits. */
 export interface RedRun {
   context: Localized
   /** Station where the train stops. */
   at: 'build' | 'test'
-  commit: string
-  log: Record<Stack, LogLine[]>
+  version: string
+  report: ReportLine[]
   answer: Reaction
   right: Localized
   /** Why each other reaction does not fit (null for the answer). */
@@ -196,136 +241,91 @@ export interface RedRun {
 export const redRuns: RedRun[] = [
   {
     context: {
-      fr: 'Lundi, 9 h. Votre commit ne change qu’un texte de la page d’accueil. Le build casse pendant l’installation des dépendances.',
-      en: 'Monday, 9 am. Your commit only changes a sentence on the home page. The build breaks while installing dependencies.',
+      fr: 'Lundi, 9 h. Le changement ne touche qu’une phrase de la page d’accueil. La construction casse pendant l’installation des composants.',
+      en: 'Monday, 9 am. The change only touches a sentence on the home page. The build breaks while installing components.',
     },
     at: 'build',
-    commit: '3e7a9b0',
-    log: {
-      node: [
-        { text: '$ npm ci', tone: 'cmd' },
-        { text: 'npm error code ETIMEDOUT', tone: 'fail' },
-        { text: 'npm error network request to https://registry.npmjs.org/stripe failed, reason: ETIMEDOUT', tone: 'fail' },
-        { text: 'Error: Process completed with exit code 1.', tone: 'muted' },
-      ],
-      python: [
-        { text: '$ pip install -r requirements.txt', tone: 'cmd' },
-        { text: "ERROR: Could not install packages due to an OSError: HTTPSConnectionPool(host='files.pythonhosted.org', port=443): Read timed out.", tone: 'fail' },
-        { text: 'Error: Process completed with exit code 1.', tone: 'muted' },
-      ],
-      go: [
-        { text: '$ go mod download', tone: 'cmd' },
-        { text: 'go: github.com/stripe/stripe-go/v82@v82.0.0: Get "https://proxy.golang.org/github.com/stripe/stripe-go/v82/@v/v82.0.0.zip": dial tcp: i/o timeout', tone: 'fail' },
-        { text: 'Error: Process completed with exit code 1.', tone: 'muted' },
-      ],
-    },
+    version: 'v1.4.3',
+    report: [
+      R('build', 'Installation des composants…', 'Installing components…'),
+      R('build', '✗ Le serveur qui fournit les composants n’a pas répondu à temps', '✗ The server that provides the components did not answer in time', 'fail'),
+      R('build', 'Arrêt : la construction a échoué', 'Stopped: the build failed', 'fail'),
+    ],
     answer: 'rerun',
     right: {
-      fr: 'Le registre de paquets n’a pas répondu à temps, votre code n’y est pour rien. Une relance suffit. Si ça revient souvent, un cache des dépendances en CI évite de tout retélécharger.',
-      en: 'The package registry did not answer in time, your code has nothing to do with it. A re-run is enough. If it keeps happening, a dependency cache in CI avoids downloading everything again.',
+      fr: 'Le serveur des composants a mis trop de temps à répondre, le changement n’y est pour rien. Une relance suffit. Si ça revient souvent, l’équipe peut garder une copie des composants pour ne pas tout retélécharger.',
+      en: 'The component server took too long to answer, the change has nothing to do with it. A re-run is enough. If it keeps happening, the team can keep a copy of the components so it does not download everything again.',
     },
     wrong: {
       code: {
-        fr: 'Le code n’est pas en cause : le commit ne touche qu’un texte, et l’erreur est un délai réseau.',
-        en: 'The code is not to blame: the commit only touches a sentence, and the error is a network timeout.',
+        fr: 'Le programme n’est pas en cause : le changement ne touche qu’une phrase, et l’erreur vient du réseau.',
+        en: 'The program is not to blame: the change only touches a sentence, and the error comes from the network.',
       },
       test: {
-        fr: 'Aucun test n’a tourné : le pipeline s’est arrêté au build, avant les tests.',
+        fr: 'Aucun test n’a tourné : le pipeline s’est arrêté à la construction, avant les tests.',
         en: 'No test ran: the pipeline stopped at the build, before the tests.',
       },
       rerun: null,
       skip: {
         fr: 'Aucun test n’a échoué, il n’y a rien à désactiver. L’erreur vient du réseau.',
-        en: 'No test failed, so there is nothing to skip. The error comes from the network.',
+        en: 'No test failed, so there is nothing to switch off. The error comes from the network.',
       },
     },
   },
   {
     context: {
-      fr: 'Ce matin, vous avez réécrit le calcul des frais de port. La règle, elle, n’a pas changé : livraison gratuite dès 50 €.',
-      en: 'This morning you rewrote the shipping fee code. The rule itself has not changed: free shipping from 50 €.',
+      fr: 'Ce matin, un développeur a réécrit le calcul des frais de port. La règle, elle, n’a pas changé : livraison gratuite dès 50 €.',
+      en: 'This morning a developer rewrote the shipping fee calculation. The rule itself has not changed: free shipping from 50 €.',
     },
     at: 'test',
-    commit: '5f2c8d4',
-    log: {
-      node: [
-        { text: '$ npm test', tone: 'cmd' },
-        { text: ' FAIL  tests/shipping.test.ts > free shipping from 50', tone: 'fail' },
-        { text: 'AssertionError: expected 4.9 to be 0', tone: 'fail' },
-        { text: ' ❯ tests/shipping.test.ts:12:30', tone: 'muted' },
-        { text: ' Tests  1 failed | 23 passed (24)', tone: 'fail' },
-      ],
-      python: [
-        { text: '$ pytest', tone: 'cmd' },
-        { text: 'FAILED tests/test_shipping.py::test_free_shipping_from_50 - assert 4.9 == 0', tone: 'fail' },
-        { text: 'tests/test_shipping.py:12: AssertionError', tone: 'muted' },
-        { text: '1 failed, 23 passed in 0.41s', tone: 'fail' },
-      ],
-      go: [
-        { text: '$ go test ./...', tone: 'cmd' },
-        { text: '--- FAIL: TestFreeShippingFrom50 (0.00s)', tone: 'fail' },
-        { text: '    shipping_test.go:12: shipping(50) = 4.9, want 0', tone: 'fail' },
-        { text: 'FAIL\tshop/cart\t0.012s', tone: 'fail' },
-      ],
-    },
+    version: 'v1.5.0',
+    report: [
+      R('test', '✗ Échec : « livraison gratuite dès 50 € »', '✗ Failed: “free shipping from 50 €”', 'fail'),
+      R('test', '   Panier de 50 €. Attendu : 0 €   Obtenu : 4,90 €', '   50 € cart. Expected: 0 €   Got: 4.90 €', 'fail'),
+      R('test', 'Bilan : 1 échec, 23 réussies', 'Summary: 1 failed, 23 passed', 'fail'),
+    ],
     answer: 'code',
     right: {
-      fr: 'Le test décrit la règle, qui n’a pas changé : à 50 € pile, la livraison est gratuite. Le nouveau code se trompe sur la limite (plus grand que 50 au lieu de plus grand ou égal). On corrige le code.',
-      en: 'The test describes the rule, which has not changed: at exactly 50 €, shipping is free. The new code gets the limit wrong (greater than 50 instead of greater or equal). Fix the code.',
+      fr: 'Le test décrit la règle, qui n’a pas changé : à 50 € pile, la livraison est gratuite. Le nouveau calcul se trompe sur la limite (au-dessus de 50 au lieu de 50 et plus). On corrige le programme.',
+      en: 'The test describes the rule, which has not changed: at exactly 50 €, shipping is free. The new calculation gets the limit wrong (above 50 instead of 50 and above). Fix the program.',
     },
     wrong: {
       code: null,
       test: {
-        fr: 'Changer le test pour accepter 4,90 € ferait payer des clients que la règle protège. La règle n’a pas changé, c’est le code qui a tort.',
-        en: 'Changing the test to accept 4.90 € would charge customers the rule protects. The rule has not changed, the code is wrong.',
+        fr: 'Changer le test pour accepter 4,90 € ferait payer des clients que la règle protège. La règle n’a pas changé, c’est le programme qui a tort.',
+        en: 'Changing the test to accept 4.90 € would charge customers the rule protects. The rule has not changed, the program is wrong.',
       },
       rerun: {
-        fr: 'Le code n’a pas changé, donc le test échoue de nouveau. Le hasard n’y est pour rien.',
-        en: 'The code has not changed, so the test fails again. Luck has nothing to do with it.',
+        fr: 'Rien n’a changé, donc le test échoue de nouveau. Le hasard n’y est pour rien.',
+        en: 'Nothing has changed, so the test fails again. Luck has nothing to do with it.',
       },
       skip: {
-        fr: 'Le pipeline passerait au vert et le bug partirait en prod : les paniers de 50 € paieraient la livraison.',
-        en: 'The pipeline would go green and the bug would ship: carts of 50 € would pay for shipping.',
+        fr: 'Le pipeline passerait au vert et le bug partirait en production : les paniers de 50 € paieraient la livraison.',
+        en: 'The pipeline would go green and the bug would ship: 50 € carts would pay for shipping.',
       },
     },
   },
   {
     context: {
-      fr: 'Décision produit d’hier (ticket SHOP-212) : la livraison devient gratuite dès 40 € au lieu de 50 €. Votre commit applique la nouvelle limite.',
-      en: 'Product decision from yesterday (ticket SHOP-212): shipping becomes free from 40 € instead of 50 €. Your commit applies the new limit.',
+      fr: 'Décision produit d’hier : la livraison devient gratuite dès 40 € au lieu de 50 €. Le changement applique la nouvelle limite.',
+      en: 'Product decision from yesterday: shipping becomes free from 40 € instead of 50 €. The change applies the new limit.',
     },
     at: 'test',
-    commit: '8b1e6a2',
-    log: {
-      node: [
-        { text: '$ npm test', tone: 'cmd' },
-        { text: ' FAIL  tests/shipping.test.ts > charges shipping under 50', tone: 'fail' },
-        { text: 'AssertionError: expected 0 to be 4.9', tone: 'fail' },
-        { text: ' ❯ tests/shipping.test.ts:18:32', tone: 'muted' },
-        { text: ' Tests  1 failed | 23 passed (24)', tone: 'fail' },
-      ],
-      python: [
-        { text: '$ pytest', tone: 'cmd' },
-        { text: 'FAILED tests/test_shipping.py::test_charges_shipping_under_50 - assert 0 == 4.9', tone: 'fail' },
-        { text: 'tests/test_shipping.py:18: AssertionError', tone: 'muted' },
-        { text: '1 failed, 23 passed in 0.40s', tone: 'fail' },
-      ],
-      go: [
-        { text: '$ go test ./...', tone: 'cmd' },
-        { text: '--- FAIL: TestChargesShippingUnder50 (0.00s)', tone: 'fail' },
-        { text: '    shipping_test.go:18: shipping(45) = 0, want 4.9', tone: 'fail' },
-        { text: 'FAIL\tshop/cart\t0.011s', tone: 'fail' },
-      ],
-    },
+    version: 'v1.5.1',
+    report: [
+      R('test', '✗ Échec : « livraison payante sous 50 € »', '✗ Failed: “paid shipping under 50 €”', 'fail'),
+      R('test', '   Panier de 45 €. Attendu : 4,90 €   Obtenu : 0 €', '   45 € cart. Expected: 4.90 €   Got: 0 €', 'fail'),
+      R('test', 'Bilan : 1 échec, 23 réussies', 'Summary: 1 failed, 23 passed', 'fail'),
+    ],
     answer: 'test',
     right: {
-      fr: 'Le code applique la nouvelle règle, le test décrit encore l’ancienne : un panier de 45 € est maintenant livré gratuitement. On met le test à jour, avec la nouvelle limite, dans le même commit.',
-      en: 'The code applies the new rule, the test still describes the old one: a 45 € cart now ships for free. Update the test with the new limit, in the same commit.',
+      fr: 'Le programme applique la nouvelle règle, le test décrit encore l’ancienne : un panier de 45 € est maintenant livré gratuitement. On met le test à jour avec la nouvelle limite, dans le même changement.',
+      en: 'The program applies the new rule, the test still describes the old one: a 45 € cart now ships for free. Update the test with the new limit, in the same change.',
     },
     wrong: {
       code: {
-        fr: 'Revenir à 50 € annulerait la décision produit. Le code fait ce qui est demandé.',
-        en: 'Going back to 50 € would undo the product decision. The code does what was asked.',
+        fr: 'Revenir à 50 € annulerait la décision produit. Le programme fait ce qui est demandé.',
+        en: 'Going back to 50 € would undo the product decision. The program does what was asked.',
       },
       test: null,
       rerun: {
@@ -341,39 +341,79 @@ export const redRuns: RedRun[] = [
 ]
 
 export const text = {
-  log: { fr: 'Log du job', en: 'Job log' },
-  code: { fr: 'Code', en: 'Code' },
+  report: { fr: 'Rapport du pipeline', en: 'Pipeline report' },
+  ruleSide: { fr: 'Règle et programme', en: 'Rule and program' },
   views: { fr: 'Vue', en: 'View' },
   rerun: { fr: 'Relancer', en: 'Re-run' },
   chooseFix: { fr: 'Choisissez une réaction', en: 'Pick a reaction' },
   failed: { fr: 'échoué', en: 'failed' },
   passed: { fr: 'réussi', en: 'passed' },
   running: { fr: 'en cours', en: 'running' },
-  greenButWrong: { fr: 'vert, bug en prod', en: 'green, bug shipped' },
+  greenButWrong: { fr: 'vert, bug livré', en: 'green, bug shipped' },
   findPrompt: {
-    fr: 'Cliquez la ligne du log qui explique l’échec.',
-    en: 'Click the log line that explains the failure.',
+    fr: 'Cliquez la ligne du rapport qui explique l’échec.',
+    en: 'Click the report line that explains the failure.',
   },
-  redRun: { fr: 'Run rouge', en: 'Red run' },
-  nextRun: { fr: 'Run suivant', en: 'Next run' },
+  testTitle: { fr: 'Ce que vérifie le test', en: 'What the test checks' },
+  testRule: {
+    fr: 'Un panier de 90 € avec le code SAVE10 doit coûter 81 €.',
+    en: 'A 90 € cart with the SAVE10 code must cost 81 €.',
+  },
+  testOff: { fr: 'désactivé', en: 'switched off' },
+  programTitle: { fr: 'Ce que fait le programme', en: 'What the program does' },
+  programBug: {
+    fr: 'Il applique 10 % de remise seulement si le code tapé est exactement « save10 », en minuscules.',
+    en: 'It applies the 10% discount only if the code typed is exactly “save10”, in lower case.',
+  },
+  programFixed: {
+    fr: 'Il applique 10 % de remise si le code tapé est SAVE10, en majuscules ou en minuscules.',
+    en: 'It applies the 10% discount if the code typed is SAVE10, in upper or lower case.',
+  },
+  fixed: { fr: 'corrigé', en: 'fixed' },
+  gap: {
+    fr: 'Le client tape SAVE10 en majuscules : le programme ne reconnaît pas le code, pas de remise.',
+    en: 'The customer types SAVE10 in capitals: the program does not recognize the code, no discount.',
+  },
+  redRun: { fr: 'Pipeline rouge', en: 'Red pipeline' },
+  nextRun: { fr: 'Pipeline suivant', en: 'Next pipeline' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Trois runs rouges, trois réactions différentes. Dans chaque cas, le log et le contexte indiquaient la bonne.',
-    en: 'Three red runs, three different reactions. Each time, the log and the context pointed to the right one.',
+    fr: 'Trois pipelines rouges, trois réactions différentes. Dans chaque cas, le rapport et le contexte indiquaient la bonne.',
+    en: 'Three red pipelines, three different reactions. Each time, the report and the context pointed to the right one.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
-    fr: 'Cliquez une station : vous verrez ce que son log contient dans ce run.',
-    en: 'Click a station to see what its log holds in this run.',
+    fr: 'Cliquez une station : vous verrez ce que le rapport en dit dans ce run.',
+    en: 'Click a station to see what the report says about it in this run.',
   },
   method: { fr: 'La méthode, en 4 gestes', en: 'The method, in 4 moves' },
-  methodSteps: {
-    fr: 'Partir de la fin du log|Remonter au premier bloc rouge|Relever test, attendu, obtenu, fichier:ligne|Ouvrir le fichier, comparer avec le code',
-    en: 'Start at the end of the log|Go up to the first red block|Note test, expected, actual, file:line|Open the file, compare with the code',
-  },
-  linesInRun: { fr: 'Lignes de cette station', en: 'Lines from this station' },
+  methodSteps: [
+    { fr: 'Partir de la fin du rapport', en: 'Start at the end of the report' },
+    { fr: 'Remonter au premier bloc rouge', en: 'Go up to the first red block' },
+    { fr: 'Relever la vérification, l’attendu et l’obtenu', en: 'Note the check, the expected and the actual value' },
+    { fr: 'Comparer avec ce que fait le programme', en: 'Compare with what the program does' },
+  ] as Localized[],
+  linesInRun: { fr: 'Ce que dit le rapport', en: 'What the report says' },
   notReached: {
     fr: 'La rame n’est jamais arrivée ici : le pipeline s’est arrêté avant. Rien ne s’est exécuté.',
     en: 'The train never got here: the pipeline stopped before. Nothing ran.',
   },
-} satisfies Record<string, Localized>
+  whyText: {
+    fr: 'Un pipeline rouge n’est pas une panne : c’est le système qui a empêché un défaut d’arriver chez les clients. Ce qui compte, c’est de réagir vite, et pour la bonne raison.',
+    en: 'A red pipeline is not an outage: it is the system stopping a defect before it reaches customers. What matters is reacting fast, and for the right reason.',
+  },
+}
+
+export const ask: Localized[] = [
+  {
+    fr: 'Quand le pipeline est rouge, qui s’en occupe, et en combien de temps ?',
+    en: 'When the pipeline is red, who takes care of it, and how fast?',
+  },
+  {
+    fr: 'Arrive-t-il que l’on désactive un test pour livrer plus vite ?',
+    en: 'Do we ever switch a test off to ship faster?',
+  },
+  {
+    fr: 'Combien de nos échecs viennent de tests instables, qui échouent au hasard ?',
+    en: 'How many of our failures come from flaky tests that fail at random?',
+  },
+]

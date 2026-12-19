@@ -14,8 +14,8 @@ const defaults: Record<number, string | null> = {
 export const iac: ChapterDef = {
   id: '2-7',
   summary: {
-    fr: 'Une infrastructure décrite en Terraform, une valeur qui ouvre une ressource à tout Internet, le scanner qui la signale avant apply, et la dérive que seul terraform plan voit.',
-    en: 'Infrastructure described in Terraform, one value that opens a resource to the whole internet, the scanner that flags it before apply, and the drift only terraform plan sees.',
+    fr: 'Un cloud construit à partir d’un plan, un réglage qui ouvre une ressource à tout Internet, le contrôle qui le repère avant la construction, et la dérive que seule une comparaison voit.',
+    en: 'A cloud built from a plan, one setting that opens a resource to the whole internet, the check that catches it before building, and the drift only a comparison sees.',
   },
   minutes: 7,
   steps,

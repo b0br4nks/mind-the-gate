@@ -1,20 +1,22 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Gate, type GateTone } from '../../components/metro/Gate'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
-import { stacks, type LogLine, type StationRun } from '../../data/stacks'
+import { InfoCard } from '../../components/ui/InfoCard'
 import type { Lang } from '../../i18n/strings'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import {
   autoUntil,
   leadTime,
+  modeLine,
+  MODES,
+  modeName,
   modeOfStep,
   modeShort,
   placement,
@@ -23,6 +25,7 @@ import {
   STEP,
   teams,
   text,
+  waitLine,
   type Mode,
 } from './content'
 
@@ -57,8 +60,6 @@ const secs = (ms: number, lang: Lang) => `${(ms / 1000).toFixed(1).replace('.', 
 export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g: Geometry = compact ? NARROW : WIDE
-  const stack = useStack()
-  const s = stacks[stack]
   const motion = useTrackMotion()
   const dists = g.xs.map((x) => x - g.x0)
   const reached = useReached(motion, dists)
@@ -71,53 +72,28 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
   const mode: Mode | null = modeOfStep(stepIndex) ?? (right ? team.mode : null)
 
   const [run, setRun] = useState<Run>('idle')
-  const [log, setLog] = useState<LogLine[]>([])
   const [pipeSec, setPipeSec] = useState(0)
   const [waited, setWaited] = useState<number | null>(null)
 
   const runId = useRef(0)
   const waitStart = useRef(0)
-  const logBox = useRef<HTMLDivElement>(null)
 
   const scene = `${stepIndex}/${replayToken}/${compact}`
   const [prevScene, setPrevScene] = useState(scene)
   if (prevScene !== scene) {
     setPrevScene(scene)
     setRun('idle')
-    setLog([])
     setPipeSec(0)
     setWaited(null)
     setCh(freshChallenge)
   }
 
   const alive = (id: number) => id === runId.current
-  const push = (...lines: LogLine[]) => setLog((l) => [...l, ...lines])
-
-  const runOf = (i: number): StationRun => {
-    const key = stations[i].key
-    if (key === 'commit') return s.runs.trigger
-    if (key === 'staging')
-      return {
-        commands: [`./deploy.sh ${s.artifact} --env staging`],
-        output: [{ text: '✓ staging now serves v1.4.2', tone: 'ok' }],
-        seconds: 20,
-      }
-    if (key === 'prod') return s.runs.deploy
-    return s.runs[key]
-  }
-
-  async function ride(id: number, from: number, to: number, m: Mode): Promise<boolean> {
+  async function ride(id: number, from: number, to: number): Promise<boolean> {
     for (let i = from; i <= to; i++) {
       if (i === from) setRun('running')
       if (!(await motion.goTo(dists[i])) || !alive(id)) return false
-      const r = runOf(i)
-      const who = m === 'ci' && i > autoUntil.ci ? `${text.byHand[lang]} ` : ''
-      push(
-        { text: `▶ ${stations[i].name[lang]}`, tone: 'muted' },
-        ...r.commands.map((c): LogLine => ({ text: `${who}$ ${c}`, tone: 'cmd' })),
-        ...r.output,
-      )
-      setPipeSec((t) => t + r.seconds)
+      setPipeSec((t) => t + stations[i].seconds)
       if (i < to && (!(await motion.wait(280)) || !alive(id))) return false
     }
     return true
@@ -125,24 +101,19 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
 
   /** Rides from the depot to the last automatic station, then waits for a human or goes live. */
   async function launch(id: number, m: Mode) {
-    if (!(await ride(id, 0, autoUntil[m], m))) return
+    if (!(await ride(id, 0, autoUntil[m]))) return
     if (autoUntil[m] < LAST) {
       waitStart.current = performance.now()
-      push({ text: m === 'ci' ? text.ciWait[lang] : text.deliveryWait[lang], tone: 'warn' })
       setRun('waiting')
-    } else {
-      push({ text: text.noHuman[lang], tone: 'ok' })
-      setRun('live')
-    }
+    } else setRun('live')
   }
 
   async function approve() {
     if (run !== 'waiting' || !mode) return
     const id = runId.current
     setWaited(performance.now() - waitStart.current)
-    if (mode === 'delivery') push({ text: text.approved[lang], tone: 'ok' })
     setRun('running')
-    if (await ride(id, autoUntil[mode] + 1, LAST, mode)) setRun('live')
+    if (await ride(id, autoUntil[mode] + 1, LAST)) setRun('live')
   }
 
   const startScene = useEffectEvent(() => {
@@ -165,7 +136,6 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
     if (m !== team.mode) return
     const id = ++runId.current
     motion.set(0)
-    setLog([])
     launch(id, m)
   }
 
@@ -173,7 +143,6 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
     ++runId.current
     motion.goTo(0)
     setRun('idle')
-    setLog([])
     if (ch.q + 1 >= teams.length) {
       setCh({ ...ch, solved: true })
       onComplete()
@@ -184,11 +153,6 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
     if (paused) motion.pause()
     else motion.resume()
   }, [paused, motion])
-
-  useEffect(() => {
-    const el = logBox.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [log, run])
 
   const live = run === 'live' && reached >= LAST
   const stateOf = (i: number): StationState => {
@@ -203,7 +167,6 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
     run === 'waiting' ? 'warn' : mode && reached > autoUntil[mode] ? 'pass' : 'idle'
   const autoFrac = mode ? (mode === 'deployment' ? 1 : (gx - g.x0) / (g.end - g.x0)) : 0
   const showActions = stepIndex === STEP.ci || stepIndex === STEP.delivery
-  const sep = lang === 'fr' ? ' : ' : ': '
   const approveLabel = mode === 'ci' ? text.release[lang] : text.approve[lang]
 
   const status =
@@ -215,8 +178,59 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
           ? { tone: 'pass', label: text.statusLive[lang] }
           : null
 
+  let cards: ReactNode
+  if (!mode) {
+    cards = (
+      <InfoCard title={text.threePractices[lang]}>
+        <dl className="fact-list">
+          {MODES.map((m) => [
+            <dt key={`t-${m}`}>{modeName[m][lang]}</dt>,
+            <dd key={`d-${m}`}>{modeLine[m][lang]}</dd>,
+          ])}
+        </dl>
+        <p className="info-note is-warn">{text.question[lang]}</p>
+      </InfoCard>
+    )
+  } else {
+    cards = (
+      <>
+        <InfoCard
+          title={text.journey[lang]}
+          chip={status ? <span className={`chip chip-${status.tone}`}>{status.label}</span> : undefined}
+        >
+          <ol className="plain-steps is-row">
+            {stations.map((st, i) => (
+              <li key={st.key} className={i <= reached && run !== 'idle' ? 'is-done' : undefined}>
+                {st.name[lang]}
+              </li>
+            ))}
+          </ol>
+          {(run === 'waiting' || (live && mode === 'deployment')) && (
+            <p className={`verdict ${live ? 'pass' : 'warn'}`}>{waitLine[mode][lang]}</p>
+          )}
+        </InfoCard>
+        {live && (
+          <InfoCard title={text.delay[lang]}>
+            <dl className="fact-list">
+              <dt>{text.pipelineTime[lang]}</dt>
+              <dd>{fmtSec(pipeSec)}</dd>
+              {waited !== null && (
+                <>
+                  <dt>{text.waited[lang]}</dt>
+                  <dd>{secs(waited, lang)}</dd>
+                </>
+              )}
+              <dt>{text.realLife[lang]}</dt>
+              <dd>{leadTime[mode][lang]}</dd>
+            </dl>
+          </InfoCard>
+        )}
+      </>
+    )
+  }
+
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       {showActions && (
         <div className="stage-actions">
           {mode !== 'deployment' && run === 'waiting' && (
@@ -328,7 +342,7 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
             )
           })}
 
-        <Train bindRef={motion.bindTrain} label="a1b2c3d" color={COLOR} tone={live ? 'pass' : 'line'} scale={g.scale} />
+        <Train bindRef={motion.bindTrain} label="v1.4.2" color={COLOR} tone={live ? 'pass' : 'line'} scale={g.scale} />
       </svg>
 
       {isChallenge ? (
@@ -338,9 +352,6 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
               <p className="verdict pass">
                 <Icon name="check" /> {text.solved[lang]}
               </p>
-              <button className="btn" onClick={() => setCh(freshChallenge)}>
-                {text.restart[lang]}
-              </button>
             </div>
           ) : (
             <div className="challenge-body">
@@ -379,41 +390,7 @@ export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onI
           )}
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="terminal" size={16} />
-            <span>
-              runner<span className="console-os"> · ubuntu-latest</span> · {s.runtime}
-            </span>
-            {status && <span className={`chip chip-${status.tone}`}>{status.label}</span>}
-          </div>
-          <div className="console-body" ref={logBox} role="log" aria-live="polite">
-            <pre key={scene}>
-              {stepIndex === STEP.intro && (
-                <>
-                  <span className="log-line log-cmd">$ git log -1 --oneline</span>
-                  <span className="log-line log-ok">a1b2c3d Add a 10% cart discount</span>
-                  <span className="log-line log-warn">{text.question[lang]}</span>
-                </>
-              )}
-              {log.map((line, i) => (
-                <span key={i} className={`log-line log-${line.tone ?? 'muted'}`}>
-                  {line.text}
-                </span>
-              ))}
-              {live && mode && (
-                <span className="log-line log-ok">
-                  {text.pipelineTime[lang]}
-                  {sep}
-                  {fmtSec(pipeSec)}
-                  {waited !== null && ` · ${text.waited[lang]}${sep}${secs(waited, lang)}`} · {text.realLife[lang]}
-                  {sep}
-                  {leadTime[mode][lang]}
-                </span>
-              )}
-            </pre>
-          </div>
-        </div>
+        <div className="card-panes">{cards}</div>
       )}
     </div>
   )

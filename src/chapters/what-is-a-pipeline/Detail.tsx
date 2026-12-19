@@ -1,59 +1,38 @@
-import { useMemo } from 'react'
-import { CodeFile, CommandBlock } from '../../components/ui/Code'
-import { Tabs } from '../../components/ui/Tabs'
-import { ciLabel, pipelineFile, pipelineFileName, stacks } from '../../data/stacks'
-import { t } from '../../i18n/strings'
-import { CI_SYSTEMS, ciStore, STACKS, stackStore, useCi, useStack } from '../../lib/prefs'
+import { PlainNotes } from '../../components/ui/PlainNotes'
 import type { DetailProps } from '../types'
-import { stations, text } from './content'
+import { ask, stations, text } from './content'
 
-const stackOptions = STACKS.map((id) => ({ value: id, label: stacks[id].label }))
-const ciOptions = CI_SYSTEMS.map((id) => ({ value: id, label: ciLabel[id] }))
-
-/** Inspect pattern for chapter 1.2: the station, its commands per stack, its place in the pipeline file. */
+/** Inspect pattern for chapter 1.2: what a station does and what a failure there means. */
 export function PipelineDetail({ lang, selected }: DetailProps) {
-  const stack = useStack()
-  const ci = useCi()
   const station = stations.find((s) => s.key === selected) ?? null
-  const def = stacks[stack]
-  const file = useMemo(() => pipelineFile(stack, ci), [stack, ci])
 
   return (
     <div className="detail">
       {station ? (
-        <header className="detail-head">
-          <span className="detail-dot" aria-hidden="true" />
-          <h3>{station.name[lang]}</h3>
-          <span className="detail-role">{station.role[lang]}</span>
-        </header>
-      ) : null}
-      <p className="detail-text">{station ? station.detail[lang] : text.inspectHint[lang]}</p>
-
-      {station && (
-        <section className="detail-section">
-          <div className="detail-row">
-            <h4>{station.key === 'trigger' ? text.onYourLaptop[lang] : text.runnerRuns[lang]}</h4>
-            <Tabs label={t('project', lang)} value={stack} options={stackOptions} onChange={stackStore.set} />
-          </div>
-          <CommandBlock commands={def.runs[station.key].commands} output={def.runs[station.key].output} />
-          {(station.key === 'build' || station.key === 'artifact') && (
-            <p className="detail-note">{def.note[lang]}</p>
-          )}
-        </section>
+        <>
+          <header className="detail-head">
+            <span className="detail-dot" aria-hidden="true" />
+            <h3>{station.name[lang]}</h3>
+            <span className="detail-role">{station.role[lang]}</span>
+          </header>
+          <p className="detail-text">{station.detail[lang]}</p>
+          <section className="detail-section">
+            <h4 className="detail-label">{text.whatHappens[lang]}</h4>
+            <ul className="detail-list">
+              {station.actions.map((a) => (
+                <li key={a.en}>{a[lang]}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="detail-section">
+            <h4 className="detail-label">{text.ifFails[lang]}</h4>
+            <p className="detail-risk">{station.ifFails[lang]}</p>
+          </section>
+        </>
+      ) : (
+        <p className="detail-text">{text.inspectHint[lang]}</p>
       )}
-
-      <section className="detail-section">
-        <div className="detail-row">
-          <h4>{text.inTheFile[lang]}</h4>
-          <Tabs label={t('ciSyntax', lang)} value={ci} options={ciOptions} onChange={ciStore.set} />
-        </div>
-        <div className="file-name">{pipelineFileName[ci]}</div>
-        <CodeFile
-          lines={file}
-          highlight={station?.key ?? null}
-          label={`${pipelineFileName[ci]} (${def.label})`}
-        />
-      </section>
+      <PlainNotes lang={lang} why={text.whyText} ask={ask} />
     </div>
   )
 }

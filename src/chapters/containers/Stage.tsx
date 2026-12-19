@@ -3,10 +3,9 @@ import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
-import { Icon } from '../../components/ui/Icon'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
 import { useCompact } from '../../lib/media'
-import { useStack } from '../../lib/prefs'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -20,7 +19,6 @@ import {
   STEP,
   text,
   TOTAL_ISSUES,
-  trivyOutput,
   type Image,
   type Issue,
 } from './content'
@@ -34,14 +32,11 @@ type View = 'file' | 'side'
 type Hunt = { found: number[]; last: { ok: boolean; text: string } | null }
 const freshHunt: Hunt = { found: [], last: null }
 
-/** Keyword of a Dockerfile instruction, used as the station name. */
-const keyword = (instr: string) => instr.split(' ')[0]
 const total = (img: Image) => img.layers.reduce((s, l) => s + l.size, 0)
 
 export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g = compact ? NARROW : WIDE
-  const stack = useStack()
   const motion = useTrackMotion()
 
   const isLayers = stepIndex === STEP.layers
@@ -57,7 +52,7 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
   const [view, setView] = useState<View>('side')
   const runId = useRef(0)
 
-  const scene = `${stepIndex}/${replayToken}/${compact}/${stack}`
+  const scene = `${stepIndex}/${replayToken}/${compact}`
   const [prevScene, setPrevScene] = useState(scene)
   if (prevScene !== scene) {
     setPrevScene(scene)
@@ -69,7 +64,7 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
     setView('side')
   }
 
-  const img: Image = isChallenge ? challenge(stack) : isSlim && multi ? slim(stack) : naive(stack, { ignore, rm })
+  const img: Image = isChallenge ? challenge : isSlim && multi ? slim : naive({ ignore, rm })
   const n = img.layers.length
   const xs = img.layers.map((_, i) => (n === 1 ? g.first : g.first + ((g.last - g.first) * i) / (n - 1)))
   const dists = xs.map((x) => x - g.x0)
@@ -115,7 +110,7 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
     if (isChallenge) return hunt.found.includes(i)
     return !!issue && visibleIssues.includes(issue)
   }
-  const rootShown = !isLayers && !isSecret && img.user === 'root' && (!isChallenge || hunt.found.length === TOTAL_ISSUES)
+  const rootShown = !isLayers && !isSecret && img.admin && (!isChallenge || hunt.found.length === TOTAL_ISSUES)
 
   const select = (i: number) => {
     setSelected(i)
@@ -145,7 +140,7 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
       viewBox={`0 0 ${g.w} ${g.h}`}
       preserveAspectRatio="xMidYMid meet"
       role="group"
-      aria-label={img.layers.map((l) => l.instr).join(', ')}
+      aria-label={img.layers.map((l) => l.name[lang]).join(', ')}
     >
       <Track d={`M ${g.x0} ${g.y} H ${pillX}`} color={COLOR} bindPath={motion.bindPath} bindFill={motion.bindFill} />
       <rect x={g.x0 - 9} y={g.y - 9} width="18" height="18" rx="4" fill="var(--text)" aria-hidden="true" />
@@ -153,17 +148,17 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
         const h = barH(l.size)
         const shown = i <= built
         return (
-          <g key={`${l.instr}-${i}`}>
+          <g key={l.key}>
             <Station
               x={xs[i]}
               y={g.y}
-              name={keyword(l.instr)}
-              fontSize={g.font}
+              name={compact ? String(i + 1) : l.name[lang]}
+              fontSize={n > 7 ? g.font - 1.5 : g.font}
               color={COLOR}
               state={stateOf(i)}
               pressed={selected === i}
               target={isChallenge && !huntDone && !flagged(i)}
-              ariaLabel={`${text.layer[lang]} ${i + 1}: ${l.instr}`}
+              ariaLabel={`${text.layer[lang]} ${i + 1}: ${l.action[lang]}`}
               onSelect={() => select(i)}
             />
             <g className={`layer-bar${shown ? ' is-shown' : ''}${flagged(i) ? ' is-flagged' : ''}`} aria-hidden="true">
@@ -192,128 +187,110 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
           {isLayers && built < n - 1 ? '…' : fmtSize(total(img), lang)}
         </text>
         <text x={g.end + (compact ? 0 : 8)} y={g.y + 30} textAnchor="middle" className="image-pill-user">
-          USER {img.user}
+          {(img.admin ? text.admin : text.limited)[lang]}
         </text>
       </g>
-      <Train bindRef={motion.bindTrain} label="build" color={COLOR} scale={g.scale} />
+      <Train bindRef={motion.bindTrain} label="v1.4.3" color={COLOR} scale={g.scale} />
     </svg>
   )
 
-  const filePane = (
-    <section className="pane" aria-label="Dockerfile">
-      <header className="pane-head">
-        <Icon name="steps" size={16} />
-        <span>Dockerfile</span>
+  const recipePane = (
+    <section className="pane" aria-label={text.recipe[lang]}>
+      <header className="pane-head is-plain">
+        <span>{text.recipe[lang]}</span>
       </header>
-      {isSecret && ignore && (
-        <p className="pane-note is-pass">
-          <code>.dockerignore</code> : .env · .git · node_modules
-        </p>
-      )}
-      <div className="pane-body">
-        <pre className="snippet-code is-wrap">
-          {img.buildStage && (
-            <>
-              {img.buildStage.map((t, i) => (
-                <span key={`b${i}`} className="snippet-row is-build">
-                  <span className="snippet-n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  {t}
-                  {'\n'}
-                </span>
-              ))}
-              <span className="snippet-row is-build">
-                <span className="snippet-n" aria-hidden="true" />
-                {`# ${text.buildStage[lang]}`}
-                {'\n'}
-              </span>
-            </>
-          )}
-          {img.layers.map((l, i) => (
-            <span
-              key={i}
-              className={`snippet-row is-pickable${isChallenge && !huntDone && !flagged(i) ? ' is-target' : ''}${flagged(i) ? ' is-sink' : i === selected ? ' is-marked-soft' : ''}${isSecret && rm && l.instr.startsWith('RUN rm') ? ' row-add' : ''}`}
+      {isSecret && ignore && <p className="pane-note is-pass">{text.ignoreList[lang]}</p>}
+      {isSlim && multi && <p className="pane-note">{text.workshop[lang]}</p>}
+      <div className="pane-body log-rows is-plain">
+        {img.layers.map((l, i) => {
+          const isNew = l.key === 'erase'
+          const tone = flagged(i) ? ' is-sink' : isNew ? ' is-add' : i === selected ? ' is-selected' : ''
+          const tag = flagged(i) ? text.problem[lang] : isNew ? text.added[lang] : ''
+          return (
+            <button
+              key={l.key}
+              type="button"
+              className={`log-row program-row is-pickable${tone}${isChallenge && !huntDone && !flagged(i) ? ' is-target' : ''}`}
               onClick={() => select(i)}
             >
-              <span className="snippet-n" aria-hidden="true">
-                {(img.buildStage?.length ?? 0) + i + 1}
+              <span className="row-text">
+                {i + 1}. {l.action[lang]}
               </span>
-              {l.instr}
-              {'\n'}
-            </span>
-          ))}
-        </pre>
+              {tag && <span className="row-tag">{tag}</span>}
+            </button>
+          )
+        })}
       </div>
     </section>
   )
 
-  const logRows = (lines: { text: string; tone?: string }[]) => (
-    <div className="pane-body log-rows" role="log">
-      {lines.map((l, i) => (
-        <div key={i} className={`log-row log-${l.tone ?? 'muted'}`}>
-          {l.text}
-        </div>
-      ))}
-    </div>
-  )
-
-  const layer = img.layers[Math.min(selected, n - 1)]
-  const layerPane = (
-    <section className="pane" aria-label={text.layer[lang]}>
-      <header className="pane-head">
-        <Icon name="layers" size={16} />
-        <span>
-          {text.layer[lang]} {Math.min(selected, n - 1) + 1} · {keyword(layer.instr)}
-        </span>
-        <span className="chip chip-warn">{fmtSize(layer.size, lang)}</span>
-      </header>
-      {isChallenge && !huntDone && !hunt.last && <Ask className="pane-note">{text.huntHint[lang]}</Ask>}
-      {isChallenge && (huntDone || hunt.last) && (
-        <p className={`pane-note${hunt.last ? (hunt.last.ok ? ' is-pass' : ' is-warn') : ''}`} aria-live="polite">
-          {huntDone ? text.solved[lang] : hunt.last?.text}
+  const at = Math.min(selected, n - 1)
+  const layer = img.layers[at]
+  let sideCard = (
+    <InfoCard
+      title={`${text.layer[lang]} ${at + 1} · ${layer.name[lang]}`}
+      chip={<span className="chip">{fmtSize(layer.size, lang)}</span>}
+    >
+      {isChallenge && !huntDone && !hunt.last && <Ask>{text.huntHint[lang]}</Ask>}
+      {isChallenge && hunt.last && (
+        <p className={`verdict ${hunt.last.ok ? 'pass' : 'warn'}`} aria-live="polite">
+          {hunt.last.text}
         </p>
       )}
-      {logRows([
-        { text: layer.instr, tone: 'cmd' },
-        ...(layer.files.length ? layer.files.map((f) => ({ text: f, tone: f.startsWith('app/.env') || f.startsWith('src/.env') ? 'fail' : 'muted' })) : [{ text: text.noFiles[lang], tone: 'muted' }]),
-      ])}
-    </section>
+      {huntDone ? (
+        <p className="verdict pass">{text.solved[lang]}</p>
+      ) : layer.items.length ? (
+        <ul className="detail-list">
+          {layer.items.map((item) => (
+            <li key={item.text.en} className={item.leaks ? 'is-block' : undefined}>
+              {item.text[lang]}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="info-note">{text.noFiles[lang]}</p>
+      )}
+    </InfoCard>
   )
-
-  let sidePane = layerPane
   if (isSecret) {
-    const leak = !ignore
-    sidePane = (
-      <section className="pane" aria-label={text.attacker[lang]}>
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>{text.attacker[lang]}</span>
-          <span className={`chip chip-${leak ? 'block' : 'pass'}`}>{leak ? '.env' : 'ok'}</span>
-        </header>
-        <p className={`pane-note ${leak ? 'is-warn' : 'is-pass'}`}>
-          {ignore ? text.ignoreNote[lang] : rm ? text.rmNote[lang] : text.leakNote[lang]}
-        </p>
-        {logRows(extraction(stack, { ignore, rm }))}
-      </section>
+    sideCard = (
+      <InfoCard
+        title={text.attacker[lang]}
+        chip={<span className={`chip chip-${ignore ? 'pass' : 'block'}`}>{(ignore ? text.safe : text.leaked)[lang]}</span>}
+      >
+        <ol className="plain-steps is-story" key={`${ignore}-${rm}`}>
+          {extraction({ ignore, rm }).map((l) => (
+            <li key={l.text.en} className={`is-${l.tone}`}>
+              {l.text[lang]}
+            </li>
+          ))}
+        </ol>
+        <p className="info-note">{(ignore ? text.ignoreNote : rm ? text.rmNote : text.leakNote)[lang]}</p>
+      </InfoCard>
     )
   } else if (stepIndex === STEP.scan || isSlim) {
-    sidePane = (
-      <section className="pane" aria-label={text.scanner[lang]}>
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>{text.scanner[lang]} · trivy</span>
-          {isSlim && (
-            <span className={`chip chip-${multi ? 'pass' : 'block'}`}>
-              {fmtSize(total(img), lang)} · USER {img.user}
-            </span>
-          )}
-        </header>
-        <p className="pane-note">{text.exampleCounts[lang]}</p>
-        {logRows(trivyOutput(stack, isSlim && multi))}
-      </section>
+    const light = isSlim && multi
+    sideCard = (
+      <InfoCard title={text.scanner[lang]}>
+        <dl className="fact-list">
+          <dt>{text.systemFlaws[lang]}</dt>
+          <dd className={light ? undefined : 'is-block'}>{(light ? text.flawsSlim : text.flawsFull)[lang]}</dd>
+          <dt>{text.componentFlaws[lang]}</dt>
+          <dd>{text.noFlaw[lang]}</dd>
+          <dt>{text.rights[lang]}</dt>
+          <dd className={light ? undefined : 'is-block'}>{(light ? text.runsLimited : text.runsAdmin)[lang]}</dd>
+          <dt>{text.weight[lang]}</dt>
+          <dd>{fmtSize(total(img), lang)}</dd>
+        </dl>
+        <p className="info-note">{text.exampleCounts[lang]}</p>
+      </InfoCard>
     )
   }
+  const sidePane = (
+    <div className="card-panes is-stacked" aria-live="polite">
+      {sideCard}
+    </div>
+  )
 
   const toggles = isSecret ? (
     <div className="toggle-row">
@@ -342,37 +319,32 @@ export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspec
   ) : null
 
   return (
-    <div className="pipeline-stage break-stage layer-stage">
+    <div className="pipeline-stage break-stage layer-stage is-plain">
       {line}
       {toggles && !compact && (
         <div className="fix-bar">
           {toggles}
-          {isChallenge && huntDone && (
-            <button className="btn btn-tight" onClick={() => setHunt(freshHunt)}>
-              {text.restart[lang]}
-            </button>
-          )}
         </div>
       )}
       {compact ? (
         <div className="break-panes is-single">
           <div className="pane-switch-row">
             <Tabs
-              label="Dockerfile"
+              label={text.recipe[lang]}
               value={view}
               options={[
-                { value: 'file' as View, label: 'Dockerfile' },
-                { value: 'side' as View, label: isSecret ? text.attacker[lang] : stepIndex === STEP.scan || isSlim ? text.scanner[lang] : text.layer[lang] },
+                { value: 'file' as View, label: text.recipeShort[lang] },
+                { value: 'side' as View, label: (isSecret ? text.attackerShort : stepIndex === STEP.scan || isSlim ? text.scannerShort : text.layer)[lang] },
               ]}
               onChange={setView}
             />
             {toggles}
           </div>
-          {view === 'file' ? filePane : sidePane}
+          {view === 'file' ? recipePane : sidePane}
         </div>
       ) : (
         <div className="break-panes">
-          {filePane}
+          {recipePane}
           {sidePane}
         </div>
       )}

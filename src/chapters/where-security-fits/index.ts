@@ -6,8 +6,8 @@ import { WhereSecurityFitsStage } from './Stage'
 export const whereSecurityFits: ChapterDef = {
   id: '2-1',
   summary: {
-    fr: 'Le même bug arrêté à cinq stations différentes, du poste du développeur à la prod : qui intervient, et combien de temps ça prend.',
-    en: 'The same bug stopped at five different stations, from the developer’s laptop to production: who steps in, and how long it takes.',
+    fr: 'Le même bug arrêté à cinq stations, du poste du développeur à la prod : qui intervient, combien de temps ça prend, et où placer chaque contrôle.',
+    en: 'The same bug stopped at five stations, from the developer’s laptop to production: who steps in, how long it takes, and where each check belongs.',
   },
   minutes: 6,
   steps,

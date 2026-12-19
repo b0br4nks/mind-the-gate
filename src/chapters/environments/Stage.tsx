@@ -1,16 +1,16 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { Station, type StationState } from '../../components/metro/Station'
 import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
-import type { LogLine } from '../../data/stacks'
+import { InfoCard } from '../../components/ui/InfoCard'
 import type { Lang } from '../../i18n/strings'
 import { useCompact } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
-import { cases, checksum, envs, STEP, text, type Case, type EnvDef, type EnvKey } from './content'
+import { cases, checksum, dbName, envs, logsName, STEP, text, type Case, type EnvDef, type EnvKey } from './content'
 
 const COLOR = 'var(--line-1)'
 const PROD = 3
@@ -63,7 +63,6 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
   const [prodErr, setProdErr] = useState(BASE_ERR)
   const [failed, setFailed] = useState(0)
   const [phase, setPhase] = useState<Phase>('idle')
-  const [log, setLog] = useState<LogLine[]>([])
   const [rollbackMs, setRollbackMs] = useState<number | null>(null)
   const isChallenge = stepIndex === STEP.challenge
   const [ch, setCh] = useState<Challenge>(freshChallenge)
@@ -72,7 +71,6 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
 
   const runId = useRef(0)
   const incidentAt = useRef(0)
-  const logBox = useRef<HTMLDivElement>(null)
 
   const scene = `${stepIndex}/${replayToken}/${compact}`
   const [prevScene, setPrevScene] = useState(scene)
@@ -83,13 +81,11 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
     setProdErr(BASE_ERR)
     setFailed(0)
     setPhase('idle')
-    setLog([])
     setRollbackMs(null)
     setCh(freshChallenge)
   }
 
   const alive = (id: number) => id === runId.current
-  const push = (...lines: LogLine[]) => setLog((l) => [...l, ...lines])
   const build = versions[0]
   const next = versions.findIndex((v, i) => i > 0 && v !== build)
 
@@ -98,10 +94,8 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
     setPhase('moving')
     if (!(await motion.goTo(dists[i])) || !alive(id)) return false
     setVersions((v) => v.map((x, k) => (k === i ? version : x)))
-    push({ text: `${envs[i - 1].key.padEnd(8)}← ${version}  ${checksum[version]}`, tone: 'ok' })
     if (i === PROD && version === 'v1.4.4') {
       incidentAt.current = performance.now()
-      push({ text: `⚠ ${text.incidentLog[lang]}`, tone: 'fail' })
       setPhase('incident')
     } else setPhase('idle')
     return true
@@ -145,11 +139,6 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
     return () => window.clearInterval(timer)
   }, [phase, paused, settled])
 
-  useEffect(() => {
-    const el = logBox.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [log])
-
   const promoteNext = () => {
     if (next < 1) return
     promote(runId.current, next, build)
@@ -160,12 +149,10 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
     const ms = performance.now() - incidentAt.current
     setPhase('moving')
     setTrainLabel(version)
-    push({ text: `$ ./deploy.sh shop-${version.slice(1)}.tgz --env production   # ${checksum[version]}`, tone: 'cmd' })
     motion.set(dists[PROD - 1])
     if (!(await motion.goTo(dists[PROD], { duration: 600 })) || !alive(id)) return
     setVersions((v) => v.map((x, k) => (k === PROD ? version : x)))
     setRollbackMs(ms)
-    push({ text: `prod    ← ${version}  ${checksum[version]}`, tone: 'ok' })
     setPhase('recovering')
   }
 
@@ -177,7 +164,6 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
     setTrainLabel(c.versions[0])
     setProdErr(c.burning ? 3 : BASE_ERR)
     setFailed(0)
-    setLog([])
     setRollbackMs(null)
     setPhase(c.burning ? 'incident' : 'idle')
     incidentAt.current = performance.now()
@@ -211,7 +197,6 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
     setProdErr(BASE_ERR)
     setFailed(0)
     setPhase('idle')
-    setLog([])
     setRollbackMs(null)
     motion.set(dists[0])
   }
@@ -232,10 +217,86 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
   }
 
   const secs = (ms: number) => `${(ms / 1000).toFixed(1).replace('.', lang === 'fr' ? ',' : '.')} s`
-  const sep = lang === 'fr' ? ' : ' : ': '
+
+  const failedChip =
+    burning || failed > 0 ? (
+      <span className={`chip chip-${burning ? 'block' : 'warn'}`}>
+        {failed.toLocaleString(lang)} {text.failedReq[lang]}
+      </span>
+    ) : undefined
+
+  let cards: ReactNode = null
+  if (stepIndex === STEP.envs) {
+    cards = (
+      <InfoCard title={text.whoUses[lang]}>
+        <dl className="fact-list">
+          {envs.map((e) => [<dt key={`t-${e.key}`}>{e.name[lang]}</dt>, <dd key={`d-${e.key}`}>{e.role[lang]}</dd>])}
+        </dl>
+      </InfoCard>
+    )
+  } else if (stepIndex === STEP.promote) {
+    cards = (
+      <>
+        <InfoCard title={text.thePackage[lang]}>
+          <dl className="fact-list">
+            <dt>{text.version[lang]}</dt>
+            <dd>{build}</dd>
+            <dt>{text.fingerprintCap[lang]}</dt>
+            <dd>{checksum[build]}</dd>
+          </dl>
+          <p className="info-note">{text.fingerprintNote[lang]}</p>
+        </InfoCard>
+        <InfoCard title={text.promoteTo[lang]}>
+          <ol className="plain-steps">
+            {envs.map((e, k) => (
+              <li key={e.key} className={versions[k + 1] === build ? 'is-done' : undefined}>
+                {e.name[lang]} {text.receives[lang]} {build} · {text.sameSum[lang]}
+              </li>
+            ))}
+          </ol>
+        </InfoCard>
+      </>
+    )
+  } else if (stepIndex === STEP.config) {
+    cards = (
+      <InfoCard title={text.settings[lang]}>
+        <dl className="fact-list">
+          <dt>{text.database[lang]}</dt>
+          <dd>{text.databaseWhat[lang]}</dd>
+          <dt>{text.logs[lang]}</dt>
+          <dd>{text.logsWhat[lang]}</dd>
+          <dt>{text.machines[lang]}</dt>
+          <dd>{text.machinesWhat[lang]}</dd>
+        </dl>
+        <p className="info-note">{text.settingsNote[lang]}</p>
+      </InfoCard>
+    )
+  } else if (stepIndex === STEP.incident || isPractice) {
+    cards = (
+      <InfoCard title={text.production[lang]} chip={failedChip}>
+        {isPractice && phase === 'idle' && next >= 1 && <Ask>{text.practiceHint[lang]}</Ask>}
+        <dl className="fact-list">
+          <dt>{text.version[lang]}</dt>
+          <dd>{versions[PROD]}</dd>
+          <dt>{text.errorRate[lang]}</dt>
+          <dd className={burning ? 'is-block' : undefined}>{pct(prodErr, lang)}</dd>
+        </dl>
+        {burning && <p className="verdict block">{text.incidentLog[lang]}</p>}
+        {burning && isPractice && <Ask>{text.rollbackNow[lang]}</Ask>}
+        {rollbackMs !== null && (
+          <>
+            <p className="verdict pass">
+              {text.rolledBackIn[lang]} {secs(rollbackMs)} · {failed.toLocaleString(lang)} {text.failedReq[lang]}.
+            </p>
+            <p className="info-note">{text.rebuildWould[lang]}</p>
+          </>
+        )}
+      </InfoCard>
+    )
+  }
 
   return (
-    <div className="pipeline-stage">
+    <div className="pipeline-stage is-plain">
       {isPractice && (
         <div className="stage-actions">
           <button className={`btn primary${phase === 'idle' ? ' is-cta' : ''}`} onClick={promoteNext} disabled={next < 1 || phase === 'moving'}>
@@ -301,15 +362,19 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
                 </text>
                 {showConfig && cfg ? (
                   <>
-                    <text x={left + pad} y={top + 60} className="env-config" fontSize={g.small}>
-                      {g.shortSum ? '' : 'db: '}
-                      {cfg.DATABASE_URL.split('/')[2]}
+                    <text
+                      x={left + pad}
+                      y={top + 60}
+                      className="env-config"
+                      fontSize={g.small}
+                    >
+                      {dbName[cfg.db][lang]}
                     </text>
                     <text x={left + pad} y={top + 84} className="env-config" fontSize={g.small}>
-                      log: {cfg.LOG_LEVEL}
+                      {logsName[cfg.logs][lang]}
                     </text>
                     <text x={left + pad} y={top + 108} className="env-config" fontSize={g.small}>
-                      replicas: {cfg.REPLICAS}
+                      {cfg.machines} {g.shortSum ? 'x' : cfg.machines > 1 ? text.machinesN[lang] : text.machine1[lang]}
                     </text>
                   </>
                 ) : (
@@ -320,11 +385,12 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
                       className={`env-sum${same ? ' is-same' : ''}`}
                       fontSize={g.small - 1}
                     >
-                      {g.shortSum ? sumOf(i).replace('sha256:', '') : sumOf(i)}
+                      {!g.shortSum && <tspan className="env-sum-label">{text.fingerprint[lang]} </tspan>}
+                      {sumOf(i)}
                     </text>
                     {i === 0 ? (
                       <text x={left + pad} y={top + 104} className="env-note" fontSize={g.small}>
-                        {text.artifact[lang]}
+                        {text.package[lang]}
                       </text>
                     ) : (
                       <>
@@ -360,9 +426,6 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
               <p className="verdict pass">
                 <Icon name="check" /> {text.solved[lang]}
               </p>
-              <button className="btn" onClick={() => openCase(0)}>
-                {text.restart[lang]}
-              </button>
             </div>
           ) : (
             <div className="challenge-body">
@@ -409,49 +472,7 @@ export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspec
           )}
         </div>
       ) : (
-        <div className="console">
-          <div className="console-head">
-            <Icon name="terminal" size={16} />
-            <span>deploy log</span>
-            {(burning || failed > 0) && (
-              <span className={`chip chip-${burning ? 'block' : 'warn'}`}>
-                {failed.toLocaleString(lang)} {text.failedReq[lang]}
-              </span>
-            )}
-          </div>
-          <div className="console-body" ref={logBox} role="log" aria-live="polite">
-            <pre key={scene}>
-              {log.length === 0 && (
-                <span className="log-line log-muted">
-                  {isPractice
-                    ? text.practiceHint[lang]
-                    : showConfig
-                      ? `$ ./deploy.sh shop-${build.slice(1)}.tgz --env <env>   # ${checksum[build]}`
-                      : `artifact  shop-${build.slice(1)}.tgz  ${checksum[build]}`}
-                </span>
-              )}
-              {showConfig &&
-                envs.map((e) => (
-                  <span key={e.key} className="log-line log-cmd">
-                    {e.key.padEnd(8)} DATABASE_URL={e.config.DATABASE_URL} LOG_LEVEL={e.config.LOG_LEVEL} REPLICAS=
-                    {e.config.REPLICAS}
-                  </span>
-                ))}
-              {log.map((line, i) => (
-                <span key={i} className={`log-line log-${line.tone ?? 'muted'}`}>
-                  {line.text}
-                </span>
-              ))}
-              {rollbackMs !== null && (
-                <span className="log-line log-ok">
-                  {text.rolledBackIn[lang]}
-                  {sep}
-                  {secs(rollbackMs)} · {failed.toLocaleString(lang)} {text.failedReq[lang]}. {text.rebuildWould[lang]}
-                </span>
-              )}
-            </pre>
-          </div>
-        </div>
+        <div className="card-panes">{cards}</div>
       )}
     </div>
   )

@@ -1,11 +1,9 @@
-import type { LogLine } from '../../data/stacks'
 import type { Localized } from '../../i18n/strings'
-import type { Stack } from '../../lib/prefs'
 import type { ChapterStep, Objective } from '../types'
 
 export const STEP = { tree: 0, cve: 1, scan: 2, fix: 3, challenge: 4 } as const
 
-/** Example packages: the names, versions and vulnerability ids of this chapter are made up. */
+/** Example components: the names, versions and vulnerability ids of this chapter are made up. */
 export type PkgId =
   | 'shop'
   | 'web-framework'
@@ -23,26 +21,102 @@ export type PkgId =
 export interface Pkg {
   id: PkgId
   version: string
-  /** Column in the tree: 0 the app, 1 direct, 2 and 3 transitive. */
+  /** Column in the tree: 0 the app, 1 chosen by the team, 2 and 3 brought in by others. */
   depth: number
   /** Only needed to run the tests, never shipped. */
   dev?: boolean
+  /** Short name drawn on the map. */
+  label: Localized
   role: Localized
 }
 
 export const pkgs: Pkg[] = [
-  { id: 'shop', version: '1.4.3', depth: 0, role: { fr: 'votre application', en: 'your app' } },
-  { id: 'web-framework', version: '5.0.2', depth: 1, role: { fr: 'serveur web', en: 'web server' } },
-  { id: 'pdf-invoice', version: '3.2.0', depth: 1, role: { fr: 'factures PDF', en: 'PDF invoices' } },
-  { id: 'payment-sdk', version: '2.8.1', depth: 1, role: { fr: 'paiement', en: 'payments' } },
-  { id: 'test-runner', version: '9.1.0', depth: 1, dev: true, role: { fr: 'lance les tests', en: 'runs the tests' } },
-  { id: 'cookie-parse', version: '0.6.0', depth: 2, role: { fr: 'lit les cookies', en: 'reads cookies' } },
-  { id: 'http-utils', version: '1.8.2', depth: 2, role: { fr: 'outils HTTP', en: 'HTTP helpers' } },
-  { id: 'tiny-log', version: '1.3.1', depth: 2, role: { fr: 'écrit les logs', en: 'writes logs' } },
-  { id: 'font-loader', version: '2.1.0', depth: 2, role: { fr: 'charge les polices', en: 'loads fonts' } },
-  { id: 'glob-match', version: '4.0.1', depth: 2, dev: true, role: { fr: 'trouve les fichiers de test', en: 'finds test files' } },
-  { id: 'json-parse-fast', version: '0.9.4', depth: 3, role: { fr: 'lit le JSON', en: 'parses JSON' } },
-  { id: 'zip-inflate', version: '1.0.3', depth: 3, role: { fr: 'décompresse', en: 'decompresses' } },
+  {
+    id: 'shop',
+    version: '1.4.3',
+    depth: 0,
+    label: { fr: 'Boutique', en: 'Shop' },
+    role: { fr: 'votre application', en: 'your application' },
+  },
+  {
+    id: 'web-framework',
+    version: '5.0.2',
+    depth: 1,
+    label: { fr: 'Serveur web', en: 'Web server' },
+    role: { fr: 'répond aux visiteurs du site', en: 'answers the site’s visitors' },
+  },
+  {
+    id: 'pdf-invoice',
+    version: '3.2.0',
+    depth: 1,
+    label: { fr: 'Factures PDF', en: 'PDF invoices' },
+    role: { fr: 'fabrique les factures', en: 'produces the invoices' },
+  },
+  {
+    id: 'payment-sdk',
+    version: '2.8.1',
+    depth: 1,
+    label: { fr: 'Paiement', en: 'Payments' },
+    role: { fr: 'parle au prestataire de paiement', en: 'talks to the payment provider' },
+  },
+  {
+    id: 'test-runner',
+    version: '9.1.0',
+    depth: 1,
+    dev: true,
+    label: { fr: 'Tests', en: 'Tests' },
+    role: { fr: 'vérifie la boutique avant chaque mise en ligne', en: 'checks the shop before each release' },
+  },
+  {
+    id: 'cookie-parse',
+    version: '0.6.0',
+    depth: 2,
+    label: { fr: 'Cookies', en: 'Cookies' },
+    role: { fr: 'lit les cookies des visiteurs', en: 'reads visitors’ cookies' },
+  },
+  {
+    id: 'http-utils',
+    version: '1.8.2',
+    depth: 2,
+    label: { fr: 'Réseau', en: 'Networking' },
+    role: { fr: 'envoie et reçoit les requêtes', en: 'sends and receives requests' },
+  },
+  {
+    id: 'tiny-log',
+    version: '1.3.1',
+    depth: 2,
+    label: { fr: 'Journal', en: 'Logging' },
+    role: { fr: 'note ce qui se passe sur le serveur', en: 'records what happens on the server' },
+  },
+  {
+    id: 'font-loader',
+    version: '2.1.0',
+    depth: 2,
+    label: { fr: 'Polices', en: 'Fonts' },
+    role: { fr: 'charge les polices des factures', en: 'loads the invoices’ fonts' },
+  },
+  {
+    id: 'glob-match',
+    version: '4.0.1',
+    depth: 2,
+    dev: true,
+    label: { fr: 'Fichiers de test', en: 'Test files' },
+    role: { fr: 'retrouve les fichiers de test', en: 'finds the test files' },
+  },
+  {
+    id: 'json-parse-fast',
+    version: '0.9.4',
+    depth: 3,
+    label: { fr: 'Lecture de données', en: 'Data reader' },
+    role: { fr: 'lit les données échangées', en: 'reads the data exchanged' },
+  },
+  {
+    id: 'zip-inflate',
+    version: '1.0.3',
+    depth: 3,
+    label: { fr: 'Décompression', en: 'Unzipping' },
+    role: { fr: 'ouvre les fichiers compressés', en: 'opens compressed files' },
+  },
 ]
 
 export const pkgOf = (id: PkgId) => pkgs.find((p) => p.id === id)!
@@ -66,7 +140,7 @@ export const edges: [PkgId, PkgId][] = [
 
 export const parentsOf = (id: PkgId) => edges.filter(([, c]) => c === id).map(([p]) => p)
 
-/** The package and everything that depends on it, up to the app. */
+/** The component and everything that depends on it, up to the app. */
 export function ancestorsOrSelf(id: PkgId): Set<PkgId> {
   const out = new Set<PkgId>([id])
   const queue = [id]
@@ -81,23 +155,22 @@ export function ancestorsOrSelf(id: PkgId): Set<PkgId> {
   return out
 }
 
-/** Direct dependencies through which a package reaches the app. */
-export const directParents = (id: PkgId) =>
-  [...ancestorsOrSelf(id)].filter((p) => pkgOf(p).depth === 1)
+/** Components chosen by the team through which a component reaches the app. */
+export const directParents = (id: PkgId) => [...ancestorsOrSelf(id)].filter((p) => pkgOf(p).depth === 1)
 
 export const VULN = { id: 'DEMO-2026-0412', pkg: 'tiny-log' as PkgId, fixed: '1.3.2' }
 
 export const steps: ChapterStep[] = [
   {
     short: { fr: 'L’arbre', en: 'The tree' },
-    title: { fr: 'Ce que vous installez vraiment', en: 'What you really install' },
+    title: { fr: 'Ce qui part vraiment en production', en: 'What really goes to production' },
     text: {
-      fr: 'Votre boutique déclare quatre dépendances. Chacune apporte les siennes, qui apportent à leur tour les leurs. Cliquez un paquet pour voir qui le fait venir.',
-      en: 'Your shop declares four dependencies. Each one brings its own, which bring theirs in turn. Click a package to see who pulls it in.',
+      fr: 'Une boutique en ligne n’est pas écrite entièrement par son équipe. Elle s’appuie sur des composants prêts à l’emploi, appelés dépendances : un pour le paiement, un pour les factures… Chacun en utilise d’autres à son tour. Cliquez un composant pour voir qui l’a fait venir.',
+      en: 'An online shop is not entirely written by its team. It relies on ready-made components, called dependencies: one for payments, one for invoices… Each one uses others in turn. Click a component to see who brought it in.',
     },
     keyIdea: {
-      fr: 'Vous avez choisi 4 paquets, vous en installez 11. Les 7 autres arrivent sans être écrits nulle part dans votre projet.',
-      en: 'You picked 4 packages, you install 11. The other 7 arrive without being written anywhere in your project.',
+      fr: 'L’équipe a choisi 4 composants, 11 partent en production. Les 7 autres sont arrivés avec les premiers, sans que personne les choisisse.',
+      en: 'The team chose 4 components, 11 go to production. The other 7 came along with the first ones, without anyone choosing them.',
     },
     kind: 'concept',
   },
@@ -105,12 +178,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'La faille', en: 'The flaw' },
     title: { fr: 'Une faille tombe au fond de l’arbre', en: 'A flaw lands deep in the tree' },
     text: {
-      fr: 'Une vulnérabilité critique est publiée sur tiny-log, une petite bibliothèque de logs. Vous ne l’avez jamais installée vous-même, et pourtant elle tourne dans votre boutique, par deux chemins. Les noms et l’identifiant de ce chapitre sont des exemples.',
-      en: 'A critical vulnerability is published for tiny-log, a small logging library. You never installed it yourself, yet it runs in your shop, through two paths. The names and the id in this chapter are examples.',
+      fr: 'Une faille critique est publiée sur Journal, un petit composant qui note ce qui se passe sur le serveur. Personne chez vous ne l’a choisi, et pourtant il tourne dans la boutique, par deux chemins. Les noms de ce chapitre sont des exemples.',
+      en: 'A critical flaw is published for Logging, a small component that records what happens on the server. Nobody on your side chose it, yet it runs in the shop, through two paths. The names in this chapter are examples.',
     },
     keyIdea: {
-      fr: 'En décembre 2021, Log4Shell touchait log4j, une bibliothèque de logs Java présente dans un très grand nombre d’applications, souvent comme dépendance indirecte. La première tâche des équipes a été de savoir où elle se trouvait.',
-      en: 'In December 2021, Log4Shell hit log4j, a Java logging library present in a huge number of applications, often as an indirect dependency. The first job for teams was finding out where it was.',
+      fr: 'En décembre 2021, la faille Log4Shell touchait log4j, un composant de ce type présent dans un très grand nombre d’applications, souvent sans que les équipes le sachent. Leur premier travail a été de savoir où il se trouvait.',
+      en: 'In December 2021, the Log4Shell flaw hit log4j, a component of this kind present in a huge number of applications, often without the teams knowing. Their first job was finding out where it was.',
     },
     kind: 'concept',
     source: {
@@ -119,28 +192,28 @@ export const steps: ChapterStep[] = [
     },
   },
   {
-    short: { fr: 'Le scanner', en: 'The scanner' },
-    title: { fr: 'Le SCA lit l’arbre à votre place', en: 'SCA reads the tree for you' },
+    short: { fr: 'Le contrôle', en: 'The check' },
+    title: { fr: 'Un contrôle automatique fait l’inventaire', en: 'An automatic check takes stock' },
     text: {
-      fr: 'Un outil d’analyse de composition (SCA) compare chaque paquet installé à une base de vulnérabilités publiées. Il donne la version corrigée et les chemins par lesquels le paquet arrive. Changez de langage pour voir npm audit, pip-audit ou govulncheck.',
-      en: 'A software composition analysis (SCA) tool checks every installed package against a database of published vulnerabilities. It gives the fixed version and the paths the package comes through. Switch language to see npm audit, pip-audit or govulncheck.',
+      fr: 'À chaque modification, le pipeline passe en revue tous les composants embarqués et les compare à la liste publique des failles connues. Ce contrôle s’appelle SCA, pour analyse de composition logicielle. Regardez-le parcourir l’arbre.',
+      en: 'On every change, the pipeline goes through every component on board and compares it with the public list of known flaws. This check is called SCA, for software composition analysis. Watch it go through the tree.',
     },
     keyIdea: {
-      fr: 'Le SCA ne lit pas votre code : il lit la liste de ce que vous installez et la compare aux failles publiées.',
-      en: 'SCA does not read your code: it reads the list of what you install and compares it with published flaws.',
+      fr: 'Le contrôle ne relit pas le travail de l’équipe : il lit la liste des composants et la compare aux failles déjà publiées. Il ne trouve donc que ce qui est connu.',
+      en: 'The check does not review the team’s work: it reads the list of components and compares it with flaws already published. So it only finds what is known.',
     },
     kind: 'concept',
   },
   {
     short: { fr: 'Corriger', en: 'Fix' },
-    title: { fr: 'Forcer la version corrigée', en: 'Forcing the fixed version' },
+    title: { fr: 'Corriger sans attendre les autres', en: 'Fixing without waiting for others' },
     text: {
-      fr: 'Les éditeurs de pdf-invoice et payment-sdk n’ont pas encore publié de mise à jour. Forcez tiny-log en 1.3.2 pour tout l’arbre, puis regardez le scan.',
-      en: 'The maintainers of pdf-invoice and payment-sdk have not released an update yet. Force tiny-log to 1.3.2 for the whole tree, then watch the scan.',
+      fr: 'Une version corrigée de Journal existe déjà. Mais les éditeurs de Factures PDF et de Paiement ne l’ont pas encore adoptée. Que fait l’équipe ?',
+      en: 'A fixed version of Logging already exists. But the makers of PDF invoices and Payments have not adopted it yet. What does the team do?',
     },
     keyIdea: {
-      fr: 'Quand le parent publie une version corrigée, on met à jour le parent. En attendant, on force la version du paquet vulnérable, avec la raison écrite à côté.',
-      en: 'When the parent releases a fixed version, update the parent. Until then, force the version of the vulnerable package, with the reason written next to it.',
+      fr: 'Le plus propre est d’attendre que le composant parent se mette à jour. Quand il tarde, l’équipe peut imposer la version corrigée partout, en notant pourquoi, et retirer ce forçage plus tard.',
+      en: 'The cleanest way is for the parent component to update. When it is slow, the team can enforce the fixed version everywhere, noting why, and remove that override later.',
     },
     kind: 'practice',
   },
@@ -148,153 +221,34 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : remonter les chemins', en: 'Challenge: trace the paths' },
     text: {
-      fr: 'Trois alertes arrivent. Pour chacune, cliquez dans l’arbre les dépendances directes par lesquelles le paquet vulnérable arrive : c’est chez elles que vous chercherez une mise à jour.',
-      en: 'Three alerts come in. For each one, click in the tree the direct dependencies through which the vulnerable package arrives: that is where you will look for an update.',
+      fr: 'Trois alertes arrivent. Pour chacune, cliquez dans l’arbre les composants choisis par l’équipe qui font venir le composant en faille : c’est chez eux qu’il faudra chercher une mise à jour.',
+      en: 'Three alerts come in. For each one, click in the tree the components chosen by the team that bring in the flawed component: that is where you will look for an update.',
     },
     keyIdea: {
-      fr: 'Vous ne mettez à jour que ce que vous déclarez : il faut remonter de la faille jusqu’à vos dépendances directes.',
-      en: 'You only update what you declare: you have to trace back from the flaw to your direct dependencies.',
+      fr: 'L’équipe ne met à jour que ce qu’elle a choisi : il faut remonter de la faille jusqu’aux composants du premier niveau.',
+      en: 'The team only updates what it chose: you have to trace back from the flaw to the first-level components.',
     },
     kind: 'challenge',
   },
 ]
 
 export const objectives: Objective[] = [
-  { text: { fr: 'Distinguer dépendances directes et transitives', en: 'Tell direct and transitive dependencies apart' }, step: STEP.tree },
+  {
+    text: {
+      fr: 'Comprendre qu’une application embarque des composants que personne n’a choisis',
+      en: 'Understand that an application ships components nobody chose',
+    },
+    step: STEP.tree,
+  },
   { text: { fr: 'Voir une faille se propager par plusieurs chemins', en: 'See a flaw spread through several paths' }, step: STEP.cve },
-  { text: { fr: 'Lire le rapport d’un outil SCA', en: 'Read the report of an SCA tool' }, step: STEP.scan },
-  { text: { fr: 'Corriger une dépendance transitive', en: 'Fix a transitive dependency' }, step: STEP.fix },
+  { text: { fr: 'Savoir ce que vérifie un contrôle SCA', en: 'Know what an SCA check looks at' }, step: STEP.scan },
+  {
+    text: { fr: 'Choisir comment corriger une faille dans un composant indirect', en: 'Choose how to fix a flaw in an indirect component' },
+    step: STEP.fix,
+  },
 ]
 
-/** Module path of a package in the Go example. */
-export const goPath = (id: PkgId) => `example.com/${id.replace(/-/g, '')}`
-
-/** The manifest, where only direct dependencies are written. */
-export function manifest(stack: Stack, forced: boolean): { file: string; lines: { text: string; add?: boolean }[] } {
-  if (stack === 'node')
-    return {
-      file: 'package.json',
-      lines: [
-        { text: '{' },
-        { text: '  "dependencies": {' },
-        { text: '    "web-framework": "^5.0.2",' },
-        { text: '    "pdf-invoice": "^3.2.0",' },
-        { text: '    "payment-sdk": "^2.8.1"' },
-        { text: '  },' },
-        { text: '  "devDependencies": {' },
-        { text: `    "test-runner": "^9.1.0"` },
-        { text: forced ? '  },' : '  }' },
-        ...(forced
-          ? [
-              { text: '  "overrides": {', add: true },
-              { text: '    "tiny-log": "1.3.2"', add: true },
-              { text: '  }', add: true },
-            ]
-          : []),
-        { text: '}' },
-      ],
-    }
-  if (stack === 'python')
-    return {
-      file: 'requirements.txt',
-      lines: [
-        { text: 'web-framework==5.0.2' },
-        { text: 'pdf-invoice==3.2.0' },
-        { text: 'payment-sdk==2.8.1' },
-        ...(forced
-          ? [
-              { text: '# DEMO-2026-0412: pulled by pdf-invoice and payment-sdk', add: true },
-              { text: 'tiny-log==1.3.2', add: true },
-            ]
-          : []),
-        { text: '' },
-        { text: '# requirements-dev.txt' },
-        { text: 'test-runner==9.1.0' },
-      ],
-    }
-  return {
-    file: 'go.mod',
-    lines: [
-      { text: 'module example.com/shop' },
-      { text: '' },
-      { text: 'go 1.26' },
-      { text: '' },
-      { text: 'require (' },
-      { text: '\texample.com/paymentsdk/v2 v2.8.1' },
-      { text: '\texample.com/pdfinvoice/v3 v3.2.0' },
-      { text: '\texample.com/testrunner/v9 v9.1.0' },
-      { text: '\texample.com/webframework/v5 v5.0.2' },
-      { text: ')' },
-      { text: '' },
-      { text: 'require (' },
-      { text: '\texample.com/httputils v1.8.2 // indirect' },
-      forced ? { text: '\texample.com/tinylog v1.3.2 // indirect', add: true } : { text: '\texample.com/tinylog v1.3.1 // indirect' },
-      { text: '\t// ... 5 more indirect modules' },
-      { text: ')' },
-    ],
-  }
-}
-
-/** The command that forces the fixed version. */
-export const forceCommand: Record<Stack, string> = {
-  node: 'npm install',
-  python: 'pip install -r requirements.txt',
-  go: 'go get example.com/tinylog@v1.3.2',
-}
-
-/** What the SCA tool prints, per stack, before and after the fix. */
-export function scanOutput(stack: Stack, fixed: boolean): LogLine[] {
-  if (stack === 'node')
-    return fixed
-      ? [
-          { text: '$ npm audit', tone: 'cmd' },
-          { text: 'found 0 vulnerabilities', tone: 'ok' },
-        ]
-      : [
-          { text: '$ npm audit', tone: 'cmd' },
-          { text: '# npm audit report', tone: 'muted' },
-          { text: 'tiny-log  <1.3.2', tone: 'fail' },
-          { text: 'Severity: critical', tone: 'fail' },
-          { text: 'Remote code execution through a crafted log message - DEMO-2026-0412', tone: 'muted' },
-          { text: 'node_modules/tiny-log', tone: 'muted' },
-          { text: '  pdf-invoice  >=3.0.0', tone: 'warn' },
-          { text: '  Depends on vulnerable versions of tiny-log', tone: 'muted' },
-          { text: '  payment-sdk  >=2.5.0', tone: 'warn' },
-          { text: '  Depends on vulnerable versions of tiny-log', tone: 'muted' },
-          { text: '3 critical severity vulnerabilities', tone: 'fail' },
-        ]
-  if (stack === 'python')
-    return fixed
-      ? [
-          { text: '$ pip-audit -r requirements.txt', tone: 'cmd' },
-          { text: 'No known vulnerabilities found', tone: 'ok' },
-        ]
-      : [
-          { text: '$ pip-audit -r requirements.txt', tone: 'cmd' },
-          { text: 'Found 1 known vulnerability in 1 package', tone: 'fail' },
-          { text: 'Name     Version ID             Fix Versions', tone: 'muted' },
-          { text: '-------- ------- -------------- ------------', tone: 'muted' },
-          { text: 'tiny-log 1.3.1   DEMO-2026-0412 1.3.2', tone: 'fail' },
-        ]
-  return fixed
-    ? [
-        { text: '$ govulncheck ./...', tone: 'cmd' },
-        { text: 'No vulnerabilities found.', tone: 'ok' },
-      ]
-    : [
-        { text: '$ govulncheck ./...', tone: 'cmd' },
-        { text: 'Vulnerability #1: DEMO-2026-0412', tone: 'fail' },
-        { text: '    Remote code execution through a crafted log message', tone: 'muted' },
-        { text: '  Module: example.com/tinylog', tone: 'muted' },
-        { text: '    Found in: example.com/tinylog@v1.3.1', tone: 'fail' },
-        { text: '    Fixed in: example.com/tinylog@v1.3.2', tone: 'ok' },
-        { text: '    Example traces found:', tone: 'muted' },
-        { text: '      #1: invoice.go:42:15: shop.renderInvoice calls tinylog.Info', tone: 'warn' },
-        { text: 'Your code is affected by 1 vulnerability from 1 module.', tone: 'fail' },
-      ]
-}
-
-/** End challenge: an alert on a package, solved by clicking every direct dependency that brings it. */
+/** End challenge: an alert on a component, solved by clicking every chosen component that brings it. */
 export interface Alert {
   pkg: PkgId
   id: string
@@ -306,87 +260,142 @@ export const alerts: Alert[] = [
   {
     pkg: 'json-parse-fast',
     id: 'DEMO-2026-0519',
-    summary: { fr: 'json-parse-fast < 0.9.5 : un JSON piégé fait planter le serveur.', en: 'json-parse-fast < 0.9.5: a crafted JSON crashes the server.' },
+    summary: {
+      fr: 'Faille dans Lecture de données : un fichier piégé fait planter le serveur.',
+      en: 'Flaw in Data reader: a crafted file crashes the server.',
+    },
     done: {
-      fr: 'Deux chemins, tous deux via http-utils : web-framework et payment-sdk. Il faudra une mise à jour de chacun, ou un forçage.',
-      en: 'Two paths, both through http-utils: web-framework and payment-sdk. Each needs an update, or a forced version.',
+      fr: 'Deux chemins, tous deux via Réseau : Serveur web et Paiement. Il faudra une mise à jour de chacun, ou imposer la version corrigée.',
+      en: 'Two paths, both through Networking: Web server and Payments. Each needs an update, or the fixed version has to be enforced.',
     },
   },
   {
     pkg: 'zip-inflate',
     id: 'DEMO-2026-0533',
-    summary: { fr: 'zip-inflate < 1.0.4 : une archive piégée écrit hors du dossier prévu.', en: 'zip-inflate < 1.0.4: a crafted archive writes outside the target folder.' },
+    summary: {
+      fr: 'Faille dans Décompression : une archive piégée écrit des fichiers là où elle ne devrait pas.',
+      en: 'Flaw in Unzipping: a crafted archive writes files where it should not.',
+    },
     done: {
-      fr: 'Trois niveaux de profondeur, un seul chemin : pdf-invoice, via font-loader.',
-      en: 'Three levels deep, a single path: pdf-invoice, through font-loader.',
+      fr: 'Trois niveaux plus bas, un seul chemin : Factures PDF, via Polices.',
+      en: 'Three levels down, a single path: PDF invoices, through Fonts.',
     },
   },
   {
     pkg: 'glob-match',
     id: 'DEMO-2026-0571',
-    summary: { fr: 'glob-match < 4.0.2 : un motif piégé bloque le processeur.', en: 'glob-match < 4.0.2: a crafted pattern hogs the CPU.' },
+    summary: {
+      fr: 'Faille dans Fichiers de test : un motif piégé bloque le processeur.',
+      en: 'Flaw in Test files: a crafted pattern hogs the processor.',
+    },
     done: {
-      fr: 'Seul test-runner l’amène, et il ne sert qu’aux tests : glob-match ne part pas en prod. On met à jour quand même, avec moins d’urgence.',
-      en: 'Only test-runner brings it, and it is only used for tests: glob-match does not ship to production. Update it anyway, with less urgency.',
+      fr: 'Seul l’outil de Tests le fait venir, et il ne part pas en production. On met à jour quand même, avec moins d’urgence.',
+      en: 'Only the Tests tool brings it in, and it does not go to production. Update it anyway, with less urgency.',
     },
   },
 ]
 
+export type Reaction = 'wait' | 'force'
+
 export const text = {
-  direct: { fr: 'directe', en: 'direct' },
-  transitive: { fr: 'transitive', en: 'transitive' },
-  devOnly: { fr: 'tests seulement', en: 'tests only' },
-  chosen: { fr: 'choisies', en: 'chosen' },
-  installed: { fr: 'installées', en: 'installed' },
-  manifestNote: {
-    fr: 'Le manifeste ne liste que vos dépendances directes. Les autres sont résolues à l’installation et figées dans le fichier de verrouillage.',
-    en: 'The manifest only lists your direct dependencies. The others are resolved at install time and pinned in the lock file.',
+  chosenCol: { fr: 'Choisis par l’équipe', en: 'Chosen by the team' },
+  broughtCol: { fr: 'Arrivés avec eux', en: 'Brought in by them' },
+  testsOnly: { fr: 'tests seulement, ne part pas en production', en: 'tests only, does not go to production' },
+  chosenTitle: { fr: 'Choisis par l’équipe', en: 'Chosen by the team' },
+  shippedTitle: { fr: 'Arrivés sans être choisis', en: 'Came without being chosen' },
+  inventoryNote: {
+    fr: 'Cliquez un nom pour le retrouver dans l’arbre.',
+    en: 'Click a name to find it in the tree.',
   },
-  lockFile: { fr: 'Fichier de verrouillage', en: 'Lock file' },
   bulletin: { fr: 'Bulletin de sécurité', en: 'Security advisory' },
-  bulletinText: {
-    fr: 'tiny-log < 1.3.2 · critique · un message de log piégé permet d’exécuter du code sur le serveur. Corrigé en 1.3.2.',
-    en: 'tiny-log < 1.3.2 · critical · a crafted log message lets an attacker run code on the server. Fixed in 1.3.2.',
+  component: { fr: 'Composant', en: 'Component' },
+  severity: { fr: 'Gravité', en: 'Severity' },
+  critical: { fr: 'critique', en: 'critical' },
+  risk: { fr: 'Risque', en: 'Risk' },
+  riskText: {
+    fr: 'un message piégé permet de prendre la main sur le serveur',
+    en: 'a crafted message lets an attacker take over the server',
   },
-  paths: { fr: 'chemins jusqu’à votre application', en: 'paths up to your app' },
-  scanner: { fr: 'Scanner SCA', en: 'SCA scanner' },
-  vulnerable: { fr: 'vulnérable', en: 'vulnerable' },
-  clean: { fr: 'aucune faille connue', en: 'no known flaw' },
-  force: { fr: 'Forcer tiny-log 1.3.2', en: 'Force tiny-log 1.3.2' },
-  undo: { fr: 'Annuler', en: 'Undo' },
+  fixedIn: { fr: 'Corrigé dans', en: 'Fixed in' },
+  version: { fr: 'version', en: 'version' },
+  atHome: { fr: 'Chez vous', en: 'In your shop' },
+  paths: { fr: 'chemins mènent jusqu’à la boutique', en: 'paths lead up to the shop' },
+  check: { fr: 'Contrôle des dépendances', en: 'Dependency check' },
+  checked: { fr: 'composants vérifiés', en: 'components checked' },
+  scanning: { fr: 'en cours', en: 'running' },
+  blocked: { fr: 'bloqué', en: 'blocked' },
+  passed: { fr: 'vert', en: 'green' },
+  scanVerdict: {
+    fr: '1 faille critique connue, dans Journal. Le pipeline s’arrête avant la production.',
+    en: '1 known critical flaw, in Logging. The pipeline stops before production.',
+  },
+  scanAdvice: {
+    fr: 'Le rapport donne la version corrigée et les deux chemins par lesquels Journal arrive : Factures PDF et Paiement.',
+    en: 'The report gives the fixed version and the two paths Logging comes through: PDF invoices and Payments.',
+  },
+  scanLimit: {
+    fr: 'Ce qu’il ne voit pas : une faille que personne n’a encore découverte ou publiée.',
+    en: 'What it does not see: a flaw nobody has found or published yet.',
+  },
+  react: { fr: 'Choisissez une réaction.', en: 'Choose a reaction.' },
+  reactTitle: { fr: 'Réaction de l’équipe', en: 'The team’s reaction' },
+  wait: { fr: 'Attendre les éditeurs', en: 'Wait for the makers' },
+  force: { fr: 'Imposer la version corrigée', en: 'Enforce the fixed version' },
+  waitOutcome: {
+    fr: 'Les éditeurs n’ont encore rien publié. Pendant ce temps, la faille reste exploitable en production, et le contrôle reste rouge.',
+    en: 'The makers have not released anything yet. Meanwhile the flaw stays exploitable in production, and the check stays red.',
+  },
+  forceOutcome: {
+    fr: 'L’équipe impose la version 1.3.2 de Journal partout, avec une note pour retirer ce forçage quand les éditeurs auront suivi. Le contrôle repasse au vert.',
+    en: 'The team enforces version 1.3.2 of Logging everywhere, with a note to remove the override once the makers catch up. The check turns green again.',
+  },
   alert: { fr: 'Alerte', en: 'Alert' },
   pickDirect: {
-    fr: 'Cliquez les dépendances directes concernées.',
-    en: 'Click the direct dependencies involved.',
+    fr: 'Cliquez les composants choisis par l’équipe qui sont concernés.',
+    en: 'Click the components chosen by the team that are involved.',
   },
   notDirect: {
-    fr: 'C’est une dépendance transitive : vous ne la déclarez pas. Remontez jusqu’à la colonne des dépendances directes.',
-    en: 'That is a transitive dependency: you do not declare it. Go up to the column of direct dependencies.',
+    fr: 'Celui-ci n’a pas été choisi par l’équipe : il est arrivé avec un autre. Remontez jusqu’à la colonne « Choisis par l’équipe ».',
+    en: 'This one was not chosen by the team: it came with another. Go up to the “Chosen by the team” column.',
   },
   notThisOne: {
-    fr: 'ne fait pas venir ce paquet. Suivez les lignes rouges.',
-    en: 'does not pull in this package. Follow the red lines.',
+    fr: 'ne fait pas venir ce composant. Suivez les lignes rouges.',
+    en: 'does not bring in this component. Follow the red lines.',
   },
   goodOne: { fr: 'Oui, par ce chemin.', en: 'Yes, through this path.' },
   nextAlert: { fr: 'Alerte suivante', en: 'Next alert' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Trois alertes remontées jusqu’à vos dépendances directes.',
-    en: 'Three alerts traced back to your direct dependencies.',
+    fr: 'Trois alertes remontées jusqu’aux composants choisis par l’équipe.',
+    en: 'Three alerts traced back to the components chosen by the team.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
-  inspectHint: { fr: 'Cliquez un paquet dans l’arbre.', en: 'Click a package in the tree.' },
-  pulledBy: { fr: 'Amené par', en: 'Pulled in by' },
-  youDeclare: { fr: 'Vous le déclarez vous-même dans le manifeste.', en: 'You declare it yourself in the manifest.' },
-  reach: { fr: 'Accessible depuis votre code', en: 'Reachable from your code' },
-  reachText: {
-    fr: 'govulncheck va plus loin : il ne signale une faille que si votre code appelle vraiment la fonction vulnérable. npm audit et pip-audit signalent toute version vulnérable installée.',
-    en: 'govulncheck goes further: it only reports a flaw if your code actually calls the vulnerable function. npm audit and pip-audit report any vulnerable version installed.',
+  inspectHint: { fr: 'Cliquez un composant dans l’arbre.', en: 'Click a component in the tree.' },
+  chosenByTeam: { fr: 'Choisi par l’équipe.', en: 'Chosen by the team.' },
+  broughtBy: { fr: 'Arrivé avec', en: 'Brought in by' },
+  realName: { fr: 'Nom technique', en: 'Technical name' },
+  whyTitle: { fr: 'Pourquoi c’est important', en: 'Why it matters' },
+  whyText: {
+    fr: 'Une application est faite en grande partie de composants écrits par d’autres. Une faille dans l’un d’eux est une faille dans votre produit, même si personne chez vous ne l’a choisi.',
+    en: 'An application is largely made of components written by others. A flaw in one of them is a flaw in your product, even if nobody on your side chose it.',
   },
-  inThePipeline: { fr: 'Dans le pipeline', en: 'In the pipeline' },
-  tools: { fr: 'Outils', en: 'Tools' },
+  askTitle: { fr: 'Questions à poser à l’équipe', en: 'Questions to ask the team' },
+  ask: [
+    {
+      fr: 'Avons-nous la liste complète des composants embarqués, y compris ceux que personne n’a choisis ?',
+      en: 'Do we have the full list of components on board, including the ones nobody chose?',
+    },
+    {
+      fr: 'Le pipeline bloque-t-il une faille critique connue avant la production ?',
+      en: 'Does the pipeline block a known critical flaw before production?',
+    },
+    {
+      fr: 'Combien de temps nous faut-il pour corriger une faille critique dans un composant ?',
+      en: 'How long does it take us to fix a critical flaw in a component?',
+    },
+  ] as Localized[],
+  toolsTitle: { fr: 'Outils courants', en: 'Common tools' },
   toolsText: {
-    fr: 'Tous gratuits. npm audit lit la GitHub Advisory Database, pip-audit la base de vulnérabilités de PyPI, govulncheck celle de Go (vuln.go.dev). Dependabot et Renovate ouvrent en plus les demandes de mise à jour à votre place.',
-    en: 'All free. npm audit reads the GitHub Advisory Database, pip-audit the PyPI vulnerability database, govulncheck the Go one (vuln.go.dev). Dependabot and Renovate also open the update requests for you.',
+    fr: 'Dependabot, Renovate, Snyk, ou les commandes intégrées comme npm audit. La plupart sont gratuits et proposent aussi les mises à jour automatiquement.',
+    en: 'Dependabot, Renovate, Snyk, or built-in commands such as npm audit. Most are free and also propose the updates automatically.',
   },
-} satisfies Record<string, Localized>
+} as const

@@ -45,9 +45,6 @@
 
   --code-bg: #f6f4ee;
   --code-text: #2a2d36;
-  --tok-key: #1d5fd1;
-  --tok-value: #2a2d36;
-  --tok-comment: #8a8f9b;
   --backdrop: rgb(20 22 28 / 40%);
 
   --shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 6px 20px rgb(0 0 0 / 5%);
@@ -98,9 +95,6 @@
 
   --code-bg: #10141c;
   --code-text: #d7dbe4;
-  --tok-key: #7fb0ff;
-  --tok-value: #d7dbe4;
-  --tok-comment: #6c7385;
   --backdrop: rgb(0 0 0 / 55%);
 
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 6px 20px rgb(0 0 0 / 25%);
@@ -954,30 +948,6 @@ a.rail-station:hover {
   height: 132px;
 }
 
-.console-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-family: var(--mono);
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border);
-}
-
-.console-head .chip {
-  margin-left: auto;
-  font-family: inherit;
-}
-
-.console-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 8px 12px;
-  scrollbar-width: thin;
-}
-
-.console-body pre,
 .code {
   margin: 0;
   font-family: var(--mono);
@@ -986,36 +956,6 @@ a.rail-station:hover {
   color: var(--code-text);
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.log-line {
-  display: block;
-  animation: line-in 0.35s ease both;
-}
-
-.log-line:nth-child(2) {
-  animation-delay: 0.08s;
-}
-.log-line:nth-child(3) {
-  animation-delay: 0.16s;
-}
-.log-line:nth-child(4) {
-  animation-delay: 0.24s;
-}
-.log-line:nth-child(5) {
-  animation-delay: 0.32s;
-}
-.log-line:nth-child(n + 6) {
-  animation-delay: 0.4s;
-}
-
-.log-cmd {
-  color: var(--code-text);
-  font-weight: 600;
-}
-
-.log-prompt {
-  color: var(--text-muted);
 }
 
 .log-ok {
@@ -1264,10 +1204,6 @@ a.rail-station:hover {
   color: var(--text-muted);
 }
 
-.detail-tabs {
-  margin-bottom: 8px;
-}
-
 /* Chapter 1.4: interactive pipeline file and small line */
 .file-stage {
   flex: 1;
@@ -1330,7 +1266,7 @@ a.rail-station:hover {
 .file-gutter {
   text-align: right;
   padding-right: 10px;
-  color: var(--tok-comment);
+  color: var(--text-muted);
   user-select: none;
 }
 
@@ -1386,23 +1322,10 @@ a.rail-station:hover {
   border-color: var(--line-1);
 }
 
-.line-key {
-  color: var(--tok-key);
-}
-
 .explain {
   font-size: 14px;
   line-height: 1.5;
   animation: line-in 0.25s ease both;
-}
-
-.rosetta code {
-  font-family: var(--mono);
-  font-size: 11.5px;
-}
-
-.rosetta td {
-  text-align: left;
 }
 
 /* Chapter 1.5: failing run, log and code panes, fixes */
@@ -1508,10 +1431,6 @@ a.rail-station:hover {
   transition: opacity 0.3s ease, background-color 0.2s ease;
 }
 
-.log-row.log-cmd {
-  font-weight: 600;
-}
-
 .log-row.is-dim {
   opacity: 0.45;
 }
@@ -1537,68 +1456,6 @@ a.rail-station:hover {
 .log-row.is-wrong {
   background: color-mix(in srgb, var(--warn) 14%, transparent);
   border-left-color: var(--warn);
-}
-
-.snippet + .snippet {
-  border-top: 1px solid var(--border);
-}
-
-.snippet-file {
-  padding: 6px 10px 2px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-.snippet-code {
-  margin: 0;
-  padding: 2px 0 8px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.55;
-  color: var(--code-text);
-  white-space: pre;
-}
-
-.snippet-row {
-  display: block;
-  padding-right: 10px;
-  border-left: 3px solid transparent;
-  transition: background-color 0.3s ease;
-}
-
-.snippet-n {
-  display: inline-block;
-  width: 30px;
-  padding-right: 8px;
-  text-align: right;
-  color: var(--tok-comment);
-  user-select: none;
-}
-
-.snippet-row.is-marked {
-  background: color-mix(in srgb, var(--block) 11%, transparent);
-  border-left-color: var(--block);
-}
-
-.snippet-row.row-del {
-  background: color-mix(in srgb, var(--block) 11%, transparent);
-  text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--block) 60%, transparent);
-}
-
-.snippet-row.row-add {
-  background: color-mix(in srgb, var(--pass) 14%, transparent);
-  border-left-color: var(--pass);
-  animation: line-in 0.3s ease both;
-}
-
-.row-del .snippet-n {
-  color: var(--block);
-}
-
-.row-add .snippet-n {
-  color: var(--pass);
 }
 
 .fix-bar {
@@ -1669,8 +1526,13 @@ a.rail-station:hover {
   font-family: var(--mono);
 }
 
+.env-sum-label {
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
 .env-config {
   fill: var(--text);
+  font-family: inherit;
 }
 
 .env-sum.is-same {
@@ -1891,11 +1753,6 @@ a.rail-station:hover {
 .runbook li::marker {
   color: var(--text-muted);
   font-weight: 700;
-}
-
-.runbook-name {
-  font-weight: 700;
-  display: block;
 }
 
 .runbook code,
@@ -2241,21 +2098,6 @@ kbd {
   gap: 8px;
 }
 
-.detail-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.detail-row h4 {
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
 .detail-note {
   font-size: 13px;
   color: var(--text-muted);
@@ -2268,47 +2110,6 @@ kbd {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
-}
-
-.file-name {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: -4px;
-}
-
-.code-file {
-  position: relative;
-  max-height: 260px;
-  overflow: auto;
-  white-space: pre;
-  word-break: normal;
-  padding: 8px 0;
-  scrollbar-width: thin;
-}
-
-.code-line {
-  display: block;
-  padding: 0 12px;
-  border-left: 3px solid transparent;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-
-.code-line.hl {
-  background: color-mix(in srgb, var(--c) 13%, transparent);
-  border-left-color: var(--c);
-}
-
-.tok-key {
-  color: var(--tok-key);
-}
-
-.tok-value {
-  color: var(--tok-value);
-}
-
-.tok-comment {
-  color: var(--tok-comment);
 }
 
 /* Objectives */
@@ -2684,9 +2485,6 @@ kbd {
     display: block;
     white-space: nowrap;
   }
-  .console-os {
-    display: none;
-  }
   .stage-actions + .stage-svg {
     margin-top: 44px;
   }
@@ -2853,7 +2651,6 @@ kbd {
 .seen-tag text {
   fill: var(--text-muted);
   font-size: 14px;
-  font-family: var(--mono);
 }
 
 .seen-tag.is-seen rect,
@@ -2885,7 +2682,7 @@ kbd {
 /* Chapter 2.2: branches of the pipeline and the attacker's arrows */
 .branch-line {
   fill: none;
-  stroke: var(--line-2);
+  stroke: var(--c);
   stroke-width: 8;
   stroke-linecap: round;
   opacity: 0.55;
@@ -2970,11 +2767,6 @@ kbd {
   margin-left: auto;
 }
 
-.snippet-row.is-leak {
-  background: color-mix(in srgb, var(--block) 16%, transparent);
-  border-left-color: var(--block);
-}
-
 .hunt-bar {
   display: flex;
   flex-wrap: wrap;
@@ -3003,46 +2795,7 @@ kbd {
   }
 }
 
-/* Chapter 2.4: SAST source and sink, the shop's query, triage of findings */
-.snippet-row.is-source {
-  background: color-mix(in srgb, var(--warn) 13%, transparent);
-  border-left-color: var(--warn);
-}
-
-.snippet-row.is-sink {
-  background: color-mix(in srgb, var(--block) 13%, transparent);
-  border-left-color: var(--block);
-}
-
-.snippet-row.is-ok {
-  background: color-mix(in srgb, var(--pass) 12%, transparent);
-  border-left-color: var(--pass);
-}
-
-.sast-legend {
-  display: inline-flex;
-  gap: 8px;
-  margin-left: auto;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.sast-legend span {
-  padding: 1px 7px;
-  border-radius: 6px;
-  border-left: 3px solid;
-}
-
-.sast-legend .is-source {
-  border-color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 13%, transparent);
-}
-
-.sast-legend .is-sink {
-  border-color: var(--block);
-  background: color-mix(in srgb, var(--block) 13%, transparent);
-}
-
+/* Chapter 2.4: triage of findings */
 .pane-head .tabs {
   margin-left: auto;
 }
@@ -3052,57 +2805,6 @@ kbd {
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-}
-
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--text-muted);
-}
-
-.search-box code {
-  font-family: var(--mono);
-  font-size: 12.5px;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.sql-box {
-  margin: 0;
-  padding: 7px 10px;
-  border-radius: 8px;
-  background: var(--code-bg);
-  color: var(--code-text);
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.sql-box .is-injected {
-  color: var(--block);
-  font-weight: 700;
-  background: color-mix(in srgb, var(--block) 12%, transparent);
-  border-radius: 3px;
-}
-
-.sql-param {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.sql-param code {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--pass);
-  overflow-wrap: anywhere;
 }
 
 .result-table {
@@ -3167,17 +2869,6 @@ kbd {
   font-family: var(--mono);
   font-size: 11.5px;
   color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-/* Code panes that wrap long lines under their own text, line number kept in its column. */
-.snippet-code.is-wrap {
-  white-space: pre-wrap;
-}
-
-.snippet-code.is-wrap .snippet-row {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
 
@@ -3397,23 +3088,6 @@ rect.dep-dot {
   border-color: var(--pass);
   color: var(--pass);
   background: color-mix(in srgb, var(--pass) 10%, transparent);
-}
-
-.snippet-row.is-build {
-  color: var(--tok-comment);
-}
-
-.snippet-row.is-pickable {
-  cursor: pointer;
-}
-
-.snippet-row.is-pickable:hover {
-  background: var(--surface-3);
-}
-
-.snippet-row.is-marked-soft {
-  background: color-mix(in srgb, var(--line-2) 12%, transparent);
-  border-left-color: var(--line-2);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3687,7 +3361,6 @@ rect.dep-dot {
 }
 
 .log-row.is-target,
-.snippet-row.is-target,
 .file-line.is-target {
   cursor: pointer;
   border-left-style: dashed;
@@ -3695,7 +3368,6 @@ rect.dep-dot {
 }
 
 .log-row.is-target:hover,
-.snippet-row.is-target:hover,
 .file-line.is-target:hover {
   border-left-style: solid;
   border-left-color: var(--action-ink);
@@ -3801,41 +3473,6 @@ rect.dep-dot {
   stroke-linecap: round;
 }
 
-.iac-port {
-  fill: var(--text-muted);
-  font-family: var(--mono);
-  font-size: 11px;
-}
-
-.iac-port.is-open {
-  fill: var(--block);
-  font-weight: 700;
-}
-
-.log-group + .log-group {
-  border-top: 1px solid var(--border);
-  padding-top: 4px;
-}
-
-.log-explain {
-  padding: 2px 10px 8px;
-  font-family: var(--sans, inherit);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
-.iac-ask-row {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-}
-
 .pane-note.is-block {
   color: var(--block);
 }
@@ -3871,10 +3508,6 @@ rect.dep-dot {
   }
 }
 
-.snippet-row.is-fold {
-  color: var(--text-muted);
-}
-
 /* Chapter 2.8: the running app on staging, ZAP scans, the line 2 recap */
 .dast-stage .dast-map {
   flex: 0 1 auto;
@@ -3900,11 +3533,6 @@ rect.dep-dot {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
-}
-
-.btn.token.is-mono {
-  font-family: var(--mono);
-  font-size: 12.5px;
 }
 
 .dast-findings {
@@ -3950,5 +3578,676 @@ rect.dep-dot {
 @media (max-width: 899px) {
   .dast-stage .console.challenge {
     margin: 0 8px 8px;
+  }
+}
+
+/*
+ * Plain chapters: no code on screen. Under the diagram, cards of plain-language facts
+ * replace files and terminals.
+ */
+.card-panes {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  padding: 0 12px 12px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.info-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.45;
+  animation: line-in 0.3s ease both;
+}
+
+.info-card-head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.info-card-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.info-note {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+dl.fact-list {
+  display: grid;
+  /* A long term wraps instead of squeezing its definition. */
+  grid-template-columns: fit-content(42%) minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 0;
+}
+
+.fact-list dt {
+  color: var(--text-muted);
+}
+
+.fact-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.name-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.name-chip:hover {
+  border-color: var(--track-strong);
+}
+
+.name-chip[aria-pressed='true'] {
+  border-color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+
+.name-chip.is-dev {
+  border-style: dashed;
+  color: var(--text-muted);
+}
+
+.path-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+
+.path-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.path-row.is-red {
+  color: var(--block);
+}
+
+.progress {
+  align-self: stretch;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c);
+  transition: width 0.25s ease;
+}
+
+.dep-node.is-checked .dep-dot {
+  stroke: var(--pass);
+}
+
+.detail-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.detail-muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.dep-stage.is-plain .card-panes {
+  max-height: 46%;
+}
+
+@media (max-width: 899px) {
+  .card-panes {
+    padding: 0 8px 8px;
+    gap: 8px;
+  }
+
+  .info-card {
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+
+  .pipeline-stage.dep-stage.is-plain > .card-panes {
+    max-height: 55%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress > span {
+    transition: none;
+  }
+}
+
+.verdict.warn {
+  color: var(--warn);
+}
+
+.info-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.info-card-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.info-note.is-warn {
+  color: var(--warn);
+}
+
+.plan-rows {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.plan-row:hover {
+  background: var(--surface-3);
+}
+
+.plan-row.is-marked {
+  border-left-color: var(--c);
+}
+
+.plan-row.is-flagged {
+  border-left-color: var(--block);
+  background: color-mix(in srgb, var(--block) 9%, var(--surface-2));
+}
+
+.plan-row.is-target {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--action-ink) 55%, transparent);
+  border-left-style: solid;
+}
+
+.plan-row.is-target:hover {
+  border-style: solid;
+  border-color: var(--action-ink);
+}
+
+.plan-row-name {
+  font-weight: 600;
+}
+
+.plain-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.plain-steps li {
+  transition: color 0.3s ease;
+}
+
+.plain-steps li.is-done {
+  color: var(--text);
+}
+
+.finding-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--block);
+  font-weight: 600;
+}
+
+.fact-list dd.is-block {
+  color: var(--block);
+}
+
+.ask-row {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+/* Five plan rows need more room than the shared limit of plain chapters. */
+.pipeline-stage.iac-stage.is-plain > .card-panes {
+  flex: 0 1 auto;
+  max-height: 64%;
+}
+
+.iac-stage.is-plain .iac-map {
+  min-height: 120px;
+}
+
+@media (max-width: 899px) {
+  .pipeline-stage.iac-stage.is-plain > .card-panes {
+    max-height: 60%;
+  }
+}
+
+/* Plain chapters: shared pieces */
+.pipeline-stage.is-plain > .card-panes {
+  max-height: 50%;
+}
+
+.card-panes > .ask {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* Six short items read better in two columns, filled top to bottom. */
+.plain-steps.is-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  column-gap: 34px;
+}
+
+@media (max-width: 899px) {
+  .plain-steps.is-two {
+    display: flex;
+  }
+}
+
+.plain-steps li.is-missed,
+.plain-steps li.is-fail {
+  color: var(--block);
+  font-weight: 600;
+}
+
+.plain-steps li.is-ok {
+  color: var(--text);
+}
+
+.plain-steps li.is-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Chapter 2.4 plain: the program as numbered steps, tagged where the analysis looks */
+.program-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.program-row .row-tag {
+  flex: none;
+  width: 58px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.program-row.is-source .row-tag {
+  color: var(--warn);
+}
+
+.program-row.is-sink,
+.program-row.is-del {
+  background: color-mix(in srgb, var(--block) 10%, transparent);
+  border-left-color: var(--block);
+}
+
+.program-row.is-sink .row-tag,
+.program-row.is-del .row-tag {
+  color: var(--block);
+}
+
+.program-row.is-del .row-text {
+  text-decoration: line-through;
+}
+
+.program-row.is-add .row-tag,
+.program-row.is-ok .row-tag {
+  color: var(--pass);
+}
+
+.program-row.is-add {
+  border-left-color: var(--pass);
+}
+
+/* Chapters 2.6 and 2.8 plain: the tag of a row sits on the right */
+.dast-stage .program-row,
+.layer-stage .program-row {
+  justify-content: space-between;
+}
+
+.dast-stage .program-row .row-tag,
+.layer-stage .program-row .row-tag {
+  width: auto;
+}
+
+.program-row.is-selected {
+  background: var(--surface-3);
+  border-left-color: var(--c);
+}
+
+.name-chip.is-new {
+  border-color: var(--c);
+  color: var(--c-ink);
+}
+
+.finding-list.is-plain .finding-rule,
+.finding-list.is-plain .finding-code,
+.result-table.is-plain {
+  font-family: inherit;
+  font-size: 13px;
+}
+
+/* Chapter 2.3 plain: a saved file shown as settings, with added and removed rows */
+.sheet-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.sheet-row .row-tag {
+  flex: none;
+  min-width: 52px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--pass);
+}
+
+.sheet-row.is-del .row-tag {
+  color: var(--block);
+}
+
+.sheet-row.is-del .row-text {
+  text-decoration: line-through;
+}
+
+.sheet-row.is-plain {
+  padding-left: 72px;
+  color: var(--text-muted);
+}
+
+.plain-steps.is-story li {
+  animation: line-in 0.3s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plain-steps.is-story li {
+    animation: none;
+  }
+}
+
+.command-desc {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .pipeline-stage.is-plain > .card-panes {
+    max-height: 55%;
+  }
+}
+
+/* A short list of names read as a line: 1. Trigger  2. Build ... */
+.plain-steps.is-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+
+/* Chapter 1.4 plain: the recipe reads as text, not code */
+.file-lines.is-plain {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.file-lines.is-plain .file-text {
+  white-space: normal;
+}
+
+.file-pane.is-plain .file-pane-name {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Chapter 1.5 plain: the report reads as text */
+.log-rows.is-plain {
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.pane-head.is-plain {
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card-panes.is-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding: 0;
+  overflow: auto;
+}
+
+.info-card.is-flagged {
+  border-left: 3px solid var(--block);
+}
+
+.info-card.is-off > p {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.info-note.is-block,
+.detail-list li.is-block {
+  color: var(--block);
+}
+
+/* Line 3: attacks of the chain */
+.chain-stage .stage-svg {
+  min-height: 130px;
+}
+
+.chain-stage .side-track {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.server-label.is-plain {
+  font-family: inherit;
+}
+
+/* Sheets of five rows need more room than the shared limit of plain chapters. */
+.pipeline-stage.chain-stage.is-tall > .card-panes {
+  max-height: 62%;
+}
+
+/* Chapter 3.2: the version each warehouse offers */
+.offer-board rect {
+  fill: var(--surface-2);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: stroke 0.3s ease, fill 0.3s ease;
+}
+
+.offer-board text {
+  fill: var(--text-muted);
+  font-weight: 700;
+}
+
+.offer-board.is-chosen rect {
+  stroke: var(--c);
+  fill: color-mix(in srgb, var(--c) 16%, var(--surface));
+}
+
+.offer-board.is-chosen text {
+  fill: var(--text);
+}
+
+.offer-board.is-chosen.is-bad rect {
+  stroke: var(--block);
+  fill: color-mix(in srgb, var(--block) 12%, var(--surface));
+}
+
+/* Chapter 3.3: the label that points to one version of the borrowed tool */
+.tool-flag {
+  transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.tool-flag rect {
+  fill: var(--surface);
+  stroke: var(--c);
+  stroke-width: 2;
+}
+
+.tool-flag text {
+  fill: var(--text);
+  font-weight: 800;
+}
+
+.tool-flag.is-bad rect {
+  stroke: var(--block);
+}
+
+.tool-link {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.5;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.tool-link.is-bad {
+  stroke: var(--block);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-flag {
+    transition: none;
+  }
+}
+
+.fact-pair {
+  display: contents;
+}
+
+.fact-list dd.is-pass {
+  color: var(--pass);
+}
+
+.plan-rows.is-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.plan-row-facts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+@media (max-width: 899px) {
+  .plan-rows.is-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: the diagram keeps its natural height, the text takes the rest and scrolls inside its frame. */
+@media (max-width: 899px) {
+  .chain-stage .stage-svg {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    max-height: 134px;
+  }
+
+  .pipeline-stage.chain-stage.is-plain > .card-panes {
+    flex: 1 1 0;
+    max-height: none;
+  }
+
+  .chain-stage .console.challenge {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    margin: 0 8px 8px;
+    overflow: auto;
   }
 }

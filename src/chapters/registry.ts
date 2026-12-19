@@ -1,14 +1,18 @@
 import { ciCd } from './ci-cd'
+import { compromisedTool } from './compromised-tool'
 import { containers } from './containers'
 import { dast } from './dast'
 import { dependencies } from './dependencies'
+import { dependencyConfusion } from './dependency-confusion'
 import { environments } from './environments'
 import { iac } from './iac'
+import { poisonedPipeline } from './poisoned-pipeline'
 import { readPipelineFile } from './read-pipeline-file'
 import { sast } from './sast'
 import { secrets } from './secrets'
 import { threatModel } from './threat-model'
 import type { ChapterDef } from './types'
+import { typosquatting } from './typosquatting'
 import { whenItBreaks } from './when-it-breaks'
 import { whatIsAPipeline } from './what-is-a-pipeline'
 import { whereSecurityFits } from './where-security-fits'
@@ -30,4 +34,8 @@ export const chapters: Record<string, ChapterDef> = {
   [containers.id]: containers,
   [iac.id]: iac,
   [dast.id]: dast,
+  [typosquatting.id]: typosquatting,
+  [dependencyConfusion.id]: dependencyConfusion,
+  [compromisedTool.id]: compromisedTool,
+  [poisonedPipeline.id]: poisonedPipeline,
 }

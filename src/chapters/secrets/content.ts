@@ -1,194 +1,231 @@
-import type { Localized } from '../../i18n/strings'
-import type { Stack } from '../../lib/prefs'
+import type { Lang, Localized } from '../../i18n/strings'
 import type { ChapterStep, Objective } from '../types'
 
 export const STEP = { commit: 0, remove: 1, logs: 2, fix: 3, challenge: 4 } as const
 
 export const PASSWORD = 'pr0d-S3cret!'
-const BASE64 = 'cHIwZC1TM2NyZXQh'
+const ENCODED = 'cHIwZC1TM2NyZXQh'
 const URL_ENCODED = 'pr0d-S3cret%21'
 
-export type DiffKind = 'add' | 'del' | 'plain'
+export type RowKind = 'add' | 'del' | 'plain'
 
-export interface DiffLine {
-  kind: DiffKind
-  text: string
+/** One line of a saved file, written as a plain setting. */
+export interface SheetRow {
+  kind: RowKind
+  label: Localized
+  value: Localized | string
+  /** The password can be read on this row. */
+  leaks?: boolean
 }
 
-export interface Commit {
+/** One saved version of the project: a station on the history line. */
+export interface Save {
   id: string
-  message: string
-  file: string
-  diff: DiffLine[]
-  /** The password can be read in this commit's diff. */
+  name: Localized
+  message: Localized
+  file: Localized
+  rows: SheetRow[]
+  /** The password can be read in this version. */
   leaks: boolean
 }
 
-interface StackCode {
-  file: string
-  host: string
-  hardcoded: string
-  fromEnv: string
-  search: { file: string; line: string }
-}
+export const loc = (v: Localized | string, lang: Lang) => (typeof v === 'string' ? v : v[lang])
 
-const code: Record<Stack, StackCode> = {
-  node: {
-    file: 'src/db.ts',
-    host: "const host = 'db.prod.internal'",
-    hardcoded: `const password = '${PASSWORD}'`,
-    fromEnv: 'const password = process.env.DB_PASSWORD',
-    search: { file: 'src/search.ts', line: 'export const search = (q: string) => db.query(SEARCH, [q])' },
+const dbFile: Localized = { fr: 'Réglages de la base', en: 'Database settings' }
+const hostRow = (kind: RowKind): SheetRow => ({
+  kind,
+  label: { fr: 'Adresse de la base', en: 'Database address' },
+  value: 'base-clients.interne',
+})
+const passwordRow = (kind: RowKind): SheetRow => ({
+  kind,
+  label: { fr: 'Mot de passe', en: 'Password' },
+  value: PASSWORD,
+  leaks: true,
+})
+
+/** The project history, as a metro line of saved versions. */
+export const history: Save[] = [
+  {
+    id: 'start',
+    name: { fr: 'Départ', en: 'Start' },
+    message: { fr: 'création du projet', en: 'project created' },
+    file: { fr: 'Présentation du projet', en: 'Project overview' },
+    rows: [
+      { kind: 'add', label: { fr: 'Nom', en: 'Name' }, value: { fr: 'boutique en ligne', en: 'online shop' } },
+      { kind: 'add', label: { fr: 'Mode d’emploi', en: 'How to run it' }, value: { fr: 'voir le dossier docs', en: 'see the docs folder' } },
+    ],
+    leaks: false,
   },
-  python: {
-    file: 'app/db.py',
-    host: 'HOST = "db.prod.internal"',
-    hardcoded: `PASSWORD = "${PASSWORD}"`,
-    fromEnv: 'PASSWORD = os.environ["DB_PASSWORD"]',
-    search: { file: 'app/search.py', line: 'def search(q): return db.execute(SEARCH, (q,))' },
+  {
+    id: 'db',
+    name: { fr: 'Accès base', en: 'DB access' },
+    message: { fr: 'ajout de l’accès à la base', en: 'database access added' },
+    file: dbFile,
+    rows: [hostRow('add'), passwordRow('add')],
+    leaks: true,
   },
-  go: {
-    file: 'db.go',
-    host: 'const host = "db.prod.internal"',
-    hardcoded: `const password = "${PASSWORD}"`,
-    fromEnv: 'password := os.Getenv("DB_PASSWORD")',
-    search: { file: 'search.go', line: 'func Search(q string) (*sql.Rows, error) { return db.Query(search, q) }' },
+  {
+    id: 'removal',
+    name: { fr: 'Retrait', en: 'Removal' },
+    message: { fr: 'retrait du mot de passe', en: 'password removed' },
+    file: dbFile,
+    rows: [
+      hostRow('plain'),
+      passwordRow('del'),
+      {
+        kind: 'add',
+        label: { fr: 'Mot de passe', en: 'Password' },
+        value: { fr: 'lu dans le coffre du pipeline', en: 'read from the pipeline vault' },
+      },
+    ],
+    leaks: true,
   },
+  {
+    id: 'search',
+    name: { fr: 'Recherche', en: 'Search' },
+    message: { fr: 'ajout de la recherche', en: 'search added' },
+    file: { fr: 'Recherche de produits', en: 'Product search' },
+    rows: [{ kind: 'add', label: { fr: 'Recherche', en: 'Search' }, value: { fr: 'par nom de produit', en: 'by product name' } }],
+    leaks: false,
+  },
+]
+
+/** The save the detector stops on the fix step. */
+export const blockedSave: { file: Localized; rows: SheetRow[] } = {
+  file: { fr: 'Réglages de paiement', en: 'Payment settings' },
+  rows: [
+    { kind: 'add', label: { fr: 'Prestataire', en: 'Provider' }, value: { fr: 'banque en ligne', en: 'online bank' } },
+    { kind: 'add', label: { fr: 'Clé de paiement', en: 'Payment key' }, value: 'pay-9Fq2-LIVE-7Kd1', leaks: true },
+  ],
 }
 
-/** The repository history, as a metro line of commits. */
-export function historyOf(stack: Stack): Commit[] {
-  const c = code[stack]
-  return [
-    {
-      id: 'a1f09c2',
-      message: 'Initial commit',
-      file: 'README.md',
-      diff: [{ kind: 'add', text: '# shop' }, { kind: 'add', text: 'Online shop, see docs/ to run it locally.' }],
-      leaks: false,
-    },
-    {
-      id: 'b27e4d1',
-      message: 'Add database connection',
-      file: c.file,
-      diff: [
-        { kind: 'add', text: c.host },
-        { kind: 'add', text: c.hardcoded },
-      ],
-      leaks: true,
-    },
-    {
-      id: 'c3d81a7',
-      message: 'Remove password',
-      file: c.file,
-      diff: [
-        { kind: 'plain', text: c.host },
-        { kind: 'del', text: c.hardcoded },
-        { kind: 'add', text: c.fromEnv },
-      ],
-      leaks: true,
-    },
-    {
-      id: 'd4b6e30',
-      message: 'Add product search',
-      file: c.search.file,
-      diff: [{ kind: 'add', text: c.search.line }],
-      leaks: false,
-    },
-  ]
-}
-
-export function sourceOf(stack: Stack, fixed: boolean): { file: string; lines: string[] } {
-  const c = code[stack]
-  return { file: c.file, lines: [c.host, fixed ? c.fromEnv : c.hardcoded] }
-}
-
-export type Echo = 'plain' | 'base64' | 'migrate'
-export const ECHOES: Echo[] = ['plain', 'base64', 'migrate']
+export type Echo = 'plain' | 'encoded' | 'error'
+export const ECHOES: Echo[] = ['plain', 'encoded', 'error']
 
 export interface EchoRun {
-  label: string
-  command: string
-  output: string
+  label: Localized
+  action: Localized
+  output: Localized | string
   leaks: boolean
   explain: Localized
 }
 
 export const echoes: Record<Echo, EchoRun> = {
   plain: {
-    label: 'echo',
-    command: 'echo "password: $DB_PASSWORD"',
-    output: 'password: ***',
+    label: { fr: 'Tel quel', en: 'As is' },
+    action: {
+      fr: 'Afficher le mot de passe pour vérifier qu’il arrive bien.',
+      en: 'Print the password to check that it arrives.',
+    },
+    output: { fr: 'mot de passe : ***', en: 'password: ***' },
     leaks: false,
     explain: {
-      fr: 'Masqué. GitHub Actions et GitLab CI remplacent la valeur exacte d’un secret déclaré par des étoiles dans le log.',
-      en: 'Masked. GitHub Actions and GitLab CI replace the exact value of a declared secret with stars in the log.',
+      fr: 'Masqué. Le pipeline remplace la valeur exacte d’un mot de passe rangé dans son coffre par des étoiles.',
+      en: 'Masked. The pipeline replaces the exact value of a password kept in its vault with stars.',
     },
   },
-  base64: {
-    label: 'base64',
-    command: 'echo "$DB_PASSWORD" | base64',
-    output: BASE64,
+  encoded: {
+    label: { fr: 'Encodé', en: 'Encoded' },
+    action: {
+      fr: 'Afficher le mot de passe transformé en suite de lettres et de chiffres (un encodage courant).',
+      en: 'Print the password turned into a string of letters and digits (a common encoding).',
+    },
+    output: ENCODED,
     leaks: true,
     explain: {
-      fr: 'Le masquage cherche la valeur exacte. Encodé en base64, le mot de passe passe tel quel : n’importe qui avec accès au log peut le décoder en une commande.',
-      en: 'Masking looks for the exact value. Encoded in base64, the password goes straight through: anyone with access to the log can decode it in one command.',
+      fr: 'Le masquage cherche la valeur exacte. Transformé, le mot de passe passe tel quel : n’importe qui ayant accès au journal peut le retraduire en un clic.',
+      en: 'Masking looks for the exact value. Transformed, the password goes straight through: anyone with access to the log can translate it back in one click.',
     },
   },
-  migrate: {
-    label: 'migrate',
-    command: './scripts/migrate.sh',
-    output: `Error: connect ECONNREFUSED postgres://shop:${URL_ENCODED}@db.prod.internal:5432/shop`,
+  error: {
+    label: { fr: 'Message d’erreur', en: 'Error message' },
+    action: {
+      fr: 'Lancer la mise à jour de la base, qui échoue et écrit son message d’erreur.',
+      en: 'Run the database update, which fails and writes its error message.',
+    },
+    output: {
+      fr: `Échec de connexion à base-clients.interne avec shop:${URL_ENCODED}`,
+      en: `Could not connect to base-clients.interne with shop:${URL_ENCODED}`,
+    },
     leaks: true,
     explain: {
-      fr: 'Le script affiche son URL de connexion dans le message d’erreur. Le « ! » y est encodé en %21 : ce n’est plus la valeur exacte, donc rien n’est masqué.',
-      en: 'The script prints its connection URL in the error message. The "!" is encoded as %21 there: it is no longer the exact value, so nothing is masked.',
+      fr: 'Le message d’erreur recopie l’adresse de connexion, mot de passe compris. Le « ! » y est écrit %21 : ce n’est plus la valeur exacte, donc rien n’est masqué.',
+      en: 'The error message copies the connection address, password included. The "!" is written %21 there: it is no longer the exact value, so nothing is masked.',
     },
   },
 }
 
-/** The CI log of the challenge: two leaks hidden among ordinary lines. */
+/** Where the change goes once it is saved, line by line. */
+export interface TripLine {
+  text: Localized
+  tone: 'ok' | 'fail' | 'warn'
+}
+
+export const tripLines: TripLine[] = [
+  {
+    text: { fr: 'Le changement est enregistré dans l’historique du projet.', en: 'The change is saved in the project history.' },
+    tone: 'ok',
+  },
+  { text: { fr: 'Il est envoyé sur le serveur de code partagé.', en: 'It is sent to the shared code server.' }, tone: 'ok' },
+  {
+    text: {
+      fr: 'Il est copié chez chaque collègue, sur la machine de build et dans les sauvegardes.',
+      en: 'It is copied to every colleague, to the build machine and to the backups.',
+    },
+    tone: 'warn',
+  },
+]
+
+export const removalLines: TripLine[] = [
+  {
+    text: { fr: 'Une nouvelle version retire le mot de passe du fichier actuel.', en: 'A new version removes the password from the current file.' },
+    tone: 'ok',
+  },
+  {
+    text: { fr: 'L’ancienne version reste dans l’historique, et dans chaque copie.', en: 'The old version stays in the history, and in every copy.' },
+    tone: 'fail',
+  },
+]
+
+/** The pipeline log of the challenge: two leaks hidden among ordinary lines. */
 export interface LogEntry {
-  text: string
+  text: Localized | string
   tone: 'cmd' | 'ok' | 'muted' | 'fail'
   leaks: boolean
+  /** The value was replaced with stars. */
+  masked?: boolean
 }
 
 export const challengeLog: LogEntry[] = [
-  { text: '$ npm ci', tone: 'cmd', leaks: false },
-  { text: 'added 214 packages in 6s', tone: 'muted', leaks: false },
-  { text: '$ echo "password: $DB_PASSWORD"', tone: 'cmd', leaks: false },
-  { text: 'password: ***', tone: 'muted', leaks: false },
-  { text: '$ echo "$DB_PASSWORD" | base64 > .pgpass.b64', tone: 'cmd', leaks: false },
-  { text: '$ cat .pgpass.b64', tone: 'cmd', leaks: false },
-  { text: BASE64, tone: 'muted', leaks: true },
-  { text: '$ ./scripts/migrate.sh', tone: 'cmd', leaks: false },
-  { text: `Error: connect ECONNREFUSED postgres://shop:${URL_ENCODED}@db.prod.internal:5432/shop`, tone: 'fail', leaks: true },
-  { text: 'Error: Process completed with exit code 1.', tone: 'fail', leaks: false },
+  { text: { fr: 'Installation des composants : 214 ajoutés', en: 'Installing components: 214 added' }, tone: 'muted', leaks: false },
+  { text: { fr: 'Vérification du mot de passe : ***', en: 'Checking the password: ***' }, tone: 'muted', leaks: false, masked: true },
+  { text: { fr: `Préparation du fichier d’accès : ${ENCODED}`, en: `Preparing the access file: ${ENCODED}` }, tone: 'muted', leaks: true },
+  { text: { fr: 'Mise à jour de la base lancée', en: 'Database update started' }, tone: 'cmd', leaks: false },
+  {
+    text: {
+      fr: `Échec de connexion à base-clients.interne avec shop:${URL_ENCODED}`,
+      en: `Could not connect to base-clients.interne with shop:${URL_ENCODED}`,
+    },
+    tone: 'fail',
+    leaks: true,
+  },
+  { text: { fr: 'Le pipeline s’arrête en erreur.', en: 'The pipeline stops with an error.' }, tone: 'fail', leaks: false },
 ]
 
 export const TOTAL_LEAKS = 4
 
-export const gitleaksOutput = (stack: Stack): string[] => [
-  `$ git commit -m "Add payment settings"`,
-  'Detect hardcoded secrets.......Failed',
-  `Finding:     ${code[stack].hardcoded}`,
-  'RuleID:      generic-api-key',
-  `File:        ${code[stack].file}`,
-  'Line:        2',
-]
-
 export const steps: ChapterStep[] = [
   {
-    short: { fr: 'Le commit', en: 'The commit' },
+    short: { fr: 'L’envoi', en: 'The save' },
     title: { fr: 'Un mot de passe dans le code', en: 'A password in the code' },
     text: {
-      fr: 'Pour tester vite, un développeur écrit le mot de passe de la base de prod dans le code, commite et pousse. La ligne du haut, c’est l’historique du dépôt : chaque station est un commit. Cliquez-les pour voir leur contenu.',
-      en: 'To test quickly, a developer writes the production database password in the code, commits and pushes. The line at the top is the repository history: each station is a commit. Click them to see what they contain.',
+      fr: 'Pour tester vite, un développeur écrit le mot de passe de la base des clients dans un fichier du projet, puis l’enregistre et l’envoie à l’équipe. La ligne du haut, c’est l’historique du projet : chaque station est une version enregistrée. Cliquez-les pour voir leur contenu.',
+      en: 'To test quickly, a developer writes the customer database password in a project file, then saves it and sends it to the team. The line at the top is the project history: each station is a saved version. Click them to see what they contain.',
     },
     keyIdea: {
-      fr: 'Un dépôt est copié partout : postes des collègues, forks, runners de CI, sauvegardes. Un secret poussé doit être considéré comme connu.',
-      en: 'A repository is copied everywhere: colleagues’ laptops, forks, CI runners, backups. A pushed secret has to be treated as known.',
+      fr: 'Le projet est copié partout : postes des collègues, machine de build, sauvegardes. Un mot de passe envoyé doit être considéré comme connu.',
+      en: 'The project is copied everywhere: colleagues’ laptops, the build machine, backups. A password that was sent has to be treated as known.',
     },
     kind: 'concept',
     source: {
@@ -200,28 +237,28 @@ export const steps: ChapterStep[] = [
     },
   },
   {
-    short: { fr: 'Supprimer', en: 'Delete' },
-    title: { fr: 'Supprimer la ligne ne l’efface pas', en: 'Deleting the line does not erase it' },
+    short: { fr: 'Retirer', en: 'Remove' },
+    title: { fr: 'Retirer la ligne ne l’efface pas', en: 'Removing the line does not erase it' },
     text: {
-      fr: 'Cliquez « Supprimer et commiter » : un nouveau commit retire le mot de passe. Puis cliquez l’ancien commit b27e4d1 sur la ligne. Le mot de passe y est toujours, et le commit de suppression l’affiche aussi, en rouge.',
-      en: 'Click "Delete and commit": a new commit removes the password. Then click the old commit b27e4d1 on the line. The password is still there, and the deletion commit shows it too, in red.',
+      fr: 'Cliquez « Retirer le mot de passe » : une nouvelle version l’enlève du fichier. Puis cliquez l’ancienne version « Accès base » sur la ligne. Le mot de passe y est toujours, et la version qui le retire l’affiche aussi, barré.',
+      en: 'Click "Remove the password": a new version takes it out of the file. Then click the old "DB access" version on the line. The password is still there, and the version that removes it shows it too, crossed out.',
     },
     keyIdea: {
-      fr: 'Git garde chaque version de chaque fichier. Retirer un secret de l’historique demande de réécrire celui-ci, et les copies déjà faites le gardent quand même.',
-      en: 'Git keeps every version of every file. Removing a secret from history means rewriting it, and copies already made keep it anyway.',
+      fr: 'L’historique garde chaque version de chaque fichier. Effacer un mot de passe de l’historique demande de le réécrire, et les copies déjà faites le gardent quand même.',
+      en: 'The history keeps every version of every file. Erasing a password from the history means rewriting it, and copies already made keep it anyway.',
     },
     kind: 'practice',
   },
   {
-    short: { fr: 'Les logs', en: 'The logs' },
-    title: { fr: 'Les logs de CI aussi', en: 'CI logs too' },
+    short: { fr: 'Le journal', en: 'The log' },
+    title: { fr: 'Le journal du pipeline aussi', en: 'The pipeline log too' },
     text: {
-      fr: 'Le mot de passe est maintenant un secret de la CI. Pour déboguer, quelqu’un l’affiche dans le log. Essayez les trois commandes et regardez ce que le masquage laisse passer.',
-      en: 'The password is now a CI secret. To debug, someone prints it in the log. Try the three commands and see what masking lets through.',
+      fr: 'Le mot de passe est maintenant rangé dans le coffre du pipeline, qui le cache dans son journal. Pour chercher une panne, quelqu’un l’affiche quand même. Essayez les trois façons et regardez ce que le masquage laisse passer.',
+      en: 'The password is now kept in the pipeline vault, which hides it in its log. To track down a problem, someone prints it anyway. Try the three ways and see what masking lets through.',
     },
     keyIdea: {
-      fr: 'Le masquage remplace la valeur exacte du secret, rien d’autre. Encodée, découpée ou intégrée à une URL, elle apparaît en clair.',
-      en: 'Masking replaces the exact value of the secret, nothing else. Encoded, split or embedded in a URL, it shows in clear text.',
+      fr: 'Le masquage remplace la valeur exacte du mot de passe, rien d’autre. Transformé, découpé ou glissé dans une adresse, il apparaît en clair.',
+      en: 'Masking replaces the exact value of the password, nothing else. Transformed, split or tucked into an address, it shows in clear text.',
     },
     kind: 'practice',
   },
@@ -229,12 +266,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Les réflexes', en: 'What to do' },
     title: { fr: 'Les bons réflexes', en: 'The right moves' },
     text: {
-      fr: 'Un scanner de secrets tourne avant chaque commit : la rame est arrêtée avant d’entrer dans l’historique. Et pour le mot de passe déjà fuité, l’ordre compte : on le change d’abord, on nettoie ensuite.',
-      en: 'A secret scanner runs before every commit: the train is stopped before it enters the history. And for the password that already leaked, order matters: change it first, clean up after.',
+      fr: 'Un détecteur de mots de passe tourne avant chaque enregistrement : la rame est arrêtée avant d’entrer dans l’historique. Et pour le mot de passe déjà fuité, l’ordre compte : on le change d’abord, on nettoie ensuite.',
+      en: 'A password detector runs before every save: the train is stopped before it enters the history. And for the password that already leaked, order matters: change it first, clean up after.',
     },
     keyIdea: {
-      fr: 'Quand un secret a fuité, la première action est de le révoquer et d’en créer un nouveau. Nettoyer l’historique sans changer la clé laisse la porte ouverte.',
-      en: 'When a secret has leaked, the first action is to revoke it and create a new one. Cleaning the history without changing the key leaves the door open.',
+      fr: 'Quand un mot de passe a fuité, la première action est de le désactiver et d’en créer un nouveau. Nettoyer l’historique sans changer le mot de passe laisse la porte ouverte.',
+      en: 'When a password has leaked, the first action is to disable it and create a new one. Cleaning the history without changing the password leaves the door open.',
     },
     kind: 'concept',
   },
@@ -242,77 +279,124 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : trouvez les quatre fuites', en: 'Challenge: find the four leaks' },
     text: {
-      fr: 'Le mot de passe se lit encore à quatre endroits : dans des commits de l’historique et dans des lignes du log de CI. Cliquez les commits sur la ligne et les lignes du log pour les trouver.',
-      en: 'The password can still be read in four places: in commits of the history and in lines of the CI log. Click commits on the line and lines of the log to find them.',
+      fr: 'Le mot de passe se lit encore à quatre endroits : dans des versions de l’historique et dans des lignes du journal du pipeline. Cliquez les versions sur la ligne et les lignes du journal pour les trouver.',
+      en: 'The password can still be read in four places: in versions of the history and in lines of the pipeline log. Click versions on the line and lines of the log to find them.',
     },
     kind: 'challenge',
   },
 ]
 
 export const objectives: Objective[] = [
-  { text: { fr: 'Pourquoi un secret poussé est un secret connu', en: 'Why a pushed secret is a known secret' }, step: STEP.commit },
-  { text: { fr: 'Pourquoi l’historique Git garde tout', en: 'Why the Git history keeps everything' }, step: STEP.remove },
-  { text: { fr: 'Ce que le masquage des logs cache, et ce qu’il ne cache pas', en: 'What log masking hides, and what it does not' }, step: STEP.logs },
-  { text: { fr: 'Bloquer un secret avant le commit, et réagir dans le bon ordre', en: 'Block a secret before the commit, and react in the right order' }, step: STEP.fix },
+  { text: { fr: 'Pourquoi un mot de passe envoyé est un mot de passe connu', en: 'Why a password that was sent is a known password' }, step: STEP.commit },
+  { text: { fr: 'Pourquoi l’historique du projet garde tout', en: 'Why the project history keeps everything' }, step: STEP.remove },
+  { text: { fr: 'Ce que le masquage du journal cache, et ce qu’il ne cache pas', en: 'What log masking hides, and what it does not' }, step: STEP.logs },
+  {
+    text: { fr: 'Bloquer un mot de passe avant l’enregistrement, et réagir dans le bon ordre', en: 'Block a password before the save, and react in the right order' },
+    step: STEP.fix,
+  },
+]
+
+export const ask: Localized[] = [
+  {
+    fr: 'Un détecteur de mots de passe tourne-t-il avant chaque enregistrement et dans le pipeline ?',
+    en: 'Does a password detector run before every save and in the pipeline?',
+  },
+  {
+    fr: 'Où sont rangés les mots de passe du pipeline, et qui peut les lire ?',
+    en: 'Where are the pipeline’s passwords kept, and who can read them?',
+  },
+  {
+    fr: 'Si un mot de passe fuite, qui le change, et en combien de temps ?',
+    en: 'If a password leaks, who changes it, and how fast?',
+  },
 ]
 
 export const text = {
   history: { fr: 'historique', en: 'history' },
-  code: { fr: 'Code', en: 'Code' },
-  log: { fr: 'Log CI', en: 'CI log' },
+  content: { fr: 'Contenu', en: 'Content' },
+  trip: { fr: 'Où va ce changement', en: 'Where this change goes' },
+  log: { fr: 'Journal du pipeline', en: 'Pipeline log' },
+  logShort: { fr: 'Journal', en: 'Log' },
   views: { fr: 'Vue', en: 'View' },
-  remove: { fr: 'Supprimer et commiter', en: 'Delete and commit' },
+  latest: { fr: 'actuel', en: 'latest' },
+  newSave: { fr: 'nouveau', en: 'new' },
+  added: { fr: 'ajouté', en: 'added' },
+  removed: { fr: 'retiré', en: 'removed' },
+  remove: { fr: 'Retirer le mot de passe', en: 'Remove the password' },
   clickOld: {
-    fr: 'Cliquez maintenant l’ancien commit b27e4d1 sur la ligne.',
-    en: 'Now click the old commit b27e4d1 on the line.',
+    fr: 'Cliquez maintenant l’ancienne version « Accès base » sur la ligne.',
+    en: 'Now click the old "DB access" version on the line.',
   },
   stillThere: {
-    fr: 'Le mot de passe est toujours lisible dans ce commit. Tout clone du dépôt le contient.',
-    en: 'The password can still be read in this commit. Every clone of the repository contains it.',
+    fr: 'Le mot de passe est toujours lisible dans cette version. Toute copie du projet la contient.',
+    en: 'The password can still be read in this version. Every copy of the project contains it.',
   },
-  noLeakHere: { fr: 'Rien de sensible dans ce commit.', en: 'Nothing sensitive in this commit.' },
-  pickCommand: { fr: 'Commande de débogage', en: 'Debug command' },
+  noLeakHere: { fr: 'Rien de sensible dans cette version.', en: 'Nothing sensitive in this version.' },
+  pickCommand: { fr: 'Façon d’afficher', en: 'Way to print it' },
+  whatHappened: { fr: 'Ce qui a été fait', en: 'What was done' },
+  inTheLog: { fr: 'Dans le journal', en: 'In the log' },
   leaked: { fr: 'fuite', en: 'leak' },
   masked: { fr: 'masqué', en: 'masked' },
-  blocked: { fr: 'commit bloqué', en: 'commit blocked' },
+  blocked: { fr: 'refusé', en: 'refused' },
+  detector: { fr: 'Détecteur de mots de passe', en: 'Password detector' },
+  foundLabel: { fr: 'Trouvé', en: 'Found' },
+  foundValue: { fr: 'une clé de paiement', en: 'a payment key' },
+  whereLabel: { fr: 'Où', en: 'Where' },
+  whereValue: { fr: 'réglages de paiement, ligne 2', en: 'payment settings, line 2' },
+  resultLabel: { fr: 'Résultat', en: 'Result' },
+  resultValue: { fr: 'enregistrement refusé', en: 'save refused' },
   blockedLine: {
-    fr: '✗ commit bloqué : 1 secret trouvé. Rien n’est entré dans l’historique.',
-    en: '✗ commit blocked: 1 secret found. Nothing entered the history.',
+    fr: 'Rien n’est entré dans l’historique : il suffit de retirer la clé et de recommencer.',
+    en: 'Nothing entered the history: remove the key and try again.',
   },
-  pushed: { fr: 'poussé sur le dépôt', en: 'pushed to the repository' },
+  checking: { fr: 'Vérification en cours…', en: 'Checking…' },
   found: { fr: 'fuites trouvées', en: 'leaks found' },
   rightCommit: {
-    fr: 'Oui : le diff de ce commit montre le mot de passe.',
-    en: 'Yes: this commit’s diff shows the password.',
+    fr: 'Oui : cette version montre le mot de passe.',
+    en: 'Yes: this version shows the password.',
   },
   rightLog: {
     fr: 'Oui : cette ligne contient le mot de passe sous une forme que le masquage ne reconnaît pas.',
     en: 'Yes: this line contains the password in a form that masking does not recognise.',
   },
-  wrongCommit: { fr: 'Ce commit ne contient pas le mot de passe.', en: 'This commit does not contain the password.' },
+  wrongCommit: { fr: 'Cette version ne contient pas le mot de passe.', en: 'This version does not contain the password.' },
   wrongLog: {
     fr: 'Rien de sensible ici. Les étoiles signifient que la valeur a bien été masquée.',
     en: 'Nothing sensitive here. Stars mean the value was properly masked.',
   },
   wrongLogPlain: { fr: 'Rien de sensible sur cette ligne.', en: 'Nothing sensitive on this line.' },
   huntHint: {
-    fr: 'Cliquez les commits sur la ligne et les lignes du log.',
-    en: 'Click the commits on the line and the lines of the log.',
+    fr: 'Cliquez les versions sur la ligne et les lignes du journal.',
+    en: 'Click the versions on the line and the lines of the log.',
   },
   solved: {
     fr: 'Défi réussi. Les quatre fuites sont trouvées : dans la vraie vie, ce mot de passe serait changé avant tout le reste.',
     en: 'Challenge solved. All four leaks found: in real life, this password would be changed before anything else.',
   },
-  restart: { fr: 'Recommencer', en: 'Start over' },
   inspectHint: {
-    fr: 'Cliquez un commit sur la ligne pour voir son contenu.',
-    en: 'Click a commit on the line to see what it contains.',
+    fr: 'Cliquez une version sur la ligne pour voir son contenu.',
+    en: 'Click a version on the line to see what it contains.',
   },
-  reflexes: { fr: 'Si un secret a fuité, dans l’ordre', en: 'If a secret leaked, in this order' },
+  reflexes: { fr: 'Si un mot de passe a fuité, dans l’ordre', en: 'If a password leaked, in this order' },
   reflexList: {
-    fr: 'Révoquer le secret et en créer un nouveau|Chercher dans les journaux d’accès s’il a servi depuis la fuite|Retirer le secret de l’historique (git filter-repo) et du code|Ajouter un scan de secrets avant le commit et en CI',
-    en: 'Revoke the secret and create a new one|Check the access logs for any use since the leak|Remove the secret from the history (git filter-repo) and the code|Add secret scanning before the commit and in CI',
+    fr: 'Désactiver le mot de passe et en créer un nouveau|Vérifier dans les journaux d’accès s’il a servi depuis la fuite|Retirer le mot de passe de l’historique et des fichiers|Ajouter un détecteur avant chaque enregistrement et dans le pipeline',
+    en: 'Disable the password and create a new one|Check the access logs for any use since the leak|Remove the password from the history and the files|Add a detector before every save and in the pipeline',
   },
-  inThePipeline: { fr: 'Le secret dans le pipeline', en: 'The secret in the pipeline' },
-  commitLabel: { fr: 'Commit', en: 'Commit' },
+  whereTitle: { fr: 'Où ranger un mot de passe', en: 'Where to keep a password' },
+  whereText: {
+    fr: 'Dans le coffre du pipeline ou dans un coffre dédié. Le pipeline le donne au programme au moment où il en a besoin, sans qu’il soit jamais écrit dans les fichiers du projet.',
+    en: 'In the pipeline vault or a dedicated vault. The pipeline hands it to the program when it needs it, without it ever being written in the project files.',
+  },
+  whyText: {
+    fr: 'Un mot de passe oublié dans le code ou dans un journal finit tôt ou tard chez quelqu’un qui ne devrait pas l’avoir. Chez Toyota, une clé d’accès est restée publique près de cinq ans.',
+    en: 'A password left in the code or in a log sooner or later reaches someone who should not have it. At Toyota, an access key stayed public for almost five years.',
+  },
+  toolsText: {
+    fr: 'Gitleaks, TruffleHog ou les alertes intégrées de GitHub et GitLab pour détecter. Les coffres de GitHub et GitLab, HashiCorp Vault ou ceux des hébergeurs pour ranger.',
+    en: 'Gitleaks, TruffleHog or the built-in GitHub and GitLab alerts to detect. The GitHub and GitLab vaults, HashiCorp Vault or the cloud providers’ vaults to store.',
+  },
+  techTerms: {
+    fr: 'version enregistrée : commit|historique du projet : historique Git|coffre du pipeline : secrets de CI|détecteur de mots de passe : secret scanning, hook pre-commit',
+    en: 'saved version: commit|project history: Git history|pipeline vault: CI secrets|password detector: secret scanning, pre-commit hook',
+  },
 } satisfies Record<string, Localized>

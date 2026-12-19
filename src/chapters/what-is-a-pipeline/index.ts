@@ -6,8 +6,8 @@ import { PipelineStage } from './Stage'
 export const whatIsAPipeline: ChapterDef = {
   id: '1-2',
   summary: {
-    fr: 'Suivez un commit de votre clavier jusqu’à la prod, station par station.',
-    en: 'Follow a commit from your keyboard to production, one station at a time.',
+    fr: 'Suivez un changement de l’ordinateur d’un développeur jusqu’à la production, station par station.',
+    en: 'Follow a change from a developer’s computer to production, one station at a time.',
   },
   minutes: 8,
   steps,

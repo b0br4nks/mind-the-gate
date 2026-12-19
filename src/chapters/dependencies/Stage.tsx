@@ -1,24 +1,21 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
-import { Ask, Cue } from '../../components/ui/Ask'
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
-import { Tabs } from '../../components/ui/Tabs'
+import { InfoCard } from '../../components/ui/InfoCard'
 import { useCompact } from '../../lib/media'
-import { useStack, type Stack } from '../../lib/prefs'
 import type { StageProps } from '../types'
 import {
   alerts,
   directParents,
   edges,
-  forceCommand,
-  manifest,
   parentsOf,
   pkgOf,
   pkgs,
-  scanOutput,
   STEP,
   text,
   VULN,
   type PkgId,
+  type Reaction,
 } from './content'
 
 const WIDE = { w: 880, h: 318, cols: [56, 250, 490, 730], font: 14, r: 10 }
@@ -38,12 +35,14 @@ const Y: Record<PkgId, number> = {
   'zip-inflate': 205,
 }
 
-type View = 'left' | 'right'
 type Geo = typeof WIDE
 
 /** Room above the tree for the column titles. */
 const TOP = 26
 const pos = (g: Geo, id: PkgId) => ({ x: g.cols[pkgOf(id).depth], y: Y[id] + TOP })
+
+/** Components in the order the check goes through them (the app itself is not checked). */
+const CHECK_ORDER = pkgs.filter((p) => p.depth > 0).map((p) => p.id)
 
 /** A metro-style link: straight out of the parent, a 45 degree bend near the child, straight in. */
 function edgePath(g: Geo, from: PkgId, to: PkgId) {
@@ -55,7 +54,7 @@ function edgePath(g: Geo, from: PkgId, to: PkgId) {
   return `M ${a.x} ${a.y} H ${bendStart} L ${bendEnd} ${b.y} H ${b.x}`
 }
 
-/** Steps from a package up to each of its ancestors, for the spreading animation. */
+/** Steps from a component up to each of its ancestors, for the spreading animation. */
 function hops(from: PkgId): Map<PkgId, number> {
   const out = new Map<PkgId, number>([[from, 0]])
   const queue: PkgId[] = [from]
@@ -71,37 +70,11 @@ function hops(from: PkgId): Map<PkgId, number> {
   return out
 }
 
-/** `npm ls`, `pip freeze` or `go list -m all`: everything that ends up installed. */
-function installed(stack: Stack): string[] {
-  if (stack === 'node')
-    return [
-      '$ npm ls --all',
-      'shop@1.4.3',
-      '├─┬ web-framework@5.0.2',
-      '│ ├── cookie-parse@0.6.0',
-      '│ └─┬ http-utils@1.8.2',
-      '│   └── json-parse-fast@0.9.4',
-      '├─┬ pdf-invoice@3.2.0',
-      '│ ├─┬ font-loader@2.1.0',
-      '│ │ └── zip-inflate@1.0.3',
-      '│ └── tiny-log@1.3.1',
-      '├─┬ payment-sdk@2.8.1',
-      '│ ├── http-utils@1.8.2 deduped',
-      '│ └── tiny-log@1.3.1 deduped',
-      '└─┬ test-runner@9.1.0',
-      '  └── glob-match@4.0.1',
-    ]
-  if (stack === 'python')
-    return ['$ pip freeze', ...pkgs.filter((p) => p.depth > 0).map((p) => `${p.id}==${p.version}`).sort()]
-  const major = (v: string) => (Number(v.split('.')[0]) > 1 ? `/v${v.split('.')[0]}` : '')
-  return [
-    '$ go list -m all',
-    'example.com/shop',
-    ...pkgs
-      .filter((p) => p.depth > 0)
-      .map((p) => `example.com/${p.id.replace(/-/g, '')}${major(p.version)} v${p.version}`)
-      .sort(),
-  ]
+/** Every path from the app down to a component, as lists of components. */
+function pathsTo(id: PkgId): PkgId[][] {
+  const parents = parentsOf(id)
+  if (!parents.length) return [[id]]
+  return parents.flatMap((p) => pathsTo(p).map((path) => [...path, id]))
 }
 
 interface Hunt {
@@ -112,34 +85,37 @@ interface Hunt {
 }
 const freshHunt: Hunt = { a: 0, found: [], last: null, done: false }
 
-export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onInspect, onComplete }: StageProps) {
+
+export function DependenciesStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
   const compact = useCompact()
   const g = compact ? NARROW : WIDE
-  const stack = useStack()
 
   const isTree = stepIndex === STEP.tree
+  const isCve = stepIndex === STEP.cve
+  const isScan = stepIndex === STEP.scan
   const isFix = stepIndex === STEP.fix
   const isChallenge = stepIndex === STEP.challenge
   const [spread, setSpread] = useState(stepIndex > STEP.cve ? 9 : 0)
-  const [forced, setForced] = useState(false)
+  const [checked, setChecked] = useState(isScan ? 0 : CHECK_ORDER.length)
+  const [reaction, setReaction] = useState<Reaction | null>(null)
   const [hunt, setHunt] = useState<Hunt>(freshHunt)
-  const [view, setView] = useState<View>('right')
 
   const scene = `${stepIndex}/${replayToken}`
   const [prevScene, setPrevScene] = useState(scene)
   if (prevScene !== scene) {
     setPrevScene(scene)
     setSpread(stepIndex > STEP.cve ? 9 : 0)
-    setForced(false)
+    setChecked(isScan ? 0 : CHECK_ORDER.length)
+    setReaction(null)
     setHunt(freshHunt)
-    setView('right')
   }
 
-  // The flaw spreads from the vulnerable package up to the app, one level at a time.
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // The flaw spreads from the vulnerable component up to the app, one level at a time.
   useEffect(() => {
     if (stepIndex !== STEP.cve) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
+    if (reduced()) {
       const t = window.setTimeout(() => setSpread(9), 0)
       return () => window.clearTimeout(t)
     }
@@ -147,16 +123,29 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
     return () => timers.forEach((t) => window.clearTimeout(t))
   }, [stepIndex, replayToken])
 
+  // The check goes through the components one by one.
+  useEffect(() => {
+    if (stepIndex !== STEP.scan || paused || checked >= CHECK_ORDER.length) return
+    const t = window.setTimeout(() => setChecked(reduced() ? CHECK_ORDER.length : checked + 1), checked === 0 ? 600 : 260)
+    return () => window.clearTimeout(t)
+  }, [stepIndex, replayToken, paused, checked])
+
+  const scanDone = checked >= CHECK_ORDER.length
+  const forced = reaction === 'force'
   const alert = alerts[hunt.a]
-  const target: PkgId | null = isChallenge ? alert.pkg : isTree ? null : forced ? null : VULN.pkg
+  const target: PkgId | null = isChallenge
+    ? alert.pkg
+    : isTree || (isScan && !scanDone) || (isFix && forced)
+      ? null
+      : VULN.pkg
   const reach = target ? hops(target) : new Map<PkgId, number>()
   const hit = (id: PkgId) => reach.has(id) && spread > reach.get(id)!
   const wanted = isChallenge ? directParents(alert.pkg) : []
   const huntSolved = isChallenge && wanted.every((p) => hunt.found.includes(p))
+  const label = (id: PkgId) => pkgOf(id).label[lang]
 
   const clickPkg = (id: PkgId) => {
     onInspect(id)
-    if (compact) setView('left')
     if (!isChallenge || huntSolved || hunt.done) return
     const p = pkgOf(id)
     if (p.depth !== 1) {
@@ -164,7 +153,7 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
       return
     }
     if (!wanted.includes(id)) {
-      setHunt({ ...hunt, last: { ok: false, text: `${id} ${text.notThisOne[lang]}` } })
+      setHunt({ ...hunt, last: { ok: false, text: `${label(id)} ${text.notThisOne[lang]}` } })
       return
     }
     if (hunt.found.includes(id)) return
@@ -187,6 +176,10 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
     }
   }
 
+  /** Challenge: the chosen components still to check are drawn as things to click. */
+  const isTarget = (id: PkgId) =>
+    isChallenge && !hunt.done && !huntSolved && pkgOf(id).depth === 1 && !hunt.found.includes(id)
+
   const nodeClass = (id: PkgId) => {
     const p = pkgOf(id)
     const parts = ['dep-node']
@@ -194,16 +187,14 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
     if (isChallenge && hunt.found.includes(id)) parts.push('is-found')
     else if (id === target && hit(id)) parts.push('is-vuln')
     else if (hit(id)) parts.push('is-hit')
+    else if (isScan && CHECK_ORDER.indexOf(id) >= 0 && CHECK_ORDER.indexOf(id) < checked) parts.push('is-checked')
     if (isFix && forced && id === VULN.pkg) parts.push('is-fixed')
     if (inspected === id) parts.push('is-pressed')
     if (isTarget(id)) parts.push('is-target')
     return parts.join(' ')
   }
-  /** Challenge: the direct dependencies still to check are drawn as things to click. */
-  function isTarget(id: PkgId) {
-    return isChallenge && !hunt.done && !huntSolved && pkgOf(id).depth === 1 && !hunt.found.includes(id)
-  }
 
+  const showVersion = (id: PkgId) => id === VULN.pkg && (isCve || isScan || isFix)
   const version = (id: PkgId) => (id === VULN.pkg && forced ? VULN.fixed : pkgOf(id).version)
 
   const tree = (
@@ -212,26 +203,23 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
       viewBox={`0 0 ${g.w} ${g.h}`}
       preserveAspectRatio="xMidYMid meet"
       role="group"
-      aria-label={pkgs.map((p) => p.id).join(', ')}
+      aria-label={pkgs.map((p) => p.label[lang]).join(', ')}
     >
       <g aria-hidden="true">
         {[1, 2].map((d) => (
           <text key={d} className="dep-col" x={g.cols[d]} y="14" textAnchor="middle">
-            {d === 1 ? text.direct[lang] : text.transitive[lang]}
+            {d === 1 ? text.chosenCol[lang] : text.broughtCol[lang]}
           </text>
         ))}
       </g>
-      {edges.map(([p, c]) => {
-        const red = hit(p) && reach.has(c)
-        return (
-          <path
-            key={`${p}-${c}`}
-            d={edgePath(g, p, c)}
-            className={`dep-edge${pkgOf(c).dev ? ' is-dev' : ''}${red ? ' is-red' : ''}`}
-            aria-hidden="true"
-          />
-        )
-      })}
+      {edges.map(([p, c]) => (
+        <path
+          key={`${p}-${c}`}
+          d={edgePath(g, p, c)}
+          className={`dep-edge${pkgOf(c).dev ? ' is-dev' : ''}${hit(p) && reach.has(c) ? ' is-red' : ''}`}
+          aria-hidden="true"
+        />
+      ))}
       {edges
         .filter(([p, c]) => hit(p) && reach.has(c))
         .map(([p, c]) => (
@@ -247,7 +235,7 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
             role="button"
             tabIndex={0}
             aria-pressed={inspected === p.id}
-            aria-label={`${p.id} ${version(p.id)}`}
+            aria-label={`${p.label[lang]}: ${p.role[lang]}`}
             onClick={() => clickPkg(p.id)}
             onKeyDown={(e) => onKey(e, p.id)}
           >
@@ -259,9 +247,9 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
               <circle className="dep-dot" cx={x} cy={y} r={g.r} />
             )}
             <text className="dep-name" x={x} y={y + g.r + 15} textAnchor="middle" fontSize={g.font}>
-              {p.id}
+              {p.label[lang]}
             </text>
-            {(p.id === VULN.pkg || app) && (
+            {showVersion(p.id) && (
               <text className="dep-version" x={x} y={y - g.r - 7} textAnchor="middle" fontSize={g.font - 2}>
                 {version(p.id)}
               </text>
@@ -272,93 +260,129 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
     </svg>
   )
 
-  // Left pane: the manifest. Right pane: what the step adds.
-  const man = manifest(stack, forced)
-  const manifestPane = (
-    <section className="pane" aria-label={man.file}>
-      <header className="pane-head">
-        <Icon name="steps" size={16} />
-        <span>{man.file}</span>
-        {isFix && (
-          <span className="toolbar-cue pane-cta">
-            {!forced && <Cue />}
-            <button className={`btn btn-tight${forced ? '' : ' primary is-cta'}`} onClick={() => setForced(!forced)}>
-              {forced ? text.undo[lang] : text.force[lang]}
-            </button>
-          </span>
-        )}
-      </header>
-      {isTree && <p className="pane-note">{text.manifestNote[lang]}</p>}
-      <div className="pane-body">
-        <pre className="snippet-code is-wrap">
-          {man.lines.map((l, i) => (
-            <span key={i} className={`snippet-row${l.add ? ' row-add' : ''}`}>
-              <span className="snippet-n" aria-hidden="true">
-                {l.add ? '+' : i + 1}
-              </span>
-              {l.text.replace(/\t/g, '    ') || ' '}
-              {'\n'}
-            </span>
-          ))}
-        </pre>
-      </div>
-    </section>
-  )
-
-  const logRows = (lines: { text: string; tone?: string }[]) => (
-    <div className="pane-body log-rows" role="log">
-      {lines.map((l, i) => (
-        <div key={i} className={`log-row log-${l.tone ?? 'muted'}`}>
-          {l.text}
-        </div>
+  const nameChips = (ids: PkgId[]) => (
+    <div className="name-chips">
+      {ids.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={`name-chip${pkgOf(id).dev ? ' is-dev' : ''}`}
+          aria-pressed={inspected === id}
+          onClick={() => onInspect(id)}
+        >
+          {label(id)}
+        </button>
       ))}
     </div>
   )
 
-  const scan = scanOutput(stack, forced)
-  const vulnPaths = directParents(VULN.pkg).map((d) => `shop → ${d} → ${VULN.pkg}`)
-  let rightPane = null
+  const vulnPaths = pathsTo(VULN.pkg)
+  const checkChip = (ok: boolean, running = false) => (
+    <span className={`chip chip-${running ? 'warn' : ok ? 'pass' : 'block'}`}>
+      {running ? text.scanning[lang] : ok ? text.passed[lang] : text.blocked[lang]}
+    </span>
+  )
+
+  let cards: ReactNode = null
   if (isTree) {
-    const list = installed(stack)
-    rightPane = (
-      <section className="pane" aria-label={text.lockFile[lang]}>
-        <header className="pane-head">
-          <Icon name="package" size={16} />
-          <span>{text.lockFile[lang]}</span>
-          <span className="chip chip-warn">
-            4 {text.chosen[lang]} · 11 {text.installed[lang]}
-          </span>
-        </header>
-        {logRows(list.map((t, i) => ({ text: t, tone: i === 0 ? 'cmd' : 'muted' })))}
-      </section>
+    const chosen = pkgs.filter((p) => p.depth === 1).map((p) => p.id)
+    const brought = pkgs.filter((p) => p.depth > 1).map((p) => p.id)
+    cards = (
+      <>
+        <InfoCard title={text.chosenTitle[lang]} chip={<span className="chip chip-line">{chosen.length}</span>}>
+          {nameChips(chosen)}
+        </InfoCard>
+        <InfoCard title={text.shippedTitle[lang]} chip={<span className="chip chip-warn">{brought.length}</span>}>
+          {nameChips(brought)}
+          <p className="info-note">{text.inventoryNote[lang]}</p>
+        </InfoCard>
+      </>
     )
-  } else if (stepIndex === STEP.cve) {
-    rightPane = (
-      <section className="pane" aria-label={text.bulletin[lang]}>
-        <header className="pane-head">
-          <Icon name="spark" size={16} />
-          <span>
-            {text.bulletin[lang]} · {VULN.id}
-          </span>
-          <span className="chip chip-block">critical</span>
-        </header>
-        <p className="pane-note is-warn">{text.bulletinText[lang]}</p>
-        {logRows([
-          { text: `${vulnPaths.length} ${text.paths[lang]}`, tone: 'muted' },
-          ...vulnPaths.map((t) => ({ text: t, tone: spread >= 3 ? 'fail' : 'muted' })),
-        ])}
-      </section>
+  } else if (isCve) {
+    cards = (
+      <>
+        <InfoCard title={text.bulletin[lang]} chip={<span className="chip chip-block">{text.critical[lang]}</span>}>
+          <dl className="fact-list">
+            <dt>{text.component[lang]}</dt>
+            <dd>{label(VULN.pkg)}</dd>
+            <dt>{text.risk[lang]}</dt>
+            <dd>{text.riskText[lang]}</dd>
+            <dt>{text.fixedIn[lang]}</dt>
+            <dd>
+              {text.version[lang]} {VULN.fixed}
+            </dd>
+          </dl>
+        </InfoCard>
+        <InfoCard title={text.atHome[lang]} chip={<span className="chip chip-block">{vulnPaths.length}</span>}>
+          <p className="info-note">
+            {vulnPaths.length} {text.paths[lang]}
+          </p>
+          {vulnPaths.map((path) => (
+            <p key={path.join('>')} className={`path-row${spread >= 3 ? ' is-red' : ''}`}>
+              {path.map((id, i) => (
+                <span key={id}>
+                  {i > 0 && <Icon name="right" size={14} />}
+                  {label(id)}
+                </span>
+              ))}
+            </p>
+          ))}
+        </InfoCard>
+      </>
     )
-  } else if (!isChallenge) {
-    rightPane = (
-      <section className="pane" aria-label={text.scanner[lang]}>
-        <header className="pane-head">
-          <Icon name="terminal" size={16} />
-          <span>{text.scanner[lang]}</span>
-          <span className={`chip chip-${forced ? 'pass' : 'block'}`}>{forced ? text.clean[lang] : text.vulnerable[lang]}</span>
-        </header>
-        {logRows(isFix && forced ? [{ text: `$ ${forceCommand[stack]}`, tone: 'cmd' }, ...scan] : scan)}
-      </section>
+  } else if (isScan) {
+    cards = (
+      <>
+        <InfoCard title={text.check[lang]} chip={checkChip(false, !scanDone)}>
+          <div className="progress" aria-hidden="true">
+            <span style={{ width: `${(checked / CHECK_ORDER.length) * 100}%` }} />
+          </div>
+          <p className="info-note">
+            {checked} / {CHECK_ORDER.length} {text.checked[lang]}
+          </p>
+          {scanDone && <p className="verdict block">{text.scanVerdict[lang]}</p>}
+        </InfoCard>
+        {scanDone && (
+          <InfoCard title={text.bulletin[lang]}>
+            <p>{text.scanAdvice[lang]}</p>
+            <p className="info-note">{text.scanLimit[lang]}</p>
+          </InfoCard>
+        )}
+      </>
+    )
+  } else if (isFix) {
+    cards = (
+      <>
+        <InfoCard title={text.reactTitle[lang]}>
+          {!reaction && <Ask>{text.react[lang]}</Ask>}
+          <div className="choice-row" role="group" aria-label={text.react[lang]}>
+            {(['wait', 'force'] as const).map((r) => (
+              <button
+                key={r}
+                type="button"
+                className={`btn${reaction === r ? (r === 'force' ? ' is-right' : ' is-wrong') : ''}`}
+                aria-pressed={reaction === r}
+                onClick={() => setReaction(r)}
+              >
+                {text[r][lang]}
+              </button>
+            ))}
+          </div>
+          {reaction && (
+            <p className={`verdict ${forced ? 'pass' : 'block'}`} aria-live="polite">
+              {forced ? text.forceOutcome[lang] : text.waitOutcome[lang]}
+            </p>
+          )}
+        </InfoCard>
+        <InfoCard title={text.check[lang]} chip={checkChip(forced)}>
+          <dl className="fact-list">
+            <dt>{text.component[lang]}</dt>
+            <dd>
+              {label(VULN.pkg)} {version(VULN.pkg)}
+            </dd>
+          </dl>
+        </InfoCard>
+      </>
     )
   }
 
@@ -369,15 +393,12 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
           <p className="verdict pass">
             <Icon name="check" /> {text.solved[lang]}
           </p>
-          <button className="btn" onClick={() => setHunt(freshHunt)}>
-            {text.restart[lang]}
-          </button>
         </div>
       ) : (
         <div className="challenge-body">
           <div className="place-row">
             <span className="console-title">
-              {text.alert[lang]} {hunt.a + 1} / {alerts.length} · {alert.id}
+              {text.alert[lang]} {hunt.a + 1} / {alerts.length}
             </span>
             <span className={`chip chip-${huntSolved ? 'pass' : 'warn'}`}>
               {hunt.found.length} / {wanted.length}
@@ -402,36 +423,9 @@ export function DependenciesStage({ lang, stepIndex, replayToken, inspected, onI
   )
 
   return (
-    <div className="pipeline-stage break-stage dep-stage">
+    <div className={`pipeline-stage break-stage dep-stage is-plain${compact ? ' is-compact' : ''}`}>
       {tree}
-      {isChallenge ? (
-        challengePane
-      ) : compact ? (
-        <div className="break-panes is-single">
-          <div className="pane-switch-row">
-            <Tabs
-              label={man.file}
-              value={view}
-              options={[
-                { value: 'left' as View, label: man.file },
-                { value: 'right' as View, label: isTree ? text.lockFile[lang] : stepIndex === STEP.cve ? text.bulletin[lang] : text.scanner[lang] },
-              ]}
-              onChange={setView}
-            />
-            {isFix && view === 'right' && (
-              <button className={`btn btn-tight${forced ? '' : ' primary is-cta'}`} onClick={() => setForced(!forced)}>
-                {forced ? text.undo[lang] : text.force[lang]}
-              </button>
-            )}
-          </div>
-          {view === 'left' ? manifestPane : rightPane}
-        </div>
-      ) : (
-        <div className="break-panes">
-          {manifestPane}
-          {rightPane}
-        </div>
-      )}
+      {isChallenge ? challengePane : <div className="card-panes">{cards}</div>}
     </div>
   )
 }

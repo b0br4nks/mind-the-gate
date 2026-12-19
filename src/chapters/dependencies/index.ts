@@ -6,8 +6,8 @@ import { DependenciesStage } from './Stage'
 export const dependencies: ChapterDef = {
   id: '2-5',
   summary: {
-    fr: 'Un arbre de dépendances directes et transitives, une faille qui tombe tout au fond, le scanner qui la trouve, et comment la corriger.',
-    en: 'A tree of direct and transitive dependencies, a flaw landing at the very bottom, the scanner that finds it, and how to fix it.',
+    fr: 'Les composants qu’une application embarque sans que personne les ait choisis, une faille tout au fond, le contrôle qui la trouve, et comment réagir.',
+    en: 'The components an application ships without anyone choosing them, a flaw deep down, the check that finds it, and how to react.',
   },
   minutes: 7,
   steps,

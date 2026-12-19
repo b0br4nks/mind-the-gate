@@ -1,21 +1,19 @@
-import type { LogLine } from '../../data/stacks'
 import type { Localized } from '../../i18n/strings'
-import type { Stack } from '../../lib/prefs'
 import type { ChapterStep, Objective } from '../types'
 
 export const STEP = { probe: 0, scan: 1, login: 2, fix: 3, challenge: 4 } as const
 
 export const steps: ChapterStep[] = [
   {
-    short: { fr: 'Sonder', en: 'Probe' },
+    short: { fr: 'Visiter', en: 'Visit' },
     title: { fr: 'Tester l’application en marche', en: 'Testing the running application' },
     text: {
-      fr: 'La version 1.5.0 est déployée sur staging, un environnement de test configuré comme la prod. Le SAST a lu le code sans rien signaler. Envoyez trois requêtes à l’application en marche et lisez les réponses.',
-      en: 'Version 1.5.0 is deployed to staging, a test environment set up like production. SAST read the code and reported nothing. Send three requests to the running application and read the responses.',
+      fr: 'La version 1.5.0 est installée en préprod, la copie de la prod. L’analyse du code n’a rien signalé. Faites trois visites sur le site en marche et regardez ce qu’il répond.',
+      en: 'Version 1.5.0 is installed on staging, the copy of production. Code analysis reported nothing. Make three visits to the running site and look at what it answers.',
     },
     keyIdea: {
-      fr: 'Une partie des problèmes vient de la configuration et de l’environnement : en-têtes HTTP, options des cookies, mode debug. Ils se voient en interrogeant l’application déployée. Le Top 10 OWASP 2025 place la mauvaise configuration en deuxième position.',
-      en: 'Some problems come from configuration and the environment: HTTP headers, cookie options, debug mode. They show up when you query the deployed application. The OWASP Top 10 2025 ranks security misconfiguration second.',
+      fr: 'Une partie des problèmes vient des réglages du site et de l’endroit où il tourne. Ils se voient en interrogeant le site installé. Le classement OWASP 2025 des risques web place les mauvais réglages en deuxième position.',
+      en: 'Some problems come from the site’s settings and the place where it runs. They show up when you query the installed site. The OWASP 2025 ranking of web risks puts bad settings second.',
     },
     kind: 'practice',
     source: {
@@ -27,41 +25,41 @@ export const steps: ChapterStep[] = [
     },
   },
   {
-    short: { fr: 'Le scanner', en: 'The scanner' },
-    title: { fr: 'Scan baseline ou full scan', en: 'Baseline scan or full scan' },
+    short: { fr: 'L’outil', en: 'The tool' },
+    title: { fr: 'Observer, ou attaquer pour de vrai', en: 'Observe, or really attack' },
     text: {
-      fr: 'ZAP automatise ces requêtes. Le scan baseline explore le site et lit les réponses sans rien attaquer. Le full scan envoie en plus de vraies attaques. Lancez les deux et regardez le portique : le fichier rules.tsv décide quelles alertes arrêtent le pipeline.',
-      en: 'ZAP automates these requests. The baseline scan crawls the site and reads the responses without attacking anything. The full scan also sends real attacks. Run both and watch the gate: the rules.tsv file decides which alerts stop the pipeline.',
+      fr: 'Un outil fait ces visites tout seul. En mode observation, il parcourt le site et lit les réponses. En mode attaque, il tape aussi des textes piégés partout où il peut. Essayez les deux et regardez le portique.',
+      en: 'A tool makes these visits by itself. In observe mode, it browses the site and reads the answers. In attack mode, it also types rigged texts wherever it can. Try both and watch the gate.',
     },
     keyIdea: {
-      fr: 'Un full scan remplit des formulaires et peut modifier ou casser des données : il tourne sur staging, jamais sur la prod. Le baseline, rapide et sans risque, peut tourner à chaque déploiement.',
-      en: 'A full scan fills in forms and can change or break data: it runs on staging, never on production. The baseline, quick and harmless, can run on every deployment.',
+      fr: 'Le mode attaque remplit des formulaires et peut abîmer des données : il tourne en préprod, jamais en prod. Le mode observation, rapide et sans risque, peut tourner à chaque livraison.',
+      en: 'Attack mode fills in forms and can damage data: it runs on staging, never in production. Observe mode, quick and harmless, can run on every release.',
     },
     kind: 'practice',
   },
   {
     short: { fr: 'Connexion', en: 'Login' },
-    title: { fr: 'Scanner aussi les pages derrière la connexion', en: 'Scanning the pages behind the login too' },
+    title: { fr: 'Tester aussi les pages derrière la connexion', en: 'Testing the pages behind the login too' },
     text: {
-      fr: 'Sans compte, ZAP ne voit que les pages publiques. Donnez-lui un compte de test et comparez les pages explorées et les alertes.',
-      en: 'Without an account, ZAP only sees the public pages. Give it a test account and compare the pages crawled and the alerts.',
+      fr: 'Sans compte, l’outil ne voit que les pages publiques. Donnez-lui un compte de test et comparez les pages visitées et les alertes.',
+      en: 'Without an account, the tool only sees the public pages. Give it a test account and compare the pages visited and the alerts.',
     },
     keyIdea: {
-      fr: 'Les pages sensibles (compte, commandes, adresse) sont souvent derrière la connexion. Un compte de test dédié, sur staging, avec des données fictives, permet de les scanner sans toucher aux vrais clients.',
-      en: 'Sensitive pages (account, orders, address) often sit behind the login. A dedicated test account, on staging, with fake data, lets you scan them without touching real customers.',
+      fr: 'Les pages sensibles (compte, commandes, adresse) sont souvent derrière la connexion. Un compte réservé aux tests, en préprod, avec des données inventées, permet de les vérifier sans toucher aux vrais clients.',
+      en: 'Sensitive pages (account, orders, address) often sit behind the login. An account kept for tests, on staging, with made-up data, lets you check them without touching real customers.',
     },
     kind: 'practice',
   },
   {
     short: { fr: 'Corriger', en: 'Fix' },
-    title: { fr: 'Corriger, puis relancer le scan', en: 'Fix, then run the scan again' },
+    title: { fr: 'Corriger, puis refaire le test', en: 'Fix, then run the test again' },
     text: {
-      fr: 'Appliquez les trois corrections, puis relancez le full scan. Le portique laisse passer la version quand plus aucune règle FAIL ne se déclenche.',
-      en: 'Apply the three fixes, then run the full scan again. The gate lets the version through once no FAIL rule fires any more.',
+      fr: 'Choisissez les corrections à appliquer, puis relancez le test. Le portique laisse passer la version quand il ne reste plus d’alerte bloquante.',
+      en: 'Pick the fixes to apply, then run the test again. The gate lets the version through once no blocking alert is left.',
     },
     keyIdea: {
-      fr: 'Le DAST indique quelle URL répond mal, pas quelle ligne corriger. Il faut retrouver la cause dans le code ou la configuration, puis relancer le scan pour vérifier.',
-      en: 'DAST tells you which URL responds badly, not which line to fix. You have to trace the cause in the code or the configuration, then run the scan again to check.',
+      fr: 'Le test d’attaque dit quelle page répond mal, pas pourquoi. L’équipe doit retrouver la cause dans le programme ou les réglages, puis relancer le test pour vérifier.',
+      en: 'The attack test tells you which page answers badly, not why. The team has to trace the cause in the program or the settings, then run the test again to check.',
     },
     kind: 'practice',
   },
@@ -69,12 +67,12 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Défi', en: 'Challenge' },
     title: { fr: 'Défi : quel contrôle l’aurait arrêté ?', en: 'Challenge: which check would have stopped it?' },
     text: {
-      fr: 'Tous les contrôles de la ligne 2 sont en place. Pour chaque problème, cliquez la station du pipeline qui l’aurait détecté le plus tôt.',
-      en: 'Every check from line 2 is in place. For each problem, click the pipeline station that would have caught it first.',
+      fr: 'Tous les contrôles de la ligne 2 sont en place. Pour chaque problème, cliquez la station qui l’aurait repéré le plus tôt.',
+      en: 'Every check from line 2 is in place. For each problem, click the station that would have spotted it first.',
     },
     keyIdea: {
-      fr: 'Chaque contrôle lit une chose différente : l’historique Git, le code, les dépendances, l’image, l’infrastructure, l’application en marche. Ils se complètent.',
-      en: 'Each check reads something different: the Git history, the code, the dependencies, the image, the infrastructure, the running application. They complement each other.',
+      fr: 'Chaque contrôle regarde une chose différente : l’historique, le code, les composants, l’image, le plan du cloud, le site en marche. Ils se complètent.',
+      en: 'Each check looks at something different: the history, the code, the components, the image, the cloud plan, the running site. They complement each other.',
     },
     kind: 'challenge',
   },
@@ -82,248 +80,162 @@ export const steps: ChapterStep[] = [
 
 export const objectives: Objective[] = [
   {
-    text: { fr: 'Trouver des problèmes visibles seulement sur l’application en marche', en: 'Find problems that only show on the running application' },
+    text: { fr: 'Trouver des problèmes visibles seulement sur le site en marche', en: 'Find problems that only show on the running site' },
     step: STEP.probe,
   },
-  { text: { fr: 'Choisir entre un scan baseline et un full scan', en: 'Choose between a baseline scan and a full scan' }, step: STEP.scan },
-  { text: { fr: 'Scanner les pages derrière la connexion', en: 'Scan the pages behind the login' }, step: STEP.login },
-  { text: { fr: 'Corriger une alerte DAST et relancer le scan', en: 'Fix a DAST alert and run the scan again' }, step: STEP.fix },
+  { text: { fr: 'Choisir entre observer et attaquer', en: 'Choose between observing and attacking' }, step: STEP.scan },
+  { text: { fr: 'Tester les pages derrière la connexion', en: 'Test the pages behind the login' }, step: STEP.login },
+  { text: { fr: 'Corriger une alerte et refaire le test', en: 'Fix an alert and run the test again' }, step: STEP.fix },
 ]
 
-export const TARGET = 'https://staging.shop.example'
-
-/** The three requests of the first step. */
+/** The three visits of the first step. */
 export type ProbeKey = 'home' | 'cart' | 'error'
 export const PROBES: ProbeKey[] = ['home', 'cart', 'error']
 
 export interface Probe {
-  label: string
+  label: Localized
+  /** What the site answers. */
+  answer: Localized
   finding: Localized
+  /** What it means for the customers. */
   explain: Localized
 }
 
 export const probes: Record<ProbeKey, Probe> = {
   home: {
-    label: 'GET /',
-    finding: { fr: 'En-têtes de sécurité absents', en: 'Security headers missing' },
+    label: { fr: 'Ouvrir l’accueil', en: 'Open the home page' },
+    answer: {
+      fr: 'La page s’affiche, sans aucune consigne de sécurité pour le navigateur.',
+      en: 'The page shows up, with no security instructions for the browser.',
+    },
+    finding: { fr: 'Consignes de sécurité absentes', en: 'Security instructions missing' },
     explain: {
-      fr: 'Sans ces en-têtes, le navigateur n’a pas de consigne : il exécute n’importe quel script de la page, accepte une connexion non chiffrée et devine le type des fichiers.',
-      en: 'Without these headers the browser has no instructions: it runs any script on the page, accepts an unencrypted connection and guesses file types.',
+      fr: 'Sans consigne, le navigateur lance n’importe quel programme glissé dans la page.',
+      en: 'Without instructions, the browser runs any program slipped into the page.',
     },
   },
   cart: {
-    label: 'GET /cart',
-    finding: { fr: 'Cookie de session mal protégé', en: 'Poorly protected session cookie' },
+    label: { fr: 'Remplir le panier', en: 'Fill the cart' },
+    answer: {
+      fr: 'Le site dépose un cookie qui lui sert à reconnaître le client, sans le protéger.',
+      en: 'The site sets a cookie that it uses to recognise the customer, without protecting it.',
+    },
+    finding: { fr: 'Cookie du client mal protégé', en: 'Poorly protected customer cookie' },
     explain: {
-      fr: 'Le cookie n’a ni HttpOnly (un script de la page peut le lire), ni Secure (il peut partir en clair), ni SameSite (un autre site peut l’envoyer à votre place).',
-      en: 'The cookie has no HttpOnly (a script on the page can read it), no Secure (it can travel unencrypted) and no SameSite (another site can send it on your behalf).',
+      fr: 'Un programme glissé dans la page peut voler ce cookie et se faire passer pour le client.',
+      en: 'A program slipped into the page can steal this cookie and pass itself off as the customer.',
     },
   },
   error: {
-    label: 'GET /api/orders/abc',
-    finding: { fr: 'Détails internes dans les erreurs', en: 'Internal details in errors' },
-    explain: { fr: '', en: '' },
+    label: { fr: 'Demander une commande inconnue', en: 'Ask for an unknown order' },
+    answer: {
+      fr: 'La page d’erreur affiche les noms des fichiers internes et la base de données utilisée.',
+      en: 'The error page shows the names of internal files and the database in use.',
+    },
+    finding: { fr: 'Page d’erreur trop bavarde', en: 'Error page that says too much' },
+    explain: {
+      fr: 'La préprod tourne avec les réglages des développeurs. Ces détails aident un attaquant à préparer la suite.',
+      en: 'Staging runs with the developers’ settings. These details help an attacker plan the next move.',
+    },
   },
 }
 
-/** Why the error page leaks, per stack. */
-export const errorExplain: Record<Stack, Localized> = {
-  node: {
-    fr: 'NODE_ENV n’est pas à production sur staging : le gestionnaire d’erreurs d’Express renvoie la pile d’appels, avec les chemins des fichiers et la base utilisée.',
-    en: 'NODE_ENV is not set to production on staging: Express’s error handler sends back the stack trace, with file paths and the database in use.',
-  },
-  python: {
-    fr: 'Staging tourne avec flask run --debug : la page d’erreur affiche la trace complète, et le débogueur interactif de Werkzeug est exposé.',
-    en: 'Staging runs with flask run --debug: the error page shows the full trace, and the Werkzeug interactive debugger is exposed.',
-  },
-  go: {
-    fr: 'Le handler renvoie err.Error() au client : le message de PostgreSQL révèle la base et la requête qui a échoué.',
-    en: 'The handler sends err.Error() back to the client: the PostgreSQL message reveals the database and the query that failed.',
-  },
-}
-
-const serverHeader: Record<Stack, string[]> = {
-  node: ['x-powered-by: Express'],
-  python: ['server: Werkzeug/3.1.3 Python/3.14.0'],
-  go: [],
-}
-
-/** What curl shows for each request, per stack. */
-export function probeOutput(key: ProbeKey, stack: Stack): LogLine[] {
-  if (key === 'home')
-    return [
-      { text: `$ curl -I ${TARGET}/`, tone: 'cmd' },
-      { text: 'HTTP/2 200', tone: 'ok' },
-      { text: 'content-type: text/html; charset=utf-8', tone: 'muted' },
-      ...serverHeader[stack].map((text) => ({ text, tone: 'warn' as const })),
-      { text: '(no content-security-policy header)', tone: 'fail' },
-      { text: '(no strict-transport-security header)', tone: 'fail' },
-      { text: '(no x-content-type-options header)', tone: 'fail' },
-    ]
-  if (key === 'cart')
-    return [
-      { text: `$ curl -I ${TARGET}/cart`, tone: 'cmd' },
-      { text: 'HTTP/2 200', tone: 'ok' },
-      { text: 'set-cookie: cart_sid=8f3a91c2e7; Path=/', tone: 'fail' },
-    ]
-  const trace: Record<Stack, string[]> = {
-    node: [
-      'error: invalid input syntax for type integer: "abc"',
-      '    at Parser.parseErrorMessage (/app/node_modules/pg-protocol/dist/parser.js:283:98)',
-      '    at async getOrder (/app/src/routes/orders.ts:18:17)',
-    ],
-    python: [
-      'Traceback (most recent call last):',
-      '  File "/app/shop/orders.py", line 18, in get_order',
-      'psycopg.errors.InvalidTextRepresentation: invalid input syntax for type integer: "abc"',
-    ],
-    go: ['ERROR: invalid input syntax for type integer: "abc" (SQLSTATE 22P02)'],
-  }
-  return [
-    { text: `$ curl ${TARGET}/api/orders/abc`, tone: 'cmd' },
-    { text: 'HTTP/2 500', tone: 'warn' },
-    ...trace[stack].map((text) => ({ text, tone: 'fail' as const })),
-  ]
-}
-
-/** ZAP alerts the scans of this chapter can raise (ids, names and risk from the ZAP alert index). */
 export type FixKey = 'headers' | 'escape' | 'errors'
 export const FIXES: FixKey[] = ['headers', 'escape', 'errors']
 
-interface Alert {
-  id: number
-  name: string
-  level: 'WARN' | 'FAIL'
-  /** Only an active (full) scan raises it. */
+/** What the attack test can report. Based on real ZAP alerts, grouped and named in plain words. */
+export interface Alert {
+  key: string
+  name: Localized
+  /** A blocking alert closes the gate, the others are only reported. */
+  blocks?: boolean
+  /** Only attack mode raises it. */
   active?: boolean
-  /** Only raised when the scanner is logged in. */
+  /** Only raised when the tool is logged in. */
   login?: boolean
-  count: number
   fixedBy?: FixKey
 }
 
 const alerts: Alert[] = [
-  { id: 10038, name: 'Content Security Policy (CSP) Header Not Set', level: 'WARN', count: 4, fixedBy: 'headers' },
-  { id: 10035, name: 'Strict-Transport-Security Header Not Set', level: 'WARN', count: 6, fixedBy: 'headers' },
-  { id: 10021, name: 'X-Content-Type-Options Header Missing', level: 'WARN', count: 6, fixedBy: 'headers' },
-  { id: 10010, name: 'Cookie No HttpOnly Flag', level: 'WARN', count: 1, fixedBy: 'headers' },
-  { id: 10202, name: 'Absence of Anti-CSRF Tokens', level: 'WARN', count: 2, login: true },
-  { id: 90022, name: 'Application Error Disclosure', level: 'WARN', count: 2, active: true, fixedBy: 'errors' },
-  { id: 40012, name: 'Cross Site Scripting (Reflected)', level: 'FAIL', count: 1, active: true, fixedBy: 'escape' },
+  {
+    key: 'xss',
+    name: { fr: 'La recherche exécute un texte piégé', en: 'The search runs a rigged text' },
+    blocks: true,
+    active: true,
+    fixedBy: 'escape',
+  },
+  {
+    key: 'csrf',
+    name: {
+      fr: 'Un autre site peut envoyer le formulaire d’adresse à la place du client',
+      en: 'Another site can submit the address form on the customer’s behalf',
+    },
+    login: true,
+  },
+  { key: 'headers', name: { fr: 'Consignes de sécurité absentes', en: 'Security instructions missing' }, fixedBy: 'headers' },
+  { key: 'cookie', name: { fr: 'Cookie du client mal protégé', en: 'Poorly protected customer cookie' }, fixedBy: 'headers' },
+  { key: 'errors', name: { fr: 'Page d’erreur trop bavarde', en: 'Error page that says too much' }, active: true, fixedBy: 'errors' },
 ]
 
 export type ScanMode = 'baseline' | 'full'
 export interface ScanResult {
-  lines: LogLine[]
-  exit: 0 | 1 | 2
+  found: Alert[]
+  tone: 'pass' | 'warn' | 'block'
 }
 
-/** zap-baseline.py or zap-full-scan.py output. PASS counts are examples. */
-export function zapOutput(mode: ScanMode, opts: { login?: boolean; fixes?: FixKey[] } = {}): ScanResult {
+/** What the attack test reports for a mode, an account and a set of fixes. */
+export function scanResult(mode: ScanMode, opts: { login?: boolean; fixes?: FixKey[] } = {}): ScanResult {
   const fixes = opts.fixes ?? []
   const found = alerts.filter(
     (a) => (mode === 'full' || !a.active) && (opts.login || !a.login) && !(a.fixedBy && fixes.includes(a.fixedBy)),
   )
-  const fail = found.filter((a) => a.level === 'FAIL')
-  // Alerts only the logged-in scan raises come first, so the difference is easy to spot.
-  const warn = found.filter((a) => a.level === 'WARN').sort((a, b) => Number(!!b.login) - Number(!!a.login))
-  const passed = (mode === 'full' ? 118 : 61) + (alerts.length - found.length)
-  const exit = fail.length ? 1 : warn.length ? 2 : 0
-  const lines: LogLine[] = [
-    {
-      text: `$ docker run -v $(pwd):/zap/wrk -t ghcr.io/zaproxy/zaproxy:stable ${mode === 'full' ? 'zap-full-scan.py' : 'zap-baseline.py'} -t ${TARGET} -c rules.tsv`,
-      tone: 'cmd',
-    },
-    { text: `Total of ${opts.login ? 11 : 6} URLs`, tone: 'muted' },
-    ...warn.map((a) => ({ text: `WARN-NEW: ${a.name} [${a.id}] x ${a.count}`, tone: 'warn' as const })),
-    ...fail.flatMap((a) => [
-      { text: `FAIL-NEW: ${a.name} [${a.id}] x ${a.count}`, tone: 'fail' as const },
-      { text: `\t${TARGET}/search?q=%3CscrIpt%3Ealert%281%29%3B%3C%2FscRipt%3E (200 OK)`, tone: 'muted' as const },
-    ]),
-    {
-      text: `FAIL-NEW: ${fail.length}\tFAIL-INPROG: 0\tWARN-NEW: ${warn.length}\tWARN-INPROG: 0\tINFO: 0\tIGNORE: 0\tPASS: ${passed}`,
-      tone: exit === 0 ? 'ok' : exit === 1 ? 'fail' : 'warn',
-    },
-    { text: '$ echo $?', tone: 'cmd' },
-    { text: String(exit), tone: exit === 0 ? 'ok' : exit === 1 ? 'fail' : 'warn' },
-  ]
-  return { lines, exit }
+  return { found, tone: found.some((a) => a.blocks) ? 'block' : found.length ? 'warn' : 'pass' }
 }
 
-/** The rules file that turns an alert into a pipeline failure. */
-export const rulesFile: string[] = [
-  '# rules.tsv: FAIL stops the pipeline, WARN only reports',
-  '40012\tFAIL\t(Cross Site Scripting (Reflected))',
-  '90022\tWARN\t(Application Error Disclosure)',
-  '10038\tWARN\t(Content Security Policy (CSP) Header Not Set)',
-  '10010\tWARN\t(Cookie No HttpOnly Flag)',
+/** Pages the tool reaches, without and with the test account. */
+export const publicPages: Localized[] = [
+  { fr: 'Accueil', en: 'Home' },
+  { fr: 'Catalogue', en: 'Catalogue' },
+  { fr: 'Fiche produit', en: 'Product page' },
+  { fr: 'Recherche', en: 'Search' },
+  { fr: 'Panier', en: 'Cart' },
+  { fr: 'Connexion', en: 'Login' },
+]
+export const accountPages: Localized[] = [
+  { fr: 'Mon compte', en: 'My account' },
+  { fr: 'Mes commandes', en: 'My orders' },
+  { fr: 'Détail d’une commande', en: 'Order details' },
+  { fr: 'Mon adresse', en: 'My address' },
+  { fr: 'Mon mot de passe', en: 'My password' },
 ]
 
-/** Pages ZAP's spider reaches, without and with the test account. */
-export const publicPages = ['/', '/products', '/products/42', '/search?q=', '/cart', '/login']
-export const accountPages = ['/account', '/account/orders', '/account/orders/1042', '/account/address', '/account/password']
-
-/** The three fixes, per stack: what the code or configuration says before and after. */
-export const fixCode: Record<Stack, Record<FixKey, { file: string; before: string[]; after: string[] }>> = {
-  node: {
-    headers: {
-      file: 'src/app.ts',
-      before: ["res.cookie('cart_sid', id)"],
-      after: ['app.use(helmet())', "res.cookie('cart_sid', id, { httpOnly: true, secure: true, sameSite: 'lax' })"],
+/** The three fixes: what the site does before and after. */
+export const fixText: Record<FixKey, { before: Localized; after: Localized }> = {
+  headers: {
+    before: {
+      fr: 'Le site n’envoie aucune consigne et ne protège pas son cookie.',
+      en: 'The site sends no instructions and does not protect its cookie.',
     },
-    escape: {
-      file: 'src/routes/search.ts',
-      before: ['res.send(`<h1>Results for ${q}</h1>`)'],
-      after: ["res.render('search', { q }) // the template escapes q"],
-    },
-    errors: {
-      file: 'deploy/staging.env',
-      before: ['NODE_ENV=development'],
-      after: ['NODE_ENV=production'],
+    after: {
+      fr: 'Le site envoie ses consignes au navigateur et protège son cookie.',
+      en: 'The site sends its instructions to the browser and protects its cookie.',
     },
   },
-  python: {
-    headers: {
-      file: 'shop/app.py',
-      before: ["resp.set_cookie('cart_sid', sid)"],
-      after: [
-        "resp.set_cookie('cart_sid', sid, httponly=True, secure=True, samesite='Lax')",
-        "resp.headers['Content-Security-Policy'] = \"default-src 'self'\"",
-        "resp.headers['Strict-Transport-Security'] = 'max-age=31536000'",
-        "resp.headers['X-Content-Type-Options'] = 'nosniff'",
-      ],
+  escape: {
+    before: {
+      fr: 'La recherche recopie le texte tapé dans la page, tel quel.',
+      en: 'The search copies the typed text into the page, as is.',
     },
-    escape: {
-      file: 'shop/search.py',
-      before: ["return f'<h1>Results for {q}</h1>'"],
-      after: ["return render_template('search.html', q=q)  # Jinja escapes q"],
-    },
-    errors: {
-      file: 'deploy/staging.sh',
-      before: ['flask --app shop run --debug'],
-      after: ['gunicorn shop:app'],
+    after: {
+      fr: 'La recherche affiche le texte tapé, sans jamais l’exécuter.',
+      en: 'The search displays the typed text, without ever running it.',
     },
   },
-  go: {
-    headers: {
-      file: 'cmd/shop/main.go',
-      before: ['http.SetCookie(w, &http.Cookie{Name: "cart_sid", Value: id})'],
-      after: [
-        'w.Header().Set("Content-Security-Policy", "default-src \'self\'")',
-        'w.Header().Set("Strict-Transport-Security", "max-age=31536000")',
-        'w.Header().Set("X-Content-Type-Options", "nosniff")',
-        'http.SetCookie(w, &http.Cookie{Name: "cart_sid", Value: id, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode})',
-      ],
-    },
-    escape: {
-      file: 'cmd/shop/search.go',
-      before: ['fmt.Fprintf(w, "<h1>Results for %s</h1>", q)'],
-      after: ['searchTmpl.Execute(w, q) // html/template escapes q'],
-    },
-    errors: {
-      file: 'cmd/shop/orders.go',
-      before: ['http.Error(w, err.Error(), 500)'],
-      after: ['log.Printf("get order: %v", err)', 'http.Error(w, "internal error", 500)'],
+  errors: {
+    before: { fr: 'La page d’erreur montre les détails internes.', en: 'The error page shows internal details.' },
+    after: {
+      fr: 'La page d’erreur présente des excuses, les détails restent dans le journal.',
+      en: 'The error page apologises, the details stay in the log.',
     },
   },
 }
@@ -334,38 +246,38 @@ export const CHECKS: CheckKey[] = ['secrets', 'sast', 'sca', 'image', 'iac', 'da
 
 export const checkName: Record<CheckKey, Localized> = {
   secrets: { fr: 'Secrets', en: 'Secrets' },
-  sast: { fr: 'SAST', en: 'SAST' },
-  sca: { fr: 'SCA', en: 'SCA' },
+  sast: { fr: 'Code', en: 'Code' },
+  sca: { fr: 'Composants', en: 'Components' },
   image: { fr: 'Image', en: 'Image' },
-  iac: { fr: 'IaC', en: 'IaC' },
-  dast: { fr: 'DAST', en: 'DAST' },
+  iac: { fr: 'Plan cloud', en: 'Cloud plan' },
+  dast: { fr: 'Attaque', en: 'Attack' },
 }
 
 /** What each check reads, for wrong answers and the Detail tab. */
 export const checkReads: Record<CheckKey, Localized> = {
   secrets: {
-    fr: 'Le scan de secrets cherche des clés et des mots de passe dans le code et l’historique Git.',
-    en: 'The secret scan looks for keys and passwords in the code and the Git history.',
+    fr: 'Ce contrôle cherche des mots de passe et des clés dans le code et l’historique du projet.',
+    en: 'This check looks for passwords and keys in the code and the project history.',
   },
   sast: {
-    fr: 'Le SAST lit le code source de l’application, sans l’exécuter.',
-    en: 'SAST reads the application’s source code, without running it.',
+    fr: 'Ce contrôle lit le code écrit par l’équipe, sans le lancer.',
+    en: 'This check reads the code written by the team, without running it.',
   },
   sca: {
-    fr: 'Le SCA compare les versions de vos dépendances, directes et transitives, aux failles connues.',
-    en: 'SCA compares the versions of your dependencies, direct and transitive, with known flaws.',
+    fr: 'Ce contrôle compare les composants de l’application aux failles déjà publiées.',
+    en: 'This check compares the application’s components with flaws already published.',
   },
   image: {
-    fr: 'Le scan d’image ouvre les couches de l’image : paquets du système, fichiers, utilisateur.',
-    en: 'The image scan opens the image’s layers: system packages, files, user.',
+    fr: 'Ce contrôle ouvre les couches de l’image : système de base, fichiers, droits.',
+    en: 'This check opens the image’s layers: base system, files, rights.',
   },
   iac: {
-    fr: 'Le scanner IaC lit les fichiers d’infrastructure, comme main.tf, avant terraform apply.',
-    en: 'The IaC scanner reads infrastructure files, such as main.tf, before terraform apply.',
+    fr: 'Ce contrôle relit le plan du cloud avant la construction.',
+    en: 'This check reviews the cloud plan before anything is built.',
   },
   dast: {
-    fr: 'Le DAST interroge et attaque l’application en marche, sur staging.',
-    en: 'DAST queries and attacks the running application, on staging.',
+    fr: 'Ce contrôle interroge et attaque le site en marche, en préprod.',
+    en: 'This check queries and attacks the running site, on staging.',
   },
 }
 
@@ -379,169 +291,206 @@ export const cases: Case[] = [
   {
     check: 'sast',
     problem: {
-      fr: 'Le handler de recherche construit la requête SQL en collant le texte tapé par le client.',
-      en: 'The search handler builds the SQL query by pasting in the text the customer typed.',
+      fr: 'Un développeur a écrit une recherche qui colle le texte du client dans la question posée à la base.',
+      en: 'A developer wrote a search that pastes the customer’s text into the question sent to the database.',
     },
     why: {
-      fr: 'Le SAST suit le texte du client jusqu’à la requête, dès le commit. Le DAST pourrait aussi la trouver, mais bien plus tard.',
-      en: 'SAST follows the customer’s text to the query, right at commit time. DAST could find it too, but much later.',
+      fr: 'L’analyse du code suit le texte du client jusqu’à la base, dès que le changement est envoyé. Le test d’attaque pourrait aussi trouver la faille, mais bien plus tard.',
+      en: 'Code analysis follows the customer’s text to the database, as soon as the change is sent. The attack test could find the flaw too, but much later.',
     },
   },
   {
     check: 'dast',
     problem: {
-      fr: 'Sur staging, une commande inconnue renvoie une page d’erreur avec la pile d’appels.',
-      en: 'On staging, an unknown order returns an error page with the stack trace.',
+      fr: 'En préprod, demander une commande inconnue affiche une page d’erreur pleine de détails internes.',
+      en: 'On staging, asking for an unknown order shows an error page full of internal details.',
     },
     why: {
-      fr: 'Le problème vient de la façon dont l’application est lancée : seule l’application en marche le montre.',
-      en: 'The problem comes from how the application is started: only the running application shows it.',
+      fr: 'Le problème vient de la façon dont le site est lancé : seul le site en marche le montre.',
+      en: 'The problem comes from how the site is started: only the running site shows it.',
     },
   },
   {
     check: 'sca',
     problem: {
-      fr: 'xml-parse-lite 2.1.0, tirée par pdf-invoice, a une faille critique publiée hier.',
-      en: 'xml-parse-lite 2.1.0, pulled in by pdf-invoice, has a critical flaw published yesterday.',
+      fr: 'Le composant qui fabrique les factures PDF en embarque un autre, dont une faille critique a été publiée hier.',
+      en: 'The component that produces the PDF invoices brings another one along, and a critical flaw in it was published yesterday.',
     },
     why: {
-      fr: 'Le SCA connaît l’arbre complet des dépendances et la base des failles connues.',
-      en: 'SCA knows the whole dependency tree and the database of known flaws.',
+      fr: 'Le contrôle des composants connaît tout l’arbre, y compris ceux que personne n’a choisis, et la liste des failles publiées.',
+      en: 'The component check knows the whole tree, including the ones nobody chose, and the list of published flaws.',
     },
   },
   {
     check: 'iac',
     problem: {
-      fr: 'Dans main.tf, un security group ouvre le port 5432 à 0.0.0.0/0.',
-      en: 'In main.tf, a security group opens port 5432 to 0.0.0.0/0.',
+      fr: 'Une nouvelle version du plan du cloud ouvre la base de données à tout Internet.',
+      en: 'A new version of the cloud plan opens the database to the whole internet.',
     },
     why: {
-      fr: 'Le scanner IaC le signale dans le fichier, avant que la base soit exposée.',
-      en: 'The IaC scanner flags it in the file, before the database is exposed.',
+      fr: 'Le contrôle du plan le signale sur le papier, avant que la base soit exposée.',
+      en: 'The plan check flags it on paper, before the database is exposed.',
     },
   },
   {
     check: 'image',
     problem: {
-      fr: 'L’image de base embarque une version d’OpenSSL avec une faille connue.',
-      en: 'The base image ships a version of OpenSSL with a known flaw.',
+      fr: 'Le système de base emballé avec l’application contient un outil de chiffrement qui a une faille connue.',
+      en: 'The base system packed with the application contains an encryption tool with a known flaw.',
     },
     why: {
-      fr: 'OpenSSL est un paquet du système, pas une dépendance de votre code : c’est le scan d’image qui le voit.',
-      en: 'OpenSSL is a system package, not a dependency of your code: the image scan is what sees it.',
+      fr: 'Cet outil vient du système de base, pas des composants de l’application : c’est le contrôle de l’image qui le voit.',
+      en: 'This tool comes from the base system, not from the application’s components: the image check is what sees it.',
     },
   },
 ]
 
+export const ask: Localized[] = [
+  {
+    fr: 'Le site est-il testé en marche avant chaque mise en prod, ou seulement une fois par an ?',
+    en: 'Is the running site tested before every release, or only once a year?',
+  },
+  {
+    fr: 'Le test couvre-t-il les pages derrière la connexion ?',
+    en: 'Does the test cover the pages behind the login?',
+  },
+  {
+    fr: 'Quelles alertes bloquent la livraison, et qui en a décidé ?',
+    en: 'Which alerts block the release, and who decided that?',
+  },
+]
+
 export const text = {
-  build: { fr: 'Build', en: 'Build' },
-  staging: { fr: 'Staging', en: 'Staging' },
-  dast: { fr: 'DAST', en: 'DAST' },
+  build: { fr: 'Construction', en: 'Build' },
+  staging: { fr: 'Préprod', en: 'Staging' },
+  dast: { fr: 'Test d’attaque', en: 'Attack test' },
   prod: { fr: 'Prod', en: 'Prod' },
   version: { fr: 'v1.5.0', en: 'v1.5.0' },
-  requests: { fr: 'Requêtes', en: 'Requests' },
-  responses: { fr: 'Réponses de staging', en: 'Staging’s responses' },
+  requests: { fr: 'Visites', en: 'Visits' },
+  responses: { fr: 'Ce que le site répond', en: 'What the site answers' },
+  responsesShort: { fr: 'Réponses', en: 'Answers' },
   report: { fr: 'Constats', en: 'Findings' },
-  sastReport: { fr: 'semgrep : 0 alerte sur ce code', en: 'semgrep: 0 findings on this code' },
-  sendAsk: {
-    fr: 'Envoyez une requête à staging.',
-    en: 'Send a request to staging.',
-  },
+  sastReport: { fr: 'Analyse du code : aucune alerte sur cette version.', en: 'Code analysis: no alert on this version.' },
+  sendAsk: { fr: 'Choisissez une visite au-dessus.', en: 'Pick a visit above.' },
   noneYet: {
-    fr: 'Rien pour l’instant. Chaque requête envoyée peut ajouter un constat.',
-    en: 'Nothing yet. Each request you send can add a finding.',
+    fr: 'Rien pour l’instant. Chaque visite peut ajouter un constat.',
+    en: 'Nothing yet. Each visit can add a finding.',
   },
   allFound: {
-    fr: 'Trois problèmes que le SAST n’a pas vus : ils viennent de la configuration et de l’environnement de staging.',
-    en: 'Three problems SAST did not see: they come from staging’s configuration and environment.',
+    fr: 'Trois problèmes que l’analyse du code n’a pas vus : ils viennent des réglages du site en préprod.',
+    en: 'Three problems code analysis did not see: they come from the site’s settings on staging.',
   },
-  scanType: { fr: 'Type de scan', en: 'Scan type' },
-  baseline: { fr: 'Baseline (passif)', en: 'Baseline (passive)' },
-  full: { fr: 'Full scan (actif)', en: 'Full scan (active)' },
-  baselineShort: { fr: 'Baseline', en: 'Baseline' },
-  fullShort: { fr: 'Full scan', en: 'Full scan' },
-  exitCodes: {
-    fr: 'Code 0 : rien trouvé. Code 2 : des WARN seulement, le pipeline continue. Code 1 : au moins une règle FAIL, le pipeline s’arrête.',
-    en: 'Exit 0: nothing found. Exit 2: WARN only, the pipeline goes on. Exit 1: at least one FAIL rule, the pipeline stops.',
-  },
+  scanType: { fr: 'Mode du test', en: 'Test mode' },
+  baseline: { fr: 'Observer', en: 'Observe' },
+  full: { fr: 'Attaquer', en: 'Attack' },
+  results: { fr: 'Résultat du test', en: 'Test result' },
+  resultsShort: { fr: 'Résultat', en: 'Result' },
+  rules: { fr: 'La règle du portique', en: 'The gate’s rule' },
+  rulesShort: { fr: 'Règle', en: 'Rule' },
+  noAlert: { fr: 'Aucune alerte', en: 'No alert' },
+  reportedOnly: { fr: 'Alertes signalées', en: 'Reported alerts' },
+  blockingAlert: { fr: 'Alerte bloquante', en: 'Blocking alert' },
+  noAlertDo: { fr: 'la version passe', en: 'the version goes through' },
+  reportedDo: { fr: 'la version passe, l’équipe est prévenue', en: 'the version goes through, the team is told' },
+  blockingDo: { fr: 'la version est arrêtée', en: 'the version is stopped' },
+  rulesNote: { fr: 'C’est l’équipe qui décide quelles alertes bloquent.', en: 'The team decides which alerts block.' },
+  blocks: { fr: 'bloque', en: 'blocks' },
+  reported: { fr: 'signalé', en: 'reported' },
+  tone: {
+    pass: { fr: 'passe', en: 'passes' },
+    warn: { fr: 'passe, à traiter', en: 'passes, to handle' },
+    block: { fr: 'arrêté', en: 'stopped' },
+  } as Record<ScanResult['tone'], Localized>,
+  clean: { fr: 'Aucune alerte.', en: 'No alert.' },
   baselineNote: {
-    fr: 'Le baseline n’a fait que lire les réponses : il trouve les en-têtes et le cookie, pas la XSS ni la page d’erreur.',
-    en: 'The baseline only read the responses: it finds the headers and the cookie, not the XSS or the error page.',
+    fr: 'L’outil n’a fait que lire les réponses. Il n’a ni piégé la recherche, ni provoqué d’erreur.',
+    en: 'The tool only read the answers. It neither rigged the search nor triggered an error.',
   },
   fullNote: {
-    fr: 'ZAP a envoyé <scrIpt>alert(1);</scRipt> dans q et l’a retrouvé tel quel dans la page : la recherche renvoie le texte sans l’échapper. La règle 40012 est en FAIL, le portique se ferme.',
-    en: 'ZAP sent <scrIpt>alert(1);</scRipt> in q and found it unchanged in the page: the search sends the text back without escaping it. Rule 40012 is set to FAIL, so the gate closes.',
+    fr: 'L’outil a tapé un texte piégé dans la recherche, et la page l’a exécuté. Un lien piégé suffirait à voler le compte d’un client.',
+    en: 'The tool typed a rigged text into the search, and the page ran it. A rigged link would be enough to steal a customer’s account.',
   },
-  pages: { fr: 'Pages explorées', en: 'Pages crawled' },
+  pages: { fr: 'Pages visitées', en: 'Pages visited' },
+  pagesShort: { fr: 'Pages', en: 'Pages' },
   account: { fr: 'Compte', en: 'Account' },
   noAccount: { fr: 'Sans compte', en: 'No account' },
   withAccount: { fr: 'Avec un compte de test', en: 'With a test account' },
   withAccountShort: { fr: 'Compte de test', en: 'Test account' },
   loginNote: {
-    fr: 'Connecté, ZAP atteint le formulaire d’adresse : il n’a pas de jeton anti-CSRF, un autre site peut le soumettre à la place du client.',
-    en: 'Logged in, ZAP reaches the address form: it has no anti-CSRF token, so another site can submit it on the customer’s behalf.',
+    fr: 'Connecté, l’outil atteint cinq pages de plus, dont le formulaire d’adresse.',
+    en: 'Logged in, the tool reaches five more pages, including the address form.',
   },
   loginOff: {
-    fr: 'La connexion arrête l’exploration : tout ce qui est derrière reste invisible au scanner.',
-    en: 'The login stops the crawl: everything behind it stays invisible to the scanner.',
+    fr: 'L’outil s’arrête à la connexion : tout ce qui est derrière reste invisible.',
+    en: 'The tool stops at the login: everything behind it stays invisible.',
   },
   fixes: { fr: 'Corrections', en: 'Fixes' },
+  fixed: { fr: 'corrigé', en: 'fixed' },
   fixLabel: {
-    headers: { fr: 'En-têtes et cookie', en: 'Headers and cookie' },
-    escape: { fr: 'Échapper la recherche', en: 'Escape the search' },
-    errors: { fr: 'Erreurs sans détails', en: 'Errors without details' },
-  } as Record<FixKey, Localized>,
-  fixShort: {
-    headers: { fr: 'En-têtes', en: 'Headers' },
+    headers: { fr: 'Consignes et cookie', en: 'Instructions and cookie' },
     escape: { fr: 'Recherche', en: 'Search' },
-    errors: { fr: 'Erreurs', en: 'Errors' },
+    errors: { fr: 'Page d’erreur', en: 'Error page' },
   } as Record<FixKey, Localized>,
-  rerun: { fr: 'Relancer le scan', en: 'Run the scan again' },
+  rerun: { fr: 'Relancer le test', en: 'Run the test again' },
   rerunShort: { fr: 'Relancer', en: 'Re-run' },
-  lastScan: { fr: 'Dernier scan', en: 'Last scan' },
-  fixedClean: {
-    fr: 'Plus aucune alerte : la version 1.5.1 part en prod.',
-    en: 'No alerts left: version 1.5.1 goes to production.',
-  },
-  fixedWarn: {
-    fr: 'Plus de FAIL : le portique laisse passer, mais des WARN restent à traiter.',
-    en: 'No FAIL left: the gate lets it through, but some WARN remain to handle.',
-  },
-  stillFail: {
-    fr: 'La XSS est toujours là : le portique reste fermé.',
-    en: 'The XSS is still there: the gate stays closed.',
-  },
+  lastScan: { fr: 'Dernier test', en: 'Last test' },
+  verdict: {
+    pass: {
+      fr: 'Plus aucune alerte : la version 1.5.1 part en prod.',
+      en: 'No alerts left: version 1.5.1 goes to production.',
+    },
+    warn: {
+      fr: 'Plus d’alerte bloquante : le portique laisse passer, mais il reste des points à traiter.',
+      en: 'No blocking alert left: the gate lets it through, but some points remain to handle.',
+    },
+    block: {
+      fr: 'La recherche exécute toujours le texte piégé : le portique reste fermé.',
+      en: 'The search still runs the rigged text: the gate stays closed.',
+    },
+  } as Record<ScanResult['tone'], Localized>,
   pickStation: {
-    fr: 'Cliquez la station qui l’aurait détecté le plus tôt.',
-    en: 'Click the station that would have caught it first.',
+    fr: 'Cliquez la station qui l’aurait repéré le plus tôt.',
+    en: 'Click the station that would have spotted it first.',
   },
   problem: { fr: 'Problème', en: 'Problem' },
   notHere: { fr: 'Ce problème ne se voit pas à cet endroit.', en: 'This problem does not show up there.' },
   nextCase: { fr: 'Problème suivant', en: 'Next problem' },
   finish: { fr: 'Terminer', en: 'Finish' },
   solved: {
-    fr: 'Défi réussi : chaque problème a son contrôle, du commit jusqu’à staging. La ligne 2 est terminée.',
-    en: 'Challenge solved: every problem has its check, from the commit to staging. Line 2 is complete.',
+    fr: 'Défi réussi : chaque problème a son contrôle, du code jusqu’à la préprod. La ligne 2 est terminée.',
+    en: 'Challenge solved: every problem has its check, from the code to staging. Line 2 is complete.',
   },
   inspectHint: {
     fr: 'Cliquez une station pour voir ce qu’elle contrôle.',
     en: 'Click a station to see what it checks.',
   },
-  where: { fr: 'Où lancer le DAST', en: 'Where to run DAST' },
+  where: { fr: 'Où lancer le test d’attaque', en: 'Where to run the attack test' },
   whereText: {
-    fr: 'Sur staging ou un environnement créé pour le test, jamais sur la prod. La documentation de GitLab l’écrit : « Do not run DAST scans against a production server. »',
-    en: 'On staging or an environment created for the test, never on production. GitLab’s documentation puts it plainly: “Do not run DAST scans against a production server.”',
+    fr: 'En préprod ou sur un environnement créé pour le test, jamais en prod : le test remplit des formulaires et peut modifier des données. La documentation de GitLab l’interdit aussi sur un serveur de production.',
+    en: 'On staging or an environment created for the test, never in production: the test fills in forms and can change data. GitLab’s documentation also rules it out on a production server.',
   },
-  rulesTitle: { fr: 'Le fichier de règles', en: 'The rules file' },
-  rulesText: {
-    fr: 'Par défaut, ZAP classe toutes les alertes en WARN. Le fichier de règles passe en FAIL celles qui doivent arrêter le pipeline.',
-    en: 'By default, ZAP treats every alert as WARN. The rules file turns the ones that must stop the pipeline into FAIL.',
+  whyText: {
+    fr: 'Un site peut avoir un code sans défaut et rester fragile à cause d’un réglage. Le test d’attaque le regarde comme le ferait un visiteur malveillant, avant la mise en ligne.',
+    en: 'A site can have flawless code and still be fragile because of a setting. The attack test looks at it the way a malicious visitor would, before release.',
   },
-  inThePipeline: { fr: 'Dans le pipeline', en: 'In the pipeline' },
+  toolsText: {
+    fr: 'ZAP (libre et gratuit), Burp Suite, ou le test intégré à GitLab dans son offre Ultimate.',
+    en: 'ZAP (free and open source), Burp Suite, or the test built into GitLab in its Ultimate tier.',
+  },
+  techTerms: {
+    fr: 'test d’attaque : DAST (test dynamique)|observer : scan passif ou baseline|attaquer : scan actif ou full scan|consignes de sécurité : en-têtes HTTP (CSP, HSTS)|texte piégé exécuté par la page : XSS|formulaire envoyé par un autre site : CSRF',
+    en: 'attack test: DAST (dynamic testing)|observe: passive or baseline scan|attack: active or full scan|security instructions: HTTP headers (CSP, HSTS)|rigged text run by the page: XSS|form submitted by another site: CSRF',
+  },
   stationRole: {
-    build: { fr: 'compile et empaquette la version 1.5.0', en: 'compiles and packages version 1.5.0' },
-    staging: { fr: 'la version tourne sur un environnement de test', en: 'the version runs on a test environment' },
-    dast: { fr: 'ZAP scanne staging, le portique lit son code de sortie', en: 'ZAP scans staging, the gate reads its exit code' },
-    prod: { fr: 'les vrais clients', en: 'the real customers' },
+    build: { fr: 'La version 1.5.0 y est fabriquée.', en: 'Version 1.5.0 is built here.' },
+    staging: {
+      fr: 'La version tourne dans une copie de la prod, sans vrais clients.',
+      en: 'The version runs in a copy of production, without real customers.',
+    },
+    dast: {
+      fr: 'Un outil visite et attaque la préprod, puis le portique applique la règle de l’équipe.',
+      en: 'A tool visits and attacks staging, then the gate applies the team’s rule.',
+    },
+    prod: { fr: 'Le site qu’utilisent les vrais clients.', en: 'The site real customers use.' },
   } as Record<'build' | 'staging' | 'dast' | 'prod', Localized>,
 } as const

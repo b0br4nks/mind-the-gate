@@ -4,8 +4,8 @@ A free, interactive course on CI/CD pipelines and DevSecOps, drawn as a metro ma
 Every commit is a train; every pipeline stage is a station; security checks are gates that can stop the train.
 
 - Runs entirely in the browser, no backend, no tracking.
-- French and English (switch in the header, language kept in the URL).
-- Light and dark themes (follows the OS by default, choice remembered).
+- French (default) and English (switch in the header, language kept in the URL).
+- Light and dark themes (light by default, choice remembered).
 
 ## Curriculum
 
@@ -50,4 +50,4 @@ The workflow in `.github/workflows/deploy.yml` lints, audits, builds and publish
 
 ## License
 
-To be decided.
+[MIT](LICENSE), Noam Zeitoun.

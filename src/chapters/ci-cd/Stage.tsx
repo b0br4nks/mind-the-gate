@@ -7,7 +7,7 @@ import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import type { Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -58,7 +58,7 @@ const fmtSec = (s: number) => (s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s
 const secs = (ms: number, lang: Lang) => `${(ms / 1000).toFixed(1).replace('.', lang === 'fr' ? ',' : '.')} s`
 
 export function CiCdStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g: Geometry = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const dists = g.xs.map((x) => x - g.x0)

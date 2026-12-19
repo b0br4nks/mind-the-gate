@@ -6,7 +6,7 @@ import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import {
@@ -51,7 +51,7 @@ interface Hunt {
 const freshHunt: Hunt = { found: [], last: null }
 
 export function SecretsStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const sep = lang === 'fr' ? ' : ' : ': '

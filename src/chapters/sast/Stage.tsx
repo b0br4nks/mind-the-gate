@@ -5,7 +5,7 @@ import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { Tabs } from '../../components/ui/Tabs'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -35,7 +35,7 @@ const COLOR = 'var(--line-2)'
 
 type StationKey = 'commit' | 'sast' | 'tests' | 'prod'
 const WIDE = { w: 880, h: 114, y: 60, x0: 40, xs: { commit: 120, sast: 330, tests: 570, prod: 790 }, gateX: 440, font: 15, scale: 0.7, gate: 16, gateH: 54 }
-const NARROW = { w: 560, h: 104, y: 56, x0: 22, xs: { commit: 66, sast: 200, tests: 370, prod: 510 }, gateX: 282, font: 15, scale: 0.55, gate: 12, gateH: 46 }
+const NARROW = { w: 560, h: 110, y: 56, x0: 22, xs: { commit: 66, sast: 200, tests: 370, prod: 510 }, gateX: 282, font: 15, scale: 0.55, gate: 12, gateH: 46 }
 
 type View = 'code' | 'side'
 /** One row of the program pane: a step in plain words, with an optional tag on the left. */
@@ -48,7 +48,7 @@ interface Hunt {
 const freshHunt: Hunt = { done: [], last: null }
 
 export function SastStage({ lang, stepIndex, replayToken, paused, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const sep = ' · '

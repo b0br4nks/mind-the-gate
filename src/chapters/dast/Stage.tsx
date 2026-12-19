@@ -8,7 +8,7 @@ import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
 import type { Localized } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -76,7 +76,7 @@ const freshHunt: Hunt = { i: 0, found: [], last: null, done: false }
 const sameSet = (a: FixKey[], b: FixKey[]) => a.length === b.length && a.every((x) => b.includes(x))
 
 export function DastStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
 

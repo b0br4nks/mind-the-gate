@@ -5,7 +5,7 @@ import { Train } from '../../components/metro/Train'
 import { Ask, Cue } from '../../components/ui/Ask'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -35,7 +35,7 @@ const freshHunt: Hunt = { found: [], last: null }
 const total = (img: Image) => img.layers.reduce((s, l) => s + l.size, 0)
 
 export function ContainersStage({ lang, stepIndex, replayToken, paused, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
 

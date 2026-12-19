@@ -5,7 +5,7 @@ import { Train } from '../../components/metro/Train'
 import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -84,7 +84,7 @@ interface Challenge {
 const freshChallenge: Challenge = { q: 0, picked: null, solved: false }
 
 export function ThreatModelStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const x0 = g.at.repo.x

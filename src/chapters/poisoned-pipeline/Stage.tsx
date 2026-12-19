@@ -8,7 +8,7 @@ import { Ask } from '../../components/ui/Ask'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Scenario, type Verdict } from '../../components/ui/Scenario'
 import { TokenRow } from '../../components/ui/TokenRow'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useSceneStart } from '../../lib/useSceneStart'
 import { useTrackMotion } from '../../lib/useTrackMotion'
@@ -63,7 +63,7 @@ const NARROW: typeof WIDE = {
 }
 
 export function PoisonedPipelineStage(props: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   return <Scene key={`${props.stepIndex}/${props.replayToken}/${compact}`} {...props} compact={compact} />
 }
 

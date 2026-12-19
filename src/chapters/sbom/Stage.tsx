@@ -5,7 +5,7 @@ import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Say, SceneFrame } from '../../components/ui/Scene'
 import type { Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useSceneStart } from '../../lib/useSceneStart'
 import { useTrackMotion, type TrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -32,7 +32,7 @@ const geometry = (compact: boolean) => {
 type Geometry = ReturnType<typeof geometry>
 
 export function SbomStage(props: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const key = `${props.stepIndex}/${props.replayToken}/${compact}`
   const g = geometry(compact)
   if (props.stepIndex === STEP.search) return <SearchScene key={key} {...props} g={g} />

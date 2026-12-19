@@ -7,7 +7,7 @@ import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { TokenRow } from '../../components/ui/TokenRow'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useSceneStart } from '../../lib/useSceneStart'
 import { useTrackMotion } from '../../lib/useTrackMotion'
@@ -71,7 +71,7 @@ interface SceneProps extends StageProps {
 }
 
 export function CompromisedToolStage(props: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const key = `${props.stepIndex}/${props.replayToken}/${compact}`
   return props.stepIndex === STEP.challenge ? (
     <AlertScene key={key} {...props} compact={compact} />

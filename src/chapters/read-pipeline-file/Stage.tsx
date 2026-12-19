@@ -5,7 +5,7 @@ import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import type { StationKey } from '../../data/stations'
-import { prefersReducedMotion, useCompact } from '../../lib/media'
+import { prefersReducedMotion, useNarrowStage } from '../../lib/media'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import { lineQuestions, recipe, stationName, STATIONS, STEP, stepFocus, text } from './content'
@@ -37,7 +37,7 @@ interface Quiz {
 const freshQuiz: Quiz = { q: 0, picked: null, solved: false }
 
 export function ReadFileStage({ lang, stepIndex, replayToken, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const geo = compact ? HORIZONTAL : VERTICAL
   const lines = recipe
   const motion = useTrackMotion()

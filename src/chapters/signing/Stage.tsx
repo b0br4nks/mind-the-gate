@@ -5,7 +5,7 @@ import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Say, SceneFrame } from '../../components/ui/Scene'
 import type { Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { polyline } from '../../lib/polyline'
 import { useSceneStart } from '../../lib/useSceneStart'
 import { useTrackMotion, type TrackMotion } from '../../lib/useTrackMotion'
@@ -49,7 +49,7 @@ const geometry = (compact: boolean) => {
 type Geometry = ReturnType<typeof geometry>
 
 export function SigningStage(props: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const key = `${props.stepIndex}/${props.replayToken}/${compact}`
   const g = geometry(compact)
   if (props.stepIndex === STEP.twins) return <TwinsScene key={key} {...props} g={g} />

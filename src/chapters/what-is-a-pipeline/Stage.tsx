@@ -7,7 +7,7 @@ import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import type { StationKey } from '../../data/stations'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import { CHALLENGE, PLAYGROUND, questions, stationOfStep, stations, text } from './content'
@@ -36,7 +36,7 @@ interface ChallengeState {
 const freshChallenge: ChallengeState = { q: 0, picked: null, solved: false }
 
 export function PipelineStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
 

@@ -6,7 +6,7 @@ import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import {
@@ -41,7 +41,7 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const freshChallenge: Challenge = { selected: null, placed: {}, feedback: null }
 
 export function WhereSecurityFitsStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const dist = (i: number) => g.xs[i] - g.x0

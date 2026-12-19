@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Ask } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import type { StageProps } from '../types'
 import {
   alerts,
@@ -87,7 +87,7 @@ const freshHunt: Hunt = { a: 0, found: [], last: null, done: false }
 
 
 export function DependenciesStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
 
   const isTree = stepIndex === STEP.tree

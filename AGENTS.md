@@ -6,6 +6,7 @@ You are continuing work on **Mind The Gate** (same name in French and English; c
 
 - Talk to the owner in **French**. Write all code, comments, commit messages and technical docs in **English**. Planning documents for the owner are in French.
 - No emojis. No em dashes. Keep explanations short unless asked.
+- Commit messages: one short sentence, no body, no AI attribution line. A push to `main` publishes the site, so ask before pushing.
 - Before a big change, state the plan in 2 to 4 steps and wait for the owner's edits.
 
 ## Vision
@@ -33,8 +34,8 @@ You are continuing work on **Mind The Gate** (same name in French and English; c
 
 ## Hard requirements
 
-- **Light and dark themes**, both designed explicitly. Default follows the OS (`prefers-color-scheme`), a header button forces it, the choice is remembered in `localStorage` (`nsp-theme`). Components and SVGs only use CSS variables from `src/index.css`, never hard-coded colors.
-- **French and English** everywhere. FR / EN switch in the header. Default language from the browser. The language lives in the URL, and switching keeps the current chapter and step.
+- **Light and dark themes**, both designed explicitly. Light is the default whatever the OS prefers, a header button switches, the choice is remembered in `localStorage` (`nsp-theme`). Components and SVGs only use CSS variables from `src/index.css`, never hard-coded colors.
+- **French and English** everywhere. FR / EN switch in the header. French is the default, whatever the browser language. The language lives in the URL, and switching keeps the current chapter and step.
 - Works on mobile, keyboard accessible, respects `prefers-reduced-motion`.
 
 ## Curriculum (5 lines, 23 stations)
@@ -75,7 +76,7 @@ You are continuing work on **Mind The Gate** (same name in French and English; c
 ## Current state of the code
 
 - Stack: Vite 8, React 19, TypeScript 7, oxlint. No router, i18n or animation library: small in-house versions.
-- **Layout: one screen, no page scroll** (`100dvh`). Desktop has three zones: left line rail (chapter navigation drawn as the line diagram inside a metro car), center (chapter head, stage toolbar, animated stage, step timeline drawn as a small metro line), right panel (step card with key idea and previous / next, then Detail and Objectives tabs). Below 900px: stage and timeline on top, tabs Step / Detail / Objectives below, the rail becomes a drawer. Only inner panels may scroll. We borrow the zone organisation of step-through primers, never their look.
+- **Layout: one screen, no page scroll** (`100dvh`). Desktop has three zones: left line rail (chapter navigation drawn as the line diagram inside a metro car), center (chapter head, stage toolbar, animated stage, step timeline drawn as a small metro line), right panel (step card with key idea and previous / next, then Detail and Objectives tabs). Between 900 and 1180px the stages use their compact drawing (`useNarrowStage` in `src/lib/media.ts`). Below 900px: stage and timeline on top, tabs Step / Detail / Objectives below, the rail becomes a drawer. Only inner panels may scroll. Phone browsers keep about 180px for their bars, so check 390 x 664 and 360 x 640, not only 390 x 844: there, the stage buttons sit beside the title and the stage scrolls inside its frame. We borrow the zone organisation of step-through primers, never their look.
 - `src/data/network.ts`: lines and chapters (title + one-line pitch), the single source of truth. Set `available: true` when a chapter ships.
 - `src/chapters/types.ts`: the chapter contract (`ChapterDef`: steps with kind concept / practice / challenge / recap, objectives, `Stage` and `Detail` components). `src/chapters/registry.ts`: register built chapters here.
 - `src/chapters/why-automate/`: chapter 1.1, 8 steps. Two parallel tracks (by hand / pipeline) with two motion engines, the human's checklist in plain words, servers at the terminus, a server-count race (1, 3, 8), the Knight Capital incident (SEC order 34-70694, verified), a "be the human" game, and a challenge of three incident tickets where the learner clicks the manual gesture that failed before the pipeline replays the deploy.
@@ -123,5 +124,4 @@ Commands: `npm install`, `npm run dev` (http://localhost:5173), `npm run lint`, 
 
 1. Owner review of line 1 (chapters 1.1 to 1.6), the difficulty colors and the home map, then line 2: 2.1 to 2.8 are built. All of them were rewritten without code for non-developers (branch `prototype/no-code`). Lines 3 and 4 and the recap (5.1) are built the same way, so all 23 chapters exist. Next is polish. The JS bundle is above 500 kB: lazy-load chapters (dynamic import in the registry) during polish.
 2. Add Vitest unit tests (router, i18n, stores) and a Playwright smoke test (home, chapter, theme, language, no page scroll at 390, 1366 and 1920 px).
-3. Push to a public GitHub repository named `mind-the-gate`, then Settings > Pages > Source: GitHub Actions.
-4. Open questions for the owner: license, target date.
+3. The site is live at https://b0br4nks.github.io/mind-the-gate/ (public repository `b0br4nks/mind-the-gate`, MIT license), deployed by its own pipeline on every push to `main`.

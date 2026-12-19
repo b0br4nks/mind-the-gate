@@ -6,7 +6,7 @@ import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import type { Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
@@ -51,7 +51,7 @@ const isRight = (c: Case, picked: string | null) =>
   picked !== null && (c.answer ? picked === c.answer : !!c.options?.find((o) => o.id === picked)?.correct)
 
 export function EnvironmentsStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g: Geometry = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const dists = g.xs.map((x) => x - g.x0)

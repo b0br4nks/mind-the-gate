@@ -7,7 +7,7 @@ import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
 import type { Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useTrackMotion, type TrackMotion } from '../../lib/useTrackMotion'
 import type { StageProps } from '../types'
 import { deploySteps, STEP, text, tickets, type DeployStepKey } from './content'
@@ -81,7 +81,7 @@ function Servers({ states, cx, cy, scale }: { states: Srv[]; cx: number; cy: num
 }
 
 export function WhyAutomateStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g: Geometry = compact ? NARROW : WIDE
   const manual = useTrackMotion()
   const pipe = useTrackMotion()

@@ -15,7 +15,7 @@ export function StepTimeline({ lang, steps, index, onSelect }: Props) {
   const n = steps.length
   const progress = n > 1 ? index / (n - 1) : 0
   return (
-    <nav className="timeline" aria-label={t('inThisChapter', lang)} style={{ '--n': n } as CSSProperties}>
+    <nav className={`timeline${n > 5 ? ' is-dense' : ''}`} aria-label={t('inThisChapter', lang)} style={{ '--n': n } as CSSProperties}>
       <div className="timeline-head">
         <span>{t('inThisChapter', lang)}</span>
         <span className="tabular">

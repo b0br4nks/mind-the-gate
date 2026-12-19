@@ -5,7 +5,7 @@ import { Track } from '../../components/metro/Track'
 import { Train } from '../../components/metro/Train'
 import { Say, SceneFrame } from '../../components/ui/Scene'
 import type { Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useSceneStart } from '../../lib/useSceneStart'
 import { useTrackMotion, type TrackMotion } from '../../lib/useTrackMotion'
@@ -35,7 +35,7 @@ const geometry = (compact: boolean) => {
 type Geometry = ReturnType<typeof geometry>
 
 export function LeastPrivilegeStage(props: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const Scene = props.stepIndex === STEP.steal ? StealScene : props.stepIndex === STEP.limit ? LimitScene : NightScene
   return <Scene key={`${props.stepIndex}/${props.replayToken}/${compact}`} {...props} g={geometry(compact)} />
 }

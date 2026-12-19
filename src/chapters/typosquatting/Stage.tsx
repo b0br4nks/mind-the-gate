@@ -8,7 +8,7 @@ import { Ask } from '../../components/ui/Ask'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Scenario, type Verdict } from '../../components/ui/Scenario'
 import { TokenRow } from '../../components/ui/TokenRow'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { polyline } from '../../lib/polyline'
 import { useReached } from '../../lib/useReached'
 import { useSceneStart } from '../../lib/useSceneStart'
@@ -87,7 +87,7 @@ interface SceneProps extends StageProps {
 }
 
 export function TyposquattingStage(props: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const key = `${props.stepIndex}/${props.replayToken}/${compact}`
   return props.stepIndex === STEP.challenge ? (
     <OrdersScene key={key} {...props} compact={compact} />

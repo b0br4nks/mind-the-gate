@@ -7,7 +7,7 @@ import { Ask, Cue } from '../../components/ui/Ask'
 import { Icon } from '../../components/ui/Icon'
 import { InfoCard } from '../../components/ui/InfoCard'
 import { Tabs } from '../../components/ui/Tabs'
-import { useCompact } from '../../lib/media'
+import { useNarrowStage } from '../../lib/media'
 import { useReached } from '../../lib/useReached'
 import { useTrackMotion } from '../../lib/useTrackMotion'
 import { stations } from '../what-is-a-pipeline/content'
@@ -39,8 +39,8 @@ const LAST = stations.length - 1
 /** Where the train docks at the terminus: its nose just touches the PROD platform. */
 const dockX = (g: typeof WIDE) => g.prod - 8 - 38 * g.scale
 
-const WIDE = { w: 880, h: 132, y: 78, x0: 40, xs: [165, 290, 415, 540, 665], prod: 780, font: 16, scale: 0.8, gate: 20 }
-const NARROW = { w: 600, h: 124, y: 70, x0: 30, xs: [112, 196, 280, 364, 448], prod: 512, font: 16, scale: 0.6, gate: 12 }
+const WIDE = { w: 880, h: 132, y: 78, x0: 40, xs: [165, 290, 415, 540, 665], prod: 780, font: 16, stagger: 0, scale: 0.8, gate: 20 }
+const NARROW = { w: 600, h: 144, y: 70, x0: 30, xs: [112, 196, 280, 364, 448], prod: 512, font: 16, stagger: 20, scale: 0.6, gate: 12 }
 
 type Run = 'idle' | 'running' | 'failed' | 'passed' | 'wrong'
 type View = 'log' | 'code'
@@ -53,7 +53,7 @@ interface Challenge {
 const freshChallenge: Challenge = { s: 0, picked: null, done: false }
 
 export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspected, onInspect, onComplete }: StageProps) {
-  const compact = useCompact()
+  const compact = useNarrowStage()
   const g = compact ? NARROW : WIDE
   const motion = useTrackMotion()
   const dists = g.xs.map((x) => x - g.x0)
@@ -301,6 +301,7 @@ export function WhenItBreaksStage({ lang, stepIndex, replayToken, paused, inspec
             x={g.xs[i]}
             y={g.y}
             name={st.name[lang]}
+            labelOffset={i % 2 === 1 ? g.stagger : 0}
             fontSize={g.font}
             color={COLOR}
             state={stateOf(i)}

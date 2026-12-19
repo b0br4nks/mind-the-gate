@@ -6,6 +6,7 @@ const kindKey: Record<StepKind, UiKey> = {
   concept: 'kindConcept',
   practice: 'kindPractice',
   challenge: 'kindChallenge',
+  recap: 'kindRecap',
 }
 
 interface Props {

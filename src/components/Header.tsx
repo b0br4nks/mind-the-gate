@@ -1,6 +1,7 @@
 import { t, type Lang } from '../i18n/strings'
 import { navigate, type Route } from '../lib/router'
 import type { Theme } from '../lib/theme'
+import { Logo } from './Logo'
 import { Icon } from './ui/Icon'
 
 const LINKEDIN_URL = 'https://www.linkedin.com/in/noamzeitoun/'
@@ -25,19 +26,7 @@ export function Header({ route, theme, onToggleTheme, onOpenMenu }: Props) {
         <Icon name="menu" />
       </button>
       <a className="brand" href={`#/${route.lang}`}>
-        <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="var(--text)" />
-          <path
-            d="M6 22 L13 10 L19 18 L26 8"
-            fill="none"
-            stroke="var(--line-1)"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx="13" cy="10" r="3.2" fill="var(--bg)" stroke="var(--line-1)" strokeWidth="2" />
-          <circle cx="19" cy="18" r="3.2" fill="var(--bg)" stroke="var(--line-1)" strokeWidth="2" />
-        </svg>
+        <Logo />
         <span>{t('brand', route.lang)}</span>
       </a>
       <div className="header-spacer" />

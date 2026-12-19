@@ -26,7 +26,7 @@
   --line-2: #0b9ec4; /* Security enters: cyan */
   --line-3: #2457d6; /* Supply chain attacks: blue */
   --line-4: #7b3fe0; /* Defending the chain: violet */
-  --line-5: #16181d; /* Final challenge: black */
+  --line-5: #16181d; /* Terminus: black */
   --line-1-ink: #8a6100;
   --line-2-ink: #07708c;
   --line-3-ink: #1e4bb8;
@@ -226,8 +226,9 @@ p {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 28px;
+  flex: none;
 }
 
 .header-spacer {
@@ -1977,6 +1978,10 @@ a.rail-station:hover {
 
 .kind-challenge {
   color: var(--line-4-ink);
+}
+
+.kind-recap {
+  color: var(--c-ink);
 }
 
 .step-body {
@@ -4623,4 +4628,420 @@ dl.fact-list {
 
 .gate-off {
   opacity: 0.35;
+}
+
+/* Chapter 5.1: the network map, then two cheat sheets */
+.recap-board {
+  gap: 14px;
+}
+
+.plan-river {
+  fill: none;
+  stroke: var(--river);
+  stroke-width: 30;
+  stroke-linecap: round;
+}
+
+.plan-line {
+  fill: none;
+  stroke: var(--l);
+  stroke-width: 12;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: plan-draw 1.1s cubic-bezier(0.5, 0, 0.3, 1) var(--wait) both;
+}
+
+@keyframes plan-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+}
+
+/* A light dash that glides along its line, back and forth. */
+.plan-train {
+  fill: none;
+  stroke: var(--station-fill);
+  stroke-width: 5;
+  stroke-linecap: round;
+  animation:
+    fade-in 0.3s ease calc(var(--wait) + 1.1s) both,
+    plan-run 15s cubic-bezier(0.45, 0.05, 0.55, 0.95) calc(var(--wait) + 1.1s) infinite alternate both;
+}
+
+@keyframes plan-run {
+  to {
+    stroke-dashoffset: var(--run);
+  }
+}
+
+.recap-stage.is-paused * {
+  animation-play-state: paused;
+}
+
+.plan-bubble {
+  fill: var(--l);
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+
+.plan-number {
+  fill: var(--on-l);
+  font-weight: 800;
+}
+
+.plan-stop {
+  fill: var(--station-fill);
+}
+
+.plan-capsule {
+  fill: var(--station-fill);
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+/* Names keep a halo of the background, so a line never touches a letter. */
+.plan-label,
+.plan-name {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-weight: 600;
+}
+
+.plan-name {
+  font-weight: 800;
+}
+
+.plan-name.is-terminus {
+  fill: var(--surface);
+  stroke: none;
+}
+
+.plan-plate {
+  fill: var(--text);
+}
+
+.plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.plan-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.plan-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--l);
+  color: var(--on-l);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.plan-link {
+  width: 30px;
+  height: 16px;
+  border: 3px solid var(--text);
+  border-radius: 999px;
+  background: var(--station-fill);
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sheet-foot {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Attacks and defenses: each row is a short line, blue then violet, joined by an interchange */
+.duel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.duel-heads,
+.duel-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.duel-heads {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.duel-row {
+  margin: 0;
+  animation: step-in 0.35s ease both;
+}
+
+.duel-cell {
+  position: relative;
+  margin: 0;
+  padding: 23px 14px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.duel-cell strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--text);
+}
+
+.duel-cell::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  background: var(--line-4);
+}
+
+.duel-cell.is-attack::before {
+  border-radius: 4px 0 0 4px;
+  background: var(--line-3);
+}
+
+.duel-cell.is-fallback::before {
+  width: 10px;
+  border-radius: 0 4px 4px 0;
+}
+
+.duel-cell::after {
+  content: '';
+  box-sizing: border-box;
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 3.5px solid var(--line-4);
+  background: var(--station-fill);
+}
+
+.duel-cell.is-attack::after {
+  border-color: var(--line-3);
+}
+
+.duel-cell.is-defense::after {
+  width: 28px;
+  border-color: var(--text);
+}
+
+/* Glossary: words on station plates */
+.words {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 0;
+}
+
+.word {
+  animation: step-in 0.35s ease both;
+}
+
+.word dt {
+  display: inline-block;
+  padding: 2px 10px 3px;
+  border-radius: 5px;
+  background: var(--l);
+  color: var(--on-l);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.word dd {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Detail tab */
+.recap-list,
+.recap-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.recap-list li,
+.recap-questions li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+}
+
+.recap-list p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.recap-place {
+  color: var(--text);
+}
+
+.recap-questions {
+  counter-reset: question;
+}
+
+.recap-questions li {
+  counter-increment: question;
+}
+
+.recap-questions li::before {
+  content: counter(question);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--c);
+  color: var(--on-c);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Short screens: the step card already shows the title. */
+@media (max-height: 780px) {
+  .sheet-title {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-train {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .shell.is-player:has(.recap-stage) {
+    grid-template-rows: minmax(0, 69fr) minmax(0, 31fr);
+  }
+
+  /* The step card carries the text and keeps its buttons in sight. */
+  .shell:has(.recap-stage) .step-nav {
+    position: sticky;
+    bottom: 0;
+    padding: 8px 0;
+    background: var(--surface);
+  }
+
+  .recap-board {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .scene-stage .stage-svg.plan {
+    flex: 1 1 0;
+    min-height: 330px;
+  }
+
+  .plan-legend {
+    gap: 2px 12px;
+    font-size: 12px;
+  }
+
+  .plan-dot {
+    width: 17px;
+    height: 17px;
+    font-size: 11px;
+  }
+
+  .plan-link {
+    width: 24px;
+    height: 13px;
+  }
+
+  .sheet-title {
+    display: none;
+  }
+
+  .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+/* Narrow phones: the short lines go down instead of across */
+@media (max-width: 620px) {
+  .duel {
+    gap: 20px;
+  }
+
+  .duel-heads {
+    display: none;
+  }
+
+  .duel-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .duel-cell {
+    padding: 0 0 12px 38px;
+  }
+
+  .duel-cell::before,
+  .duel-cell.is-fallback::before {
+    top: 9px;
+    left: 10px;
+    width: 8px;
+    height: 100%;
+    border-radius: 0;
+  }
+
+  .duel-cell.is-fallback::before {
+    height: 0;
+  }
+
+  .duel-cell::after {
+    left: 6px;
+  }
+
+  .duel-cell.is-defense::after {
+    left: 0;
+  }
+
+  .duel-cell.is-fallback {
+    padding-bottom: 0;
+  }
 }

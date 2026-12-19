@@ -3,7 +3,7 @@ export type Lang = 'fr' | 'en'
 export type Localized = Record<Lang, string>
 
 const ui = {
-  brand: { fr: 'Prochain arrêt : Prod', en: 'Next Stop: Prod' },
+  brand: { fr: 'Mind The Gate', en: 'Mind The Gate' },
   tagline: {
     fr: 'Un cours interactif et gratuit sur les pipelines CI/CD et le DevSecOps',
     en: 'A free, interactive course on CI/CD pipelines and DevSecOps',
@@ -38,6 +38,7 @@ const ui = {
   kindConcept: { fr: 'Concept', en: 'Concept' },
   kindPractice: { fr: 'Pratique', en: 'Practice' },
   kindChallenge: { fr: 'Défi', en: 'Challenge' },
+  kindRecap: { fr: 'Récap', en: 'Recap' },
   keyIdea: { fr: 'Idée clé', en: 'Key idea' },
   source: { fr: 'Source', en: 'Source' },
   replay: { fr: 'Rejouer', en: 'Replay' },

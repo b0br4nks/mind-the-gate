@@ -1,6 +1,4 @@
-# Next Stop: Prod
-
-*Prochain arrêt : Prod*
+# Mind The Gate
 
 A free, interactive course on CI/CD pipelines and DevSecOps, drawn as a metro map.
 Every commit is a train; every pipeline stage is a station; security checks are gates that can stop the train.
@@ -17,9 +15,9 @@ Every commit is a train; every pipeline stage is a station; security checks are 
 | 2 | Security enters | 8 |
 | 3 | Supply chain attacks | 4 |
 | 4 | Defending the chain | 4 |
-| 5 | Final challenge | 1 |
+| 5 | Terminus | 1 |
 
-Chapter 1.2 "What is a pipeline" is the first one built.
+All 23 chapters are built.
 
 ## Develop
 

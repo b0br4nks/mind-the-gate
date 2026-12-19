@@ -10,6 +10,7 @@ import { leastPrivilege } from './least-privilege'
 import { poisonedPipeline } from './poisoned-pipeline'
 import { policyGate } from './policy-gate'
 import { readPipelineFile } from './read-pipeline-file'
+import { recap } from './recap'
 import { sast } from './sast'
 import { sbom } from './sbom'
 import { secrets } from './secrets'
@@ -46,4 +47,5 @@ export const chapters: Record<string, ChapterDef> = {
   [sbom.id]: sbom,
   [signing.id]: signing,
   [policyGate.id]: policyGate,
+  [recap.id]: recap,
 }

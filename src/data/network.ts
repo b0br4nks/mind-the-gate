@@ -230,8 +230,8 @@ export const network: MetroLine[] = [
         '4-1',
         ['Badge limité (moindre privilège)', 'Limited badge (least privilege)'],
         [
-          'Fermez les portes inutiles du badge d’un robot, puis rejouez l’attaque de la ligne 3.',
-          'Close the useless doors of a robot’s badge, then replay the line 3 attack.',
+          'Un voleur prend le badge d’un robot : placez le portique qui limite son trajet.',
+          'A thief takes a robot’s badge: place the gate that limits how far it goes.',
         ],
         true,
       ),
@@ -266,16 +266,17 @@ export const network: MetroLine[] = [
   },
   {
     number: 5,
-    name: { fr: 'Défi final', en: 'Final challenge' },
+    name: { fr: 'Terminus', en: 'Terminus' },
     ...colors(5),
     chapters: [
       ch(
         '5-1',
-        ['Construire son pipeline', 'Build your pipeline'],
+        ['Le voyage en un coup d’œil', 'The journey at a glance'],
         [
-          'Assemblez un pipeline avec un budget de temps et de bruit, puis affrontez une vague d’attaques.',
-          'Assemble a pipeline on a time and noise budget, then face a wave of attacks.',
+          'Tout le cours sur un plan de métro, puis deux antisèches à garder sous la main.',
+          'The whole course on a metro map, then two cheat sheets to keep at hand.',
         ],
+        true,
       ),
     ],
   },

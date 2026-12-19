@@ -1,6 +1,6 @@
-# Next Stop: Prod - handoff for the AI coding assistant
+# Mind The Gate - handoff for the AI coding assistant
 
-You are continuing work on **Next Stop: Prod** (French name: *Prochain arrêt : Prod*), a free, interactive, browser-only course that teaches CI/CD pipelines and DevSecOps, drawn as a **metro map**. You are working with the project owner inside Cursor. The project root is the folder that contains this file (the unzipped `next-stop-prod` folder).
+You are continuing work on **Mind The Gate** (same name in French and English; called *Next Stop: Prod* until December 2026, hence the `next-stop-prod` folder and the `nsp-` storage keys, kept so nobody loses their progress), a free, interactive, browser-only course that teaches CI/CD pipelines and DevSecOps, drawn as a **metro map**. You are working with the project owner inside Cursor. The project root is the folder that contains this file (the unzipped `next-stop-prod` folder).
 
 ## How to work with the owner
 
@@ -19,6 +19,7 @@ You are continuing work on **Next Stop: Prod** (French name: *Prochain arrêt : 
 ## Visual identity: the metro map
 
 - Each pipeline is a metro **line**, each stage a **station**, each commit a **train**, security checks are **gates** (portiques) that can stop the train. The final terminus is **PROD**.
+- Logo: an M made of two metro lines (yellow and violet) that meet at an interchange, its two legs standing like a gate. `src/components/Logo.tsx` in the app, `public/favicon.svg` for the tab.
 - Flat 2D SVG, hand-drawn in React. Color always carries meaning: green passes, red blocks, amber warns.
 - Line colors show difficulty, light to dark: L1 yellow, L2 cyan, L3 blue, L4 violet, L5 black (drawn white on the dark theme). Tokens `--line-N`, plus `--line-N-ink` (text-safe variant) and `--on-line-N` (text on the color); components get them through `lineVars(line)` as `--c`, `--c-ink`, `--on-c`. Lines never use green or red: those are reserved for pass and block.
 - Five interaction patterns reused in every chapter:
@@ -61,21 +62,21 @@ You are continuing work on **Next Stop: Prod** (French name: *Prochain arrêt : 
 | 4.2 | Defending the chain | Ingredient list (SBOM) | Find a dangerous ingredient in closed packages, then by reading labels, before the attacker (**BUILT**) |
 | 4.3 | Defending the chain | Sealed package (signing) | Pick one of two identical packages, first at random, then by reading its seal and its origin (**BUILT**) |
 | 4.4 | Defending the chain | A well-set gate | Set what a gate stops, watch the trains sort themselves out, then set it for a blog, a shop and a hospital (**BUILT**) |
-| 5.1 | Final challenge | Build your pipeline | Assemble a pipeline on a time and noise budget, face an attack wave, get a score |
+| 5.1 | Terminus | The journey at a glance | Read the whole course on a metro map, then two cheat sheets: attacks and defenses, meeting glossary (**BUILT**) |
 
 ## Roadmap
 
 1. **Framing** (in progress): name, metaphor, chapter list, visual identity, light and dark mock-ups. Gate: owner approves.
 2. **Prototype**: chapter engine (steps, deep links, theme and FR/EN switches, toggle / inject / inspect components), chapters 1.1 and 1.2 in both languages, live on GitHub Pages deployed by its own pipeline. Gate: 3 to 5 testers confirm the format works.
 3. **Content**: rest of line 1, then lines 2, 3, 4, one chapter at a time, each with text, diagram, interactions, end challenge, both languages.
-4. **Final challenge and polish**: sandbox, accessibility, mobile, translation review, contrast in both themes, performance, public launch.
+4. **Polish**: accessibility, mobile, translation review, contrast in both themes, performance, public launch.
 
 ## Current state of the code
 
 - Stack: Vite 8, React 19, TypeScript 7, oxlint. No router, i18n or animation library: small in-house versions.
 - **Layout: one screen, no page scroll** (`100dvh`). Desktop has three zones: left line rail (chapter navigation drawn as the line diagram inside a metro car), center (chapter head, stage toolbar, animated stage, step timeline drawn as a small metro line), right panel (step card with key idea and previous / next, then Detail and Objectives tabs). Below 900px: stage and timeline on top, tabs Step / Detail / Objectives below, the rail becomes a drawer. Only inner panels may scroll. We borrow the zone organisation of step-through primers, never their look.
 - `src/data/network.ts`: lines and chapters (title + one-line pitch), the single source of truth. Set `available: true` when a chapter ships.
-- `src/chapters/types.ts`: the chapter contract (`ChapterDef`: steps with kind concept / practice / challenge, objectives, `Stage` and `Detail` components). `src/chapters/registry.ts`: register built chapters here.
+- `src/chapters/types.ts`: the chapter contract (`ChapterDef`: steps with kind concept / practice / challenge / recap, objectives, `Stage` and `Detail` components). `src/chapters/registry.ts`: register built chapters here.
 - `src/chapters/why-automate/`: chapter 1.1, 8 steps. Two parallel tracks (by hand / pipeline) with two motion engines, the human's checklist in plain words, servers at the terminus, a server-count race (1, 3, 8), the Knight Capital incident (SEC order 34-70694, verified), a "be the human" game, and a challenge of three incident tickets where the learner clicks the manual gesture that failed before the pipeline replays the deploy.
 - `src/chapters/what-is-a-pipeline/`: chapter 1.2, the template for new chapters. 8 steps (depot, 5 stations, "break a test" playground, 3-question challenge that marks the chapter done). `content.ts` holds all texts, `Stage.tsx` the diagram and the card that lists what the station does, `Detail.tsx` the inspect tab.
 - `src/chapters/ci-cd/`: chapter 1.3, 5 steps (intro, CI, delivery, deployment, challenge). Six stations, an approval gate (with a human figure) that slides along the line per practice (CI stops after tests, delivery waits before prod with an Approve button, deployment has no gate), an automation band, and a challenge where the learner places the human decision for three teams.
@@ -99,6 +100,7 @@ You are continuing work on **Next Stop: Prod** (French name: *Prochain arrêt : 
 - `src/chapters/sbom/`: chapter 4.2, second version, 3 steps, built on the model of 4.1. Four applications on the line, each with a label of three ingredients below it. Without labels the team train opens the packages one by one and the attacker, coming from the other end, gets in first; with labels the learner clicks the applications concerned and sends the team, then the attacker tries (missed, useless trip, right). Challenge of three alerts: simple, old version only, package without a label. Ingredient names are made up. Log4Shell (33,000 hours in one department, CSRB 2022) and the Cyber Resilience Act (Regulation 2024/2847) are in Detail.
 - `src/chapters/signing/`: chapter 4.3, second version, 3 steps, on the model of 4.1 and 4.2. Workshop, warehouse, two branches with one package each, a gate, production. Two identical packages picked at random (a coin toss, the good one changes at each try), then the same choice with the workshop's seal and a gate that checks it, then three deliveries: cracked seal, imitation (six-pointed star instead of five), two real seals told apart by the origin. SolarWinds (a real seal on a trapped package, Mandiant) and the SLSA levels are in Detail.
 - `src/chapters/policy-gate/`: chapter 4.4, second version, 3 steps, on the model of the rest of line 4. Five versions on five short tracks go through one tall gate. Set on everything, it stops them all, the team unplugs it and the dangerous version goes live with the rest; then the learner turns a dial of four settings and the trains sort themselves out at once (too strict, too loose, well set); then the same three versions on a blog, a shop and a hospital, each with a different right setting (`need` in `content.ts`). Target 2013, the CISA list of used flaws and dated exceptions are in Detail.
+- `src/chapters/recap/`: chapter 5.1, second version, 3 steps, no challenge and nothing to click (the owner rejected a first version that added one layer of pictograms per step, with a link to each chapter). Step 1 is a real metro map in the Paris manner, complete from the start: line 1 the journey, line 2 the checks, line 3 the attacks, line 4 the defenses, in the colors of the course, meeting at five interchanges (Idea, Build, Tests, Package, Prod), with small trains gliding along. `layout.ts` holds the coordinates, one map for screens and one for phones. Step 2 is a cheat sheet (attack, defense, what limits the damage if it gets through), step 3 a glossary of twelve meeting words on station plates. Detail: how to read the map, the four real cases of line 3, five questions to ask the team.
 - Line 4 scenes share `Say` (message, action or `controls`) and `SceneFrame`. `Scenario` scrolls to its verdict on phones.
 - `src/lib/useReached.ts`: index of the last station a train has reached, re-rendering only when it changes.
 - `src/data/stations.ts`: `StationKey`, the five stations of the basic pipeline. The example stacks, CI syntaxes, `Code` component and stack picker were removed with the no-code version (see the tag `v0-version-technique`).
@@ -117,7 +119,7 @@ Commands: `npm install`, `npm run dev` (http://localhost:5173), `npm run lint`, 
 
 ## Known gaps and next steps
 
-1. Owner review of line 1 (chapters 1.1 to 1.6), the difficulty colors and the home map, then line 2: 2.1 to 2.8 are built. All of them were rewritten without code for non-developers (branch `prototype/no-code`). Lines 3 and 4 are built the same way and wait for owner testing. Next is the final challenge (5.1), which closes the course. The JS bundle is above 500 kB: lazy-load chapters (dynamic import in the registry) during polish.
+1. Owner review of line 1 (chapters 1.1 to 1.6), the difficulty colors and the home map, then line 2: 2.1 to 2.8 are built. All of them were rewritten without code for non-developers (branch `prototype/no-code`). Lines 3 and 4 and the recap (5.1) are built the same way, so all 23 chapters exist. Next is polish. The JS bundle is above 500 kB: lazy-load chapters (dynamic import in the registry) during polish.
 2. Add Vitest unit tests (router, i18n, stores) and a Playwright smoke test (home, chapter, theme, language, no page scroll at 390, 1366 and 1920 px).
-3. Push to a public GitHub repository named `next-stop-prod`, then Settings > Pages > Source: GitHub Actions.
+3. Push to a public GitHub repository named `mind-the-gate`, then Settings > Pages > Source: GitHub Actions.
 4. Open questions for the owner: license, target date.

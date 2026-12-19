@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import type { Lang, Localized } from '../i18n/strings'
 
-export type StepKind = 'concept' | 'practice' | 'challenge'
+export type StepKind = 'concept' | 'practice' | 'challenge' | 'recap'
 
 export interface ChapterStep {
   /** Short label for the step timeline. */

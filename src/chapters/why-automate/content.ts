@@ -108,7 +108,7 @@ export const STEP = { intro: 0, manual: 1, slip: 2, pipeline: 3, race: 4, knight
 export const steps: ChapterStep[] = [
   {
     short: { fr: 'Vendredi', en: 'Friday' },
-    title: { fr: 'Vendredi, 18 h : on met en production', en: 'Friday, 6 pm: time to ship' },
+    title: { fr: 'Vendredi, 18 h : on met en production', en: 'Friday, 6 pm: time to ship' },
     text: {
       fr: "Votre correctif est prêt. Il faut maintenant l'installer sur le serveur de production, celui que voient les clients. Deux façons de faire : à la main, comme on l'a longtemps fait, ou avec un pipeline. Les deux voies partent de la même version.",
       en: 'Your fix is ready. Now it has to go onto the production server, the one customers see. Two ways to do it: by hand, the way it was done for years, or with a pipeline. Both tracks start from the same version.',
@@ -256,7 +256,7 @@ export interface Ticket {
 export const tickets: Ticket[] = [
   {
     symptom: {
-      fr: 'Le déploiement de 18 h est terminé. Les nouveaux fichiers sont bien sur le serveur, mais le site affiche toujours l’ancien total du panier.',
+      fr: 'Le déploiement de 18 h est terminé. Les nouveaux fichiers sont bien sur le serveur, mais le site affiche toujours l’ancien total du panier.',
       en: 'The 6 pm deploy is finished. The new files are on the server, but the site still shows the old cart total.',
     },
     answer: 'restart',

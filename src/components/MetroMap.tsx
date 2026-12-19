@@ -48,7 +48,7 @@ function metroLayout(): Layout {
     minX: 10,
     minY: 82,
     width: 1160,
-    height: 638,
+    height: 660,
     lines: [
       {
         path: [[90, 110], [470, 110], [690, 330], [880, 330]],

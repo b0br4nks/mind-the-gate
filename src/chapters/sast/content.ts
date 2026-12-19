@@ -326,7 +326,7 @@ export const text = {
   resultLabel: { fr: 'Résultat', en: 'Result' },
   blockedChange: { fr: 'changement bloqué', en: 'change blocked' },
   clean: {
-    fr: 'Aucun problème trouvé : 1 062 règles vérifiées sur 14 fichiers.',
+    fr: 'Aucun problème trouvé : 1 062 règles vérifiées sur 14 fichiers.',
     en: 'No problem found: 1,062 rules checked on 14 files.',
   },
   blocked: { fr: 'bloqué', en: 'blocked' },

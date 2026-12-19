@@ -1317,9 +1317,9 @@ a.rail-station:hover {
 }
 
 .chip-line {
-  background: color-mix(in srgb, var(--line-1) 20%, transparent);
+  background: color-mix(in srgb, var(--c, var(--line-1)) 16%, transparent);
   color: var(--text);
-  border-color: var(--line-1);
+  border-color: var(--c, var(--line-1));
 }
 
 .explain {
@@ -2350,6 +2350,9 @@ kbd {
   .chapter-summary,
   .kbd-hint {
     display: none;
+  }
+  .chapter-head h1 {
+    font-size: 23px;
   }
   .welcome {
     padding: 12px 16px;
@@ -4250,4 +4253,315 @@ dl.fact-list {
     margin: 0 8px 8px;
     overflow: auto;
   }
+}
+
+/* Line 4: a name in front of a row of controls */
+.token-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.fix-bar.is-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.fact-list dd.is-warn {
+  color: var(--warn);
+}
+
+/* Line 4 scenes: one instruction, one line, one gesture */
+.scene-stage {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.scene-board {
+  flex: 1 0 auto;
+  align-self: center;
+  width: min(100%, 940px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px;
+}
+
+.scene-stage .stage-svg.scene-line {
+  flex: none;
+  height: auto;
+}
+
+/* A fixed room for the message, so the line never moves under the pointer. */
+.say {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 112px;
+  text-align: center;
+}
+
+.say-title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.say-text {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.say .cue {
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: 1px;
+}
+
+.say.is-pass .say-title {
+  color: var(--pass);
+}
+
+.say.is-block .say-title {
+  color: var(--block);
+}
+
+.place-tag {
+  font-weight: 700;
+  fill: var(--line-4-ink);
+}
+
+.place-tag.is-pass {
+  fill: var(--pass);
+}
+
+.place-tag.is-block {
+  fill: var(--block);
+}
+
+@media (max-width: 899px) {
+  .scene-board {
+    gap: 6px;
+    padding: 8px 6px;
+  }
+
+  .say {
+    gap: 8px;
+    min-height: 106px;
+    padding: 0 8px;
+  }
+
+  .say-title {
+    font-size: 16px;
+  }
+
+  .say-text {
+    font-size: 14px;
+  }
+}
+
+/* Chapter 4.2: an application and its label, clicked as a whole */
+.label-card {
+  outline: none;
+}
+
+.label-hit {
+  fill: transparent;
+}
+
+.label-paper {
+  fill: var(--surface);
+  stroke: var(--track-strong);
+  stroke-width: 1.5;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.label-paper.is-sealed {
+  fill: color-mix(in srgb, var(--warn) 22%, var(--surface));
+}
+
+.label-tape {
+  fill: none;
+  stroke: color-mix(in srgb, var(--warn) 45%, var(--surface));
+}
+
+.label-paper.is-missing {
+  stroke-dasharray: 3 5;
+}
+
+.label-item {
+  fill: var(--text);
+  font-weight: 500;
+}
+
+.label-item.is-bad {
+  fill: var(--block);
+  font-weight: 800;
+}
+
+.label-tag {
+  fill: var(--text-muted);
+  font-weight: 700;
+}
+
+.label-card.is-target {
+  cursor: pointer;
+}
+
+.label-card.is-target .label-paper {
+  stroke: var(--action-ink);
+  stroke-dasharray: 6 5;
+}
+
+.label-card.is-target:hover .label-paper,
+.label-card.is-target:focus-visible .label-paper {
+  fill: color-mix(in srgb, var(--action) 10%, var(--surface));
+  stroke-dasharray: none;
+}
+
+.label-card.is-picked .label-paper {
+  fill: color-mix(in srgb, var(--action) 16%, var(--surface));
+  stroke: var(--action-ink);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+
+.label-card.is-picked .label-tag {
+  fill: var(--action-ink);
+}
+
+.label-card.is-fixed .label-paper {
+  fill: color-mix(in srgb, var(--pass) 12%, var(--surface));
+  stroke: var(--pass);
+  stroke-dasharray: none;
+}
+
+.label-card.is-fixed .label-tag,
+.label-card.is-fixed .label-item.is-bad {
+  fill: var(--pass);
+}
+
+.label-card.is-hit .label-paper {
+  fill: color-mix(in srgb, var(--block) 12%, var(--surface));
+  stroke: var(--block);
+  stroke-dasharray: none;
+}
+
+.label-card.is-hit .label-tag {
+  fill: var(--block);
+}
+
+.label-card.is-nothing .label-tag {
+  fill: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .shell.is-player:has(.scene-stage.is-tall) {
+    grid-template-rows: minmax(0, 63fr) minmax(0, 37fr);
+  }
+}
+
+/* Chapter 4.3: two packages to compare, with the workshop's seal */
+.pack-name {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.pack-note {
+  font-weight: 700;
+}
+
+.pack-note.is-pass {
+  fill: var(--pass);
+}
+
+.pack-note.is-block {
+  fill: var(--block);
+}
+
+.pack-card {
+  transition: opacity 0.3s ease;
+}
+
+.pack-card.is-loaded:not(.is-hit, .is-fixed) {
+  opacity: 0.45;
+}
+
+.seal-wax {
+  fill: var(--line-4);
+}
+
+.seal-ring {
+  fill: none;
+  stroke: var(--on-line-4);
+}
+
+.seal-star {
+  fill: var(--on-line-4);
+}
+
+.seal-crack {
+  fill: none;
+  stroke: var(--surface);
+  stroke-linejoin: miter;
+}
+
+.seal-empty {
+  fill: none;
+  stroke: var(--track-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+}
+
+/* Chapter 4.4: five short tracks through one gate, and its dial */
+.dial {
+  justify-content: center;
+}
+
+.lane-sub {
+  fill: var(--text-muted);
+}
+
+.lane-sub tspan {
+  font-weight: 700;
+}
+
+.lane-sub .is-stopped,
+.lane-sub .is-danger {
+  fill: var(--block);
+}
+
+.lane-sub .is-waiting {
+  fill: var(--warn);
+}
+
+.lane-sub .is-passed {
+  fill: var(--pass);
+}
+
+.lane-stop {
+  fill: var(--station-fill);
+  transition: stroke 0.3s ease;
+}
+
+.yard-label {
+  fill: var(--text-muted);
+  font-weight: 700;
+}
+
+.yard-label.is-off {
+  fill: var(--block);
+}
+
+.gate-off {
+  opacity: 0.35;
 }

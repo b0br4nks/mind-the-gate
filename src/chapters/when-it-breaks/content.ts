@@ -117,7 +117,7 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Rouge', en: 'Red' },
     title: { fr: 'Le pipeline est rouge', en: 'The pipeline is red' },
     text: {
-      fr: 'L’équipe envoie la remise de 10 %, et quelques minutes plus tard : rouge. La rame s’arrête aux tests, ce qui garde le bug hors de la production. Reste à comprendre pourquoi.',
+      fr: 'L’équipe envoie la remise de 10 %, et quelques minutes plus tard : rouge. La rame s’arrête aux tests, ce qui garde le bug hors de la production. Reste à comprendre pourquoi.',
       en: 'The team sends the 10% discount, and a few minutes later: red. The train stops at the tests, which keeps the bug out of production. Now to find out why.',
     },
     keyIdea: {
@@ -241,7 +241,7 @@ export interface RedRun {
 export const redRuns: RedRun[] = [
   {
     context: {
-      fr: 'Lundi, 9 h. Le changement ne touche qu’une phrase de la page d’accueil. La construction casse pendant l’installation des composants.',
+      fr: 'Lundi, 9 h. Le changement ne touche qu’une phrase de la page d’accueil. La construction casse pendant l’installation des composants.',
       en: 'Monday, 9 am. The change only touches a sentence on the home page. The build breaks while installing components.',
     },
     at: 'build',
@@ -362,11 +362,11 @@ export const text = {
   testOff: { fr: 'désactivé', en: 'switched off' },
   programTitle: { fr: 'Ce que fait le programme', en: 'What the program does' },
   programBug: {
-    fr: 'Il applique 10 % de remise seulement si le code tapé est exactement « save10 », en minuscules.',
+    fr: 'Il applique 10 % de remise seulement si le code tapé est exactement « save10 », en minuscules.',
     en: 'It applies the 10% discount only if the code typed is exactly “save10”, in lower case.',
   },
   programFixed: {
-    fr: 'Il applique 10 % de remise si le code tapé est SAVE10, en majuscules ou en minuscules.',
+    fr: 'Il applique 10 % de remise si le code tapé est SAVE10, en majuscules ou en minuscules.',
     en: 'It applies the 10% discount if the code typed is SAVE10, in upper or lower case.',
   },
   fixed: { fr: 'corrigé', en: 'fixed' },

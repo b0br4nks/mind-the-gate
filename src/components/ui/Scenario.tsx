@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Ask } from './Ask'
 import { Icon } from './Icon'
 
@@ -25,8 +25,16 @@ interface ScenarioProps {
 
 /** The panel of an end challenge: one case at a time, answered on the diagram. */
 export function Scenario({ title, counter, prompt, ask, verdict, next, solved, children, actions }: ScenarioProps) {
+  // On a phone the panel scrolls: show the verdict when it lands, the top when a new case starts.
+  const panel = useRef<HTMLDivElement>(null)
+  const outcome = solved ?? verdict?.text ?? null
+  useEffect(() => {
+    const el = panel.current
+    el?.scrollTo({ top: outcome === null || solved ? 0 : el.scrollHeight })
+  }, [outcome, solved])
+
   return (
-    <div className="console challenge">
+    <div className="console challenge" ref={panel}>
       <div className="challenge-body">
         {solved ? (
           <p className="verdict pass">

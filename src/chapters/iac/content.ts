@@ -218,7 +218,7 @@ export const text = {
   },
   scanClean: { fr: 'scanner vert', en: 'scanner green' },
   incident: {
-    fr: 'Mardi, 23 h. Pour un export urgent, la base a été ouverte à la main. Personne ne l’a refermée.',
+    fr: 'Mardi, 23 h. Pour un export urgent, la base a été ouverte à la main. Personne ne l’a refermée.',
     en: 'Tuesday, 11 pm. For an urgent export, the database was opened by hand. Nobody closed it again.',
   },
   compare: { fr: 'Comparaison cloud / plan', en: 'Cloud / plan comparison' },

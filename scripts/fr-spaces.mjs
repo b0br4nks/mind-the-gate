@@ -1,5 +1,6 @@
 // French typography: a non-breaking space (U+00A0) goes before : ; ! ? and
-// inside « », so the punctuation never wraps onto its own line.
+// inside « », and after a number before %, h or a group of three digits, so none of
+// them wraps onto its own line.
 // Rewrites every string literal that follows a `fr:` key. Idempotent.
 // Usage: node scripts/fr-spaces.mjs [--check]
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
@@ -20,6 +21,7 @@ function fixText(s) {
   return s
     .replace(/ ([:;!?»])/g, `${NBSP}$1`)
     .replace(/« /g, `«${NBSP}`)
+    .replace(/(\d) (?=%|h\b|\d{3}\b)/g, `$1${NBSP}`)
 }
 
 // `fr:` then a quoted string ('...', "..." or `...`), escapes respected.

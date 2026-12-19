@@ -31,7 +31,7 @@ export const stations: PipelineStation[] = [
     },
     actions: [
       {
-        fr: 'Un développeur enregistre son changement : « Ajoute une remise de 10 % sur le panier ».',
+        fr: 'Un développeur enregistre son changement : « Ajoute une remise de 10 % sur le panier ».',
         en: 'A developer saves their change: “Add a 10% cart discount”.',
       },
       { fr: 'Le pipeline le voit et démarre tout seul.', en: 'The pipeline sees it and starts on its own.' },
@@ -250,7 +250,7 @@ export const questions: Question[] = [
   },
   {
     prompt: {
-      fr: 'Changement 2 : la remise de 10 % est mal calculée, le panier affiche un mauvais total. Qui le détecte ?',
+      fr: 'Changement 2 : la remise de 10 % est mal calculée, le panier affiche un mauvais total. Qui le détecte ?',
       en: 'Change 2: the 10% discount is computed wrong and the cart shows a bad total. Who catches it?',
     },
     answer: 'test',
@@ -305,7 +305,7 @@ export const text = {
   report: { fr: 'Rapport du pipeline', en: 'Pipeline report' },
   change: { fr: 'Le changement', en: 'The change' },
   what: { fr: 'Quoi', en: 'What' },
-  commit: { fr: 'ajoute une remise de 10 % sur le panier', en: 'adds a 10% cart discount' },
+  commit: { fr: 'ajoute une remise de 10 % sur le panier', en: 'adds a 10% cart discount' },
   newVersion: { fr: 'Nouvelle version', en: 'New version' },
   inProd: { fr: 'En production', en: 'In production' },
   waiting: { fr: 'en attente', en: 'waiting' },

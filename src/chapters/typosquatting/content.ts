@@ -229,10 +229,10 @@ export const orders: Order[] = [
   {
     prompt: { fr: 'Commande de l’équipe site web, tapée à la main.', en: 'Order from the website team, typed by hand.' },
     items: [
-      { name: { fr: 'calendrier', en: 'calendar' }, facts: { fr: '5 ans, 900 000 / semaine', en: '5 years, 900,000 / week' } },
+      { name: { fr: 'calendrier', en: 'calendar' }, facts: { fr: '5 ans, 900 000 / semaine', en: '5 years, 900,000 / week' } },
       { name: { fr: 'export-pdf', en: 'pdf-export' }, facts: { fr: '8 ans, 3 millions / semaine', en: '8 years, 3 million / week' } },
       { name: { fr: 'conexion', en: 'custmer-login' }, facts: { fr: '2 jours, 35 / semaine', en: '2 days, 35 / week' }, trap: true },
-      { name: { fr: 'traduction', en: 'translation' }, facts: { fr: '4 ans, 400 000 / semaine', en: '4 years, 400,000 / week' } },
+      { name: { fr: 'traduction', en: 'translation' }, facts: { fr: '4 ans, 400 000 / semaine', en: '4 years, 400,000 / week' } },
     ],
     explain: {
       fr: 'Il manque une lettre, et le composant a deux jours. L’équipe voulait « connexion ».',
@@ -243,7 +243,7 @@ export const orders: Order[] = [
     prompt: { fr: 'Commande de l’équipe comptable, sans faute de frappe.', en: 'Order from the accounting team, with no typo.' },
     items: [
       { name: { fr: 'kalkulz', en: 'kalkulz' }, facts: { fr: '9 ans, 4 millions / semaine', en: '9 years, 4 million / week' } },
-      { name: { fr: 'taux-tva', en: 'vat-rates' }, facts: { fr: '6 ans, 250 000 / semaine', en: '6 years, 250,000 / week' } },
+      { name: { fr: 'taux-tva', en: 'vat-rates' }, facts: { fr: '6 ans, 250 000 / semaine', en: '6 years, 250,000 / week' } },
       { name: { fr: 'devises', en: 'currencies' }, facts: { fr: '7 ans, 1 million / semaine', en: '7 years, 1 million / week' } },
       { name: { fr: 'graphique-officiel', en: 'charts-official' }, facts: { fr: '5 jours, 60 / semaine', en: '5 days, 60 / week' }, trap: true },
     ],
@@ -261,7 +261,7 @@ export const orders: Order[] = [
       { name: { fr: 'panier-sync', en: 'cart-sync' }, facts: { fr: '1 jour, 12 / semaine', en: '1 day, 12 / week' }, trap: true },
       { name: { fr: 'images-web', en: 'web-images' }, facts: { fr: '6 ans, 2 millions / semaine', en: '6 years, 2 million / week' } },
       { name: { fr: 'theme-maison', en: 'house-theme' }, facts: { fr: '3 ans, 15 / semaine, votre équipe', en: '3 years, 15 / week, your own team' } },
-      { name: { fr: 'recherche', en: 'search-box' }, facts: { fr: '5 ans, 700 000 / semaine', en: '5 years, 700,000 / week' } },
+      { name: { fr: 'recherche', en: 'search-box' }, facts: { fr: '5 ans, 700 000 / semaine', en: '5 years, 700,000 / week' } },
     ],
     explain: {
       fr: 'L’assistant a inventé ce nom, et un attaquant l’a déposé la veille. Le thème maison a peu d’utilisateurs, mais il vient de votre équipe.',
@@ -351,7 +351,7 @@ export const text = {
     en: 'a letter missing, doubled or swapped|a hyphen added or removed|an extra reassuring word, such as "official"|a name made up by an AI assistant, then registered by an attacker',
   },
   aiNote: {
-    fr: 'Dans une étude sur 576 000 programmes écrits par des IA, au moins 5 % des composants cités par les modèles commerciaux n’existaient pas.',
+    fr: 'Dans une étude sur 576 000 programmes écrits par des IA, au moins 5 % des composants cités par les modèles commerciaux n’existaient pas.',
     en: 'In a study of 576,000 programs written by AI, at least 5% of the components named by commercial models did not exist.',
   },
   aiSource: { fr: 'Spracklen et al., 2024 (arXiv)', en: 'Spracklen et al., 2024 (arXiv)' },

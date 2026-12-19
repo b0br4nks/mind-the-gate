@@ -228,35 +228,39 @@ export const network: MetroLine[] = [
     chapters: [
       ch(
         '4-1',
-        ['Moindre privilège', 'Least privilege'],
+        ['Badge limité (moindre privilège)', 'Limited badge (least privilege)'],
         [
-          'Réduisez les droits du jeton et rejouez les attaques de la ligne 3.',
-          'Shrink token permissions and replay the line 3 attacks.',
+          'Fermez les portes inutiles du badge d’un robot, puis rejouez l’attaque de la ligne 3.',
+          'Close the useless doors of a robot’s badge, then replay the line 3 attack.',
         ],
+        true,
       ),
       ch(
         '4-2',
-        ['SBOM', 'SBOM'],
+        ['Liste des ingrédients (SBOM)', 'Ingredient list (SBOM)'],
         [
-          'Générez la liste des composants et interrogez-la quand une CVE tombe.',
-          'Generate a bill of materials and query it when a CVE drops.',
+          'Une alerte tombe : trouvez les applications touchées, sans liste puis avec.',
+          'An alert comes in: find the affected applications, without a list, then with one.',
         ],
+        true,
       ),
       ch(
         '4-3',
-        ['Signature et provenance', 'Signing and provenance'],
+        ['Paquet scellé (signature)', 'Sealed package (signing)'],
         [
-          'Altérez un artefact, la signature échoue, montez les niveaux SLSA.',
-          'Tamper with an artifact, the signature check fails, climb the SLSA levels.',
+          'Deux paquets identiques, un seul est le bon : apprenez à lire le sceau.',
+          'Two identical packages, only one is right: learn to read the seal.',
         ],
+        true,
       ),
       ch(
         '4-4',
-        ['Barrières de politique', 'Policy gates'],
+        ['Portique bien réglé', 'A well-set gate'],
         [
-          'Réglez les seuils de sévérité entre menaces bloquées et développeurs bloqués.',
-          'Set severity thresholds and balance blocked threats against blocked developers.',
+          'Arrêtez les menaces sans bloquer les équipes pour rien.',
+          'Stop the threats without blocking teams for nothing.',
         ],
+        true,
       ),
     ],
   },

@@ -6,10 +6,14 @@ import { dependencies } from './dependencies'
 import { dependencyConfusion } from './dependency-confusion'
 import { environments } from './environments'
 import { iac } from './iac'
+import { leastPrivilege } from './least-privilege'
 import { poisonedPipeline } from './poisoned-pipeline'
+import { policyGate } from './policy-gate'
 import { readPipelineFile } from './read-pipeline-file'
 import { sast } from './sast'
+import { sbom } from './sbom'
 import { secrets } from './secrets'
+import { signing } from './signing'
 import { threatModel } from './threat-model'
 import type { ChapterDef } from './types'
 import { typosquatting } from './typosquatting'
@@ -38,4 +42,8 @@ export const chapters: Record<string, ChapterDef> = {
   [dependencyConfusion.id]: dependencyConfusion,
   [compromisedTool.id]: compromisedTool,
   [poisonedPipeline.id]: poisonedPipeline,
+  [leastPrivilege.id]: leastPrivilege,
+  [sbom.id]: sbom,
+  [signing.id]: signing,
+  [policyGate.id]: policyGate,
 }

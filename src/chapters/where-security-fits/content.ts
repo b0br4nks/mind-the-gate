@@ -63,7 +63,7 @@ export const spots: Spot[] = [
       en: 'The pipeline that runs once the change is accepted: build, tests and automatic checks.',
     },
     cost: {
-      time: { fr: '1 à 2 h', en: '1 to 2 h' },
+      time: { fr: '1 à 2 h', en: '1 to 2 h' },
       who: { fr: 'le développeur et l’équipe qui attend', en: 'the developer and the team waiting' },
       story: {
         fr: 'Le pipeline échoue après l’acceptation du changement. Tant que ce n’est pas corrigé, les autres ne peuvent plus livrer.',
@@ -104,7 +104,7 @@ export const spots: Spot[] = [
       time: { fr: 'plusieurs jours', en: 'several days' },
       who: { fr: 'astreinte, sécurité, juridique, support', en: 'on-call, security, legal, support' },
       story: {
-        fr: 'Quelqu’un l’exploite avant vous. Correctif en urgence, enquête sur les données lues, et si des données personnelles ont fuité, notification à la CNIL, en général sous 72 h (RGPD).',
+        fr: 'Quelqu’un l’exploite avant vous. Correctif en urgence, enquête sur les données lues, et si des données personnelles ont fuité, notification à la CNIL, en général sous 72 h (RGPD).',
         en: 'Someone exploits it before you do. Emergency fix, investigation into what data was read, and if personal data leaked, a report to the data protection authority, usually within 72 hours (GDPR).',
       },
       impact: { fr: 'des clients sont exposés', en: 'customers are exposed' },

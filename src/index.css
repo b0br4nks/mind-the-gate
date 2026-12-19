@@ -234,6 +234,41 @@ p {
   flex: 1;
 }
 
+/* Author credit: LinkedIn logo, then the name linking to the site */
+.credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.credit a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.credit-text a {
+  padding: 6px 0;
+}
+
+.credit-logo {
+  display: inline-flex;
+  padding: 8px;
+}
+
+.credit a:hover {
+  color: var(--action-ink);
+}
+
+.credit-text a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .toggle-group {
   display: inline-flex;
   border: 1px solid var(--border);
@@ -2566,9 +2601,33 @@ kbd {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 620px) {
   .brand span {
     display: none;
+  }
+  .credit {
+    gap: 0;
+    font-size: 12px;
+  }
+  .credit-text {
+    display: grid;
+    line-height: 1.25;
+  }
+  .credit-text a {
+    padding: 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .header {
+    gap: 4px;
+    padding: 8px;
+  }
+  .credit-logo {
+    padding: 6px;
+  }
+  .toggle-group button {
+    padding: 5px 8px;
   }
 }
 

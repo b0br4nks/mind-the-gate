@@ -68,6 +68,7 @@ const ui = {
   themeToLight: { fr: 'Passer en mode clair', en: 'Switch to light mode' },
   themeToDark: { fr: 'Passer en mode sombre', en: 'Switch to dark mode' },
   language: { fr: 'Langue', en: 'Language' },
+  linkedin: { fr: 'Noam Zeitoun sur LinkedIn', en: 'Noam Zeitoun on LinkedIn' },
   footer: {
     fr: 'Projet éducatif open source. Aucune donnée collectée.',
     en: 'Open source educational project. No data collected.',

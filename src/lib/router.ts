@@ -11,13 +11,12 @@ export interface Route {
   step: number
 }
 
-export function detectLang(): Lang {
-  return navigator.language.toLowerCase().startsWith('fr') ? 'fr' : 'en'
-}
+/** Used when the URL names no language. */
+const DEFAULT_LANG: Lang = 'fr'
 
 export function parseHash(hash: string): Route {
   const [langPart, chapterPart, stepPart] = hash.replace(/^#\/?/, '').split('/')
-  const lang: Lang = langPart === 'fr' || langPart === 'en' ? langPart : detectLang()
+  const lang: Lang = langPart === 'fr' || langPart === 'en' ? langPart : DEFAULT_LANG
   const step = Number.parseInt(stepPart ?? '', 10)
   return {
     lang,

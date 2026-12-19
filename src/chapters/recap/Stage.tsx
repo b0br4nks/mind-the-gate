@@ -1,18 +1,20 @@
 import { Fragment, useEffect, useEffectEvent, type CSSProperties, type ReactNode } from 'react'
-import { t, type Lang } from '../../i18n/strings'
-import { useCompact } from '../../lib/media'
+import { NetworkPlan, PlanLegend } from '../../components/metro/NetworkPlan'
+import type { LineNumber } from '../../components/metro/plan'
+import type { Lang } from '../../i18n/strings'
+import { useMediaQuery } from '../../lib/media'
+import { buildHash } from '../../lib/router'
 import type { StageProps } from '../types'
-import { attackRows, lines, names, STEP, steps, text, words } from './content'
-import { roundedPath, tallMap, wideMap, type LineNumber, type MetroLayout } from './layout'
-
-const TRAIN = 26
+import { attackRows, lines, points, STEP, steps, text, words } from './content'
+import { tallMap, wideMap } from './layout'
 
 const lineColors = (line: LineNumber) =>
   ({ '--l': `var(--line-${line})`, '--l-ink': `var(--line-${line}-ink)`, '--on-l': `var(--on-line-${line})` }) as CSSProperties
 
-/** Chapter 5.1: the whole course on a metro map, then two cheat sheets. Nothing to solve, nothing to click. */
+/** Chapter 5.1: the whole course on a metro map, then two cheat sheets. Nothing to solve. */
 export function RecapStage({ lang, stepIndex, replayToken, paused, onComplete }: StageProps) {
-  const compact = useCompact()
+  // Between two side panels the stage is as narrow as a phone: the tall map stays readable there.
+  const isNarrow = useMediaQuery('(max-width: 1199px)')
   const finish = useEffectEvent(onComplete)
   useEffect(() => {
     if (stepIndex === STEP.words) finish()
@@ -20,7 +22,7 @@ export function RecapStage({ lang, stepIndex, replayToken, paused, onComplete }:
   return (
     <div className={`pipeline-stage is-plain scene-stage recap-stage${paused ? ' is-paused' : ''}`} key={`${stepIndex}/${replayToken}`}>
       <div className="scene-board recap-board">
-        {stepIndex === STEP.map && <NetworkPlan lang={lang} map={compact ? tallMap : wideMap} />}
+        {stepIndex === STEP.map && <CourseMap lang={lang} isTall={isNarrow} />}
         {stepIndex === STEP.attacks && <AttackSheet lang={lang} />}
         {stepIndex === STEP.words && <WordSheet lang={lang} />}
       </div>
@@ -28,73 +30,24 @@ export function RecapStage({ lang, stepIndex, replayToken, paused, onComplete }:
   )
 }
 
-function NetworkPlan({ lang, map }: { lang: Lang; map: MetroLayout }) {
+/** Every point of the map opens the chapter that teaches it. */
+function CourseMap({ lang, isTall }: { lang: Lang; isTall: boolean }) {
   return (
     <>
-      <svg className="stage-svg scene-line plan" viewBox={map.viewBox} role="img" aria-label={text.drawing[lang]}>
-        <path className="plan-river" d={map.river} />
-        {map.lines.map(({ line, points, bubble }, i) => {
-          const { d, length } = roundedPath(points)
-          return (
-            <g key={line} style={{ ...lineColors(line), '--wait': `${i * 0.35}s`, '--run': `${TRAIN - length}px` } as CSSProperties}>
-              <path className="plan-line" d={d} pathLength="1" />
-              <path className="plan-train" d={d} strokeDasharray={`${TRAIN} ${length * 2}`} />
-              <circle className="plan-bubble" cx={bubble[0]} cy={bubble[1]} r={map.bubbleR} />
-              <text className="plan-number" x={bubble[0]} y={bubble[1]} dy="0.36em" textAnchor="middle" fontSize={map.bubbleR * 1.25}>
-                {line}
-              </text>
-            </g>
-          )
-        })}
-        {map.stations.map((s) => (
-          <g key={s.id}>
-            <circle className="plan-stop" cx={s.cx} cy={s.cy} r="4.2" />
-            <text className="plan-label" x={s.x} y={s.y} textAnchor={s.anchor} fontSize={map.fontSize}>
-              {names[s.id][lang]}
-            </text>
-          </g>
-        ))}
-        {map.interchanges.map((c) => {
-          const name = names[c.id][lang]
-          const plate = name.length * map.nameSize * 0.56 + 18
-          return (
-            <g key={c.id}>
-              <rect className="plan-capsule" x={c.x1 - 13} y={c.cy - 13} width={c.x2 - c.x1 + 26} height="26" rx="13" />
-              {c.isTerminus && (
-                <rect
-                  className="plan-plate"
-                  x={c.anchor === 'end' ? c.x + 9 - plate : c.x - 9}
-                  y={c.y - map.nameSize * 1.02}
-                  width={plate}
-                  height={map.nameSize * 1.42}
-                  rx="5"
-                />
-              )}
-              <text
-                className={`plan-name${c.isTerminus ? ' is-terminus' : ''}`}
-                x={c.isTerminus ? (c.anchor === 'end' ? c.x + 9 - plate / 2 : c.x - 9 + plate / 2) : c.x}
-                y={c.y}
-                textAnchor={c.isTerminus ? 'middle' : c.anchor}
-                fontSize={map.nameSize}
-              >
-                {name}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
-      <ul className="plan-legend">
-        {lines.map((l) => (
-          <li key={l.line} style={lineColors(l.line)}>
-            <span className="plan-dot">{l.line}</span>
-            {l.name[lang]}
-          </li>
-        ))}
-        <li>
-          <span className="plan-link" aria-hidden="true" />
-          {t('interchange', lang)}
-        </li>
-      </ul>
+      <NetworkPlan
+        map={isTall ? tallMap : wideMap}
+        ariaLabel={text.drawing[lang]}
+        isLooping
+        point={(id) => {
+          const { name, chapterId } = points[id]
+          return {
+            name: name[lang],
+            href: buildHash({ lang, chapterId }),
+            ariaLabel: `${name[lang]}, ${text.review[lang]} ${chapterId.replace('-', '.')}`,
+          }
+        }}
+      />
+      <PlanLegend lang={lang} lines={lines} />
     </>
   )
 }

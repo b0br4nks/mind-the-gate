@@ -1,6 +1,6 @@
+import type { LineNumber } from '../../components/metro/plan'
 import type { Localized } from '../../i18n/strings'
 import type { ChapterStep, Objective } from '../types'
-import type { LineNumber } from './layout'
 
 export const STEP = { map: 0, attacks: 1, words: 2 } as const
 
@@ -9,8 +9,8 @@ export const steps: ChapterStep[] = [
     short: { fr: 'Le plan', en: 'The map' },
     title: { fr: 'Le plan du réseau', en: 'The network map' },
     text: {
-      fr: 'Quatre lignes : le trajet, les contrôles, les attaques, les défenses. Elles se croisent aux correspondances.',
-      en: 'Four lines: the journey, the checks, the attacks, the defenses. They meet at the interchanges.',
+      fr: 'Quatre lignes qui se croisent aux correspondances. Cliquez une station pour revoir son chapitre.',
+      en: 'Four lines that meet at the interchanges. Click a station to see its chapter again.',
     },
     kind: 'recap',
   },
@@ -41,27 +41,27 @@ export const objectives: Objective[] = [
   { text: { fr: 'Suivre une réunion technique et poser cinq questions utiles', en: 'Follow a technical meeting and ask five useful questions' }, step: STEP.words },
 ]
 
-/** Names on the map, by station id. */
-export const names: Record<string, Localized> = {
-  idea: { fr: 'Idée', en: 'Idea' },
-  build: { fr: 'Fabrication', en: 'Build' },
-  tests: { fr: 'Tests', en: 'Tests' },
-  package: { fr: 'Paquet', en: 'Package' },
-  prod: { fr: 'Prod', en: 'Prod' },
-  secrets: { fr: 'mots de passe', en: 'passwords' },
-  code: { fr: 'code', en: 'code' },
-  components: { fr: 'composants', en: 'components' },
-  cloud: { fr: 'cloud', en: 'cloud' },
-  container: { fr: 'conteneur', en: 'container' },
-  'attack-test': { fr: 'test d’attaque', en: 'attack test' },
-  recipe: { fr: 'recette réécrite', en: 'rewritten recipe' },
-  lookalike: { fr: 'nom piégé', en: 'lookalike' },
-  twin: { fr: 'faux jumeau', en: 'false twin' },
-  tool: { fr: 'outil piégé', en: 'trapped tool' },
-  list: { fr: 'ingrédients', en: 'ingredients' },
-  badge: { fr: 'badge', en: 'badge' },
-  seal: { fr: 'sceau', en: 'seal' },
-  gate: { fr: 'portique', en: 'gate' },
+/** The points of the map: their name, and the chapter they open. */
+export const points: Record<string, { name: Localized; chapterId: string }> = {
+  idea: { name: { fr: 'Idée', en: 'Idea' }, chapterId: '1-1' },
+  build: { name: { fr: 'Fabrication', en: 'Build' }, chapterId: '1-4' },
+  tests: { name: { fr: 'Tests', en: 'Tests' }, chapterId: '1-5' },
+  package: { name: { fr: 'Paquet', en: 'Package' }, chapterId: '1-6' },
+  prod: { name: { fr: 'Prod', en: 'Prod' }, chapterId: '1-2' },
+  secrets: { name: { fr: 'mots de passe', en: 'passwords' }, chapterId: '2-3' },
+  code: { name: { fr: 'code', en: 'code' }, chapterId: '2-4' },
+  components: { name: { fr: 'composants', en: 'components' }, chapterId: '2-5' },
+  cloud: { name: { fr: 'cloud', en: 'cloud' }, chapterId: '2-7' },
+  container: { name: { fr: 'conteneur', en: 'container' }, chapterId: '2-6' },
+  'attack-test': { name: { fr: 'test d’attaque', en: 'attack test' }, chapterId: '2-8' },
+  recipe: { name: { fr: 'recette réécrite', en: 'rewritten recipe' }, chapterId: '3-4' },
+  lookalike: { name: { fr: 'nom piégé', en: 'lookalike' }, chapterId: '3-1' },
+  twin: { name: { fr: 'faux jumeau', en: 'false twin' }, chapterId: '3-2' },
+  tool: { name: { fr: 'outil piégé', en: 'trapped tool' }, chapterId: '3-3' },
+  list: { name: { fr: 'ingrédients', en: 'ingredients' }, chapterId: '4-2' },
+  badge: { name: { fr: 'badge', en: 'badge' }, chapterId: '4-1' },
+  seal: { name: { fr: 'sceau', en: 'seal' }, chapterId: '4-3' },
+  gate: { name: { fr: 'portique', en: 'gate' }, chapterId: '4-4' },
 }
 
 export const lines: { line: LineNumber; name: Localized; body: Localized }[] = [
@@ -90,21 +90,21 @@ export const lines: { line: LineNumber; name: Localized; body: Localized }[] = [
 /** Interchanges worth a look, for the Detail tab of the map. */
 export const meetings: { name: Localized; body: Localized }[] = [
   {
-    name: names.build,
+    name: points.build.name,
     body: {
       fr: 'Les faux composants entrent ici. Le contrôle des composants les cherche, et la liste des ingrédients dit où ils sont passés.',
       en: 'Fake components come in here. The component check looks for them, and the ingredient list says where they went.',
     },
   },
   {
-    name: names.tests,
+    name: points.tests.name,
     body: {
       fr: 'Un outil piégé y travaille tout près des clés du pipeline. Le badge limite ce que ces clés ouvrent.',
       en: 'A trapped tool works here, close to the pipeline’s keys. The badge limits what those keys open.',
     },
   },
   {
-    name: names.prod,
+    name: points.prod.name,
     body: {
       fr: 'Le dernier arrêt avant les clients. Le test d’attaque cherche ce qui reste, et le portique arrête ce qui est grave.',
       en: 'The last stop before the customers. The attack test looks for what is left, and the gate stops what is severe.',
@@ -206,6 +206,7 @@ export const text = {
     fr: 'Plan de métro : la ligne du trajet croise celles des contrôles, des attaques et des défenses à cinq correspondances, Idée, Fabrication, Tests, Paquet et Prod.',
     en: 'Metro map: the journey line meets the lines of the checks, the attacks and the defenses at five interchanges, Idea, Build, Tests, Package and Prod.',
   },
+  review: { fr: 'revoir le chapitre', en: 'see chapter' },
   readMap: { fr: 'Lire le plan', en: 'Reading the map' },
   meetings: { fr: 'Trois correspondances à regarder', en: 'Three interchanges to look at' },
   simplified: {

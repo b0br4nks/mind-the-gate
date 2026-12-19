@@ -57,7 +57,7 @@ export function HomeScreen({ lang }: { lang: Lang }) {
         </div>
       </section>
       <section className="map-card" aria-label={t('mapTitle', lang)}>
-        <MetroMap lang={lang} orientation={compact ? 'vertical' : 'horizontal'} onPreview={setPreviewId} />
+        <MetroMap lang={lang} isCompact={compact} onPreview={setPreviewId} />
       </section>
       <p className="home-footer">{t('footer', lang)}</p>
     </main>
